@@ -52,13 +52,17 @@ public class IntHashMap<T> {
 
     }
 
+    public int size() {
+        return size;
+    }
+
     public boolean putValue(int index, Node<T> node) {
         return putValue(table, index, node);
     }
 
     public boolean putValue(Node<T>[] table, int index, Node<T> node) {
 
-        if(isBucketEmpty(index)) {
+        if(isBucketEmpty(table, index)) {
             table[index] = node;
             return true;
         }
@@ -70,7 +74,7 @@ public class IntHashMap<T> {
             if(!nodeInBucket.equals(node)) {
                 if(nodeInBucket.getKey() == node.getKey()) {
                     nodeInBucket.value = node.value;
-                    return true;
+                    return false;
                 } else {
                     if(nodeInBucket.next == null) {
                         nodeInBucket.next = node;
@@ -110,7 +114,7 @@ public class IntHashMap<T> {
 
     }
 
-    private boolean isBucketEmpty(int index) {
+    private boolean isBucketEmpty(Node<T>[] table, int index) {
         return table[index] == null;
     }
 
@@ -132,14 +136,15 @@ public class IntHashMap<T> {
             Node<T> node = table[i];
 
             while(node != null) {
-                int index = hashFunction(node.getKey());
-                putValue(newTable, index, node);
+                int index = hashFunction(newCapacity,node.getKey());
+                putValue(newTable, index, new Node<>(node.getKey(), node.getValue(), null));
                 node = node.next;
             }
 
         }
 
         table = newTable;
+        capacity = newCapacity;
 
     }
 
@@ -158,12 +163,6 @@ public class IntHashMap<T> {
 
         public final int getKey()        { return key; }
         public final T getValue()      { return value; }
-
-        public final T setValue(T newValue) {
-            T oldValue = value;
-            value = newValue;
-            return oldValue;
-        }
 
         public final boolean equals(Object o) {
             if (o == this)

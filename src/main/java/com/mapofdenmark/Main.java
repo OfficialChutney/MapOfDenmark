@@ -9,12 +9,16 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         IntHashMap<String> map = new IntHashMap<>(16);
-        map.put(73283278, "lol");
 
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 1; i <= 33; i++) {
             map.put(i, "test");
+            System.out.println(i);
         }
+        System.out.println(map.get(1));
+
+
+        System.out.println("Size: "+map.size());
 
     }
 }
