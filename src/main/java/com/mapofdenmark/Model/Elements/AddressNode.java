@@ -11,12 +11,8 @@ public class AddressNode extends Node implements Comparable<AddressNode>{
     int postcode;
     String address;
 
-
-
-
-
-    public AddressNode(int id, int version, HashMap<String, String> tags, String street, String city, String municipality, String place, int houseNumber, int postcode) {
-        super(id, version, tags);
+    public AddressNode(long id, HashMap<String, String> tags, double lat, double lon, String street, String city, String municipality, String place, int houseNumber, int postcode) {
+        super(id, tags, lat, lon);
         this.street = street;
         this.city = city;
         this.municipality = municipality;
