@@ -70,3 +70,7 @@ jlink {
 jlinkZip {
     group = 'distribution'
 }
+
+jar {
+    zip64 = true
+}

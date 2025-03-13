@@ -3,8 +3,13 @@ module com.mapofdenmark {
     requires javafx.fxml;
     requires org.controlsfx.controls;
     requires java.desktop;
+    requires java.xml;
 
 
     opens com.mapofdenmark to javafx.fxml;
     exports com.mapofdenmark;
+    exports com.mapofdenmark.Model;
+    opens com.mapofdenmark.Model to javafx.fxml;
+    exports com.mapofdenmark.Model.ADT;
+    opens com.mapofdenmark.Model.ADT to javafx.fxml;
 }
