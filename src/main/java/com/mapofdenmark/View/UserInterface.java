@@ -17,12 +17,12 @@ public class UserInterface {
 
         // SeachBar
         ArrayList<AddressNode> testList = new ArrayList<>();
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 1, 4330));
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 2, 4330));
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 3, 4330));
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 4, 4330));
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 5, 4330));
-        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 6, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 1, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 2, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 3, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 4, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 5, 4330));
+        testList.add(new AddressNode(10, 10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 6, 4330));
         SearchBar searchBar = new SearchBar(testList);
 
 
