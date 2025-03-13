@@ -1,12 +1,8 @@
-package com.mapofdenmark;
+package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.AddressNode;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.SearchableComboBox;
 
 import java.util.ArrayList;
 

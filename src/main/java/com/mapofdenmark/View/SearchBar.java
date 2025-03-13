@@ -1,7 +1,6 @@
-package com.mapofdenmark;
+package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.AddressNode;
-import com.mapofdenmark.Model.Elements.AdressNode;
 import com.mapofdenmark.Model.searchComparator;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -10,8 +9,6 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class SearchBar {

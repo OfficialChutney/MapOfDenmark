@@ -1,13 +1,10 @@
 package com.mapofdenmark;
 
+import com.mapofdenmark.View.UserInterface;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.layout.BorderPane;
-
-import com.mapofdenmark.Model.OSMReader;
-
-import java.io.*;
 
 public class Main extends Application {
 

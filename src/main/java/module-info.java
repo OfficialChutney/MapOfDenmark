@@ -12,4 +12,6 @@ module com.mapofdenmark {
     opens com.mapofdenmark.Model to javafx.fxml;
     exports com.mapofdenmark.Model.ADT;
     opens com.mapofdenmark.Model.ADT to javafx.fxml;
+    exports com.mapofdenmark.View;
+    opens com.mapofdenmark.View to javafx.fxml;
 }
