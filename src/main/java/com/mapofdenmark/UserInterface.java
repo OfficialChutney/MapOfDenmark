@@ -1,5 +1,6 @@
 package com.mapofdenmark;
 
+import com.mapofdenmark.Model.Elements.AddressNode;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Button;
@@ -19,13 +20,13 @@ public class UserInterface {
         title.setStyle("-fx-text-fill: white; -fx-font-size: 16px;");
 
         // SeachBar
-        ArrayList<String> testList = new ArrayList<>();
-        testList.add("Tjørneager 1");
-        testList.add("Tjørneager 2");
-        testList.add("Tjørneager 3");
-        testList.add("Tjørneager 4");
-        testList.add("Tjørneager 5");
-        testList.add("Tjørneager 6");
+        ArrayList<AddressNode> testList = new ArrayList<>();
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 1, 4330));
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 2, 4330));
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 3, 4330));
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 4, 4330));
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 5, 4330));
+        testList.add(new AddressNode("Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 6, 4330));
         SearchBar searchBar = new SearchBar(testList);
 
 
