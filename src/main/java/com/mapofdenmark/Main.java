@@ -1,28 +1,18 @@
 package com.mapofdenmark;
 
-import com.mapofdenmark.View.UserInterface;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-import javafx.scene.layout.BorderPane;
+import com.mapofdenmark.Model.OSMParser;
 
-public class Main extends Application {
+public class Main {
 
     public static void main(String[] args) throws Exception {
 
-        launch(args);
-    }
+        String filePath = "./src/main/resources/bornholm.osm";
+        System.out.println("HELLO");
 
-    @Override
-    public void start(Stage stage) throws Exception {
-        UserInterface ui = new UserInterface();
 
-        BorderPane root = new BorderPane();
-        root.setLeft(ui.getToolbar());
+        OSMParser osm = new OSMParser();
 
-        Scene scene = new Scene(root, 800, 600);
-        stage.setTitle("Map of Denmark");
-        stage.setScene(scene);
-        stage.show();
+        osm.parse(filePath);
+
     }
 }

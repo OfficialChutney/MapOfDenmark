@@ -1,5 +1,7 @@
 package com.mapofdenmark.Model.Elements;
 
+import java.util.HashMap;
+
 public class AddressNode extends Node implements Comparable<AddressNode>{
     String street;
     String city;
@@ -9,7 +11,12 @@ public class AddressNode extends Node implements Comparable<AddressNode>{
     int postcode;
     String address;
 
-    public AddressNode(String street, String city, String municipality, String place, int houseNumber, int postcode) {
+
+
+
+
+    public AddressNode(int id, int version, HashMap<String, String> tags, String street, String city, String municipality, String place, int houseNumber, int postcode) {
+        super(id, version, tags);
         this.street = street;
         this.city = city;
         this.municipality = municipality;
@@ -60,9 +67,7 @@ public class AddressNode extends Node implements Comparable<AddressNode>{
 
         //Postal code
         int postcodeComparison = Integer.compare(this.postcode, that.getPostcode());
-        if (postcodeComparison != 0) return postcodeComparison;
-
-        return 0;
+        return postcodeComparison;
     }
 
 }

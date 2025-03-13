@@ -9,15 +9,7 @@ plugins {
 group 'com.mapofdenmark'
 version '1.0-SNAPSHOT'
 
-if (project.hasProperty("topobyte")) {
-    apply from: 'file:///' + System.getProperty("user.home") \
-        + '/.gradle/topobyte.gradle'
-}
-
 repositories {
-
-    maven { url 'https://jitpack.io' }
-
     mavenCentral()
 }
 
