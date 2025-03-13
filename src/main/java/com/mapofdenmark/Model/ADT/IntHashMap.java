@@ -1,10 +1,4 @@
-package com.mapofdenmark;
-
-import java.io.Serializable;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Objects;
+package com.mapofdenmark.Model.ADT;
 
 public class IntHashMap<T> {
 
@@ -137,7 +131,7 @@ public class IntHashMap<T> {
 
             while(node != null) {
                 int index = hashFunction(newCapacity,node.getKey());
-                putValue(newTable, index, new Node<>(node.getKey(), node.getValue(), null));
+                putValue(newTable, index, new Node<T>(node.getKey(), node.getValue(), null));
                 node = node.next;
             }
 
@@ -170,12 +164,5 @@ public class IntHashMap<T> {
 
             return o instanceof IntHashMap.Node<?> n && n.getKey() == key && n.getValue() == value;
         }
-
-
-
     }
-
-
-
-
 }

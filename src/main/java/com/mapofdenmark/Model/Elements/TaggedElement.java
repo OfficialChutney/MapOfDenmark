@@ -1,4 +1,4 @@
-package com.mapofdenmark.elements;
+package com.mapofdenmark.Model.Elements;
 
 import java.util.HashMap;
 

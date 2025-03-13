@@ -1,4 +1,4 @@
-package TempName;
+package com.mapofdenmark.Model.ADT;
 
 public class Graph{
     private final int V;

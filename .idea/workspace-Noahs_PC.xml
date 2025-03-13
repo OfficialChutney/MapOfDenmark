@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="44a1d7ca-78a8-4b30-92e1-b42789d439b0" name="Changes" comment="Fixed bug with resizing and hashing, where it would not find value on key after resizing.">
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/mapofdenmark/IntHashMap.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/mapofdenmark/IntHashMap.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <projects_view />
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="UPDATE_TYPE" value="REBASE" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
+  <component name="ProjectId" id="2tqghC9HvKCAS3jFLgpP9cHb044" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Gradle.Map_Of_Denmark [:Main.main()].executor": "Run",
+    "Gradle.Map_Of_Denmark [:build :run].executor": "Run",
+    "Gradle.Map_Of_Denmark [:build run].executor": "Run",
+    "Gradle.Map_Of_Denmark [:build].executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/noah8/OneDrive/ITU/Map of Denmark/Map_Of_Denmark",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Libraries",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.4075",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\noah8\OneDrive\ITU\Map of Denmark\Map_Of_Denmark\src\main\java" />
+      <recent name="C:\Users\noah8\OneDrive\ITU\Map of Denmark\Map_Of_Denmark\src\main\java\com\mapofdenmark" />
+      <recent name="C:\Users\noah8\OneDrive\ITU\Map of Denmark\Map_Of_Denmark" />
+      <recent name="C:\Users\noah8\OneDrive\ITU\Map of Denmark\Map_Of_Denmark\src\main\lib" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="Map_Of_Denmark [:build :run]" type="GradleRunConfiguration" factoryName="Gradle" nameIsGenerated="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="--stacktrace --warning-mode all --info" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value=":build" />
+            <option value=":run" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="44a1d7ca-78a8-4b30-92e1-b42789d439b0" name="Changes" comment="" />
+      <created>1741085138411</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1741085138411</updated>
+      <workItem from="1741085139489" duration="8337000" />
+      <workItem from="1741116783859" duration="40000" />
+      <workItem from="1741253433469" duration="804000" />
+      <workItem from="1741254329185" duration="9414000" />
+      <workItem from="1741295811287" duration="1447000" />
+      <workItem from="17416

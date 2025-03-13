@@ -1,4 +1,4 @@
-package com.mapofdenmark.elements;
+package com.mapofdenmark.Model.Elements;
 
 public class AdressNode extends Node{
     String street;

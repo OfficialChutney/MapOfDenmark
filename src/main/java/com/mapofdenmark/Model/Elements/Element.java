@@ -1,4 +1,4 @@
-package com.mapofdenmark.elements;
+package com.mapofdenmark.Model.Elements;
 
 public abstract class Element {
     int id;

@@ -1,4 +1,4 @@
-package TempName;
+package com.mapofdenmark.Model.ADT;
 
 import java.util.Iterator;
 
