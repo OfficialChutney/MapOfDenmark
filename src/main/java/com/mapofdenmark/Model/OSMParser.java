@@ -3,6 +3,7 @@ package com.mapofdenmark.Model;
 import javax.xml.stream.XMLEventReader;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.events.EndElement;
 import javax.xml.stream.events.StartElement;
 import javax.xml.stream.events.XMLEvent;
 import java.io.FileInputStream;
@@ -28,6 +29,12 @@ public class OSMParser {
 
             if(event.isStartElement()) {
                 StartElement startElement = event.asStartElement();
+                System.out.println(startElement.getName());
+            }
+
+            if(event.isEndElement()) {
+                EndElement endElement = event.asEndElement();
+                System.out.println(endElement.getName());
             }
 
 
