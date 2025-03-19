@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 
 public class SearchBar {
     public ArrayList<AddressNode> sortedAddresses;
+    public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
 
@@ -21,6 +22,15 @@ public class SearchBar {
         this.sortedAddresses = sortedAddresses;
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
+        searchField.setPromptText("Search address...");
+        searchField.setPrefHeight(30);
+        searchField.setStyle("-fx-prompt-text-fill: gray;");
+
+        listView.setPrefHeight(150);
+        listView.setMaxHeight(118);
+        listView.setMinHeight(50);
+        listView.setPrefWidth(100);
+
         listView.setVisible(false);
         listView.setManaged(false);
     }
@@ -28,11 +38,11 @@ public class SearchBar {
     private void updateSearchResults(String input){
         if (input.isEmpty()) {
             listView.getItems().clear();
+            selectedAddress = null;
             listView.setVisible(false);
             listView.setManaged(false);
             return;
         }
-
 
         int index = Collections.binarySearch(sortedAddresses, input, new searchComparator());
         if (index < 0) index = -(index + 1); // Convert negative index to insertion point
@@ -50,11 +60,23 @@ public class SearchBar {
         listView.setVisible(true);
         listView.setManaged(true);
 
+        // Håndter valg af et søgeresultat
+        listView.setOnMouseClicked(event -> {
+            selectedAddress = listView.getSelectionModel().getSelectedItem();
+            if (selectedAddress != null) {
+                searchField.setText(selectedAddress);
+                listView.setVisible(false);
+            }
+        });
+
+
     }
+
+
+
     public VBox getSearchBar() {
         return new VBox(5, searchField, listView);
     }
-
 
 
 }

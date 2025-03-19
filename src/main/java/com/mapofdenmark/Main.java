@@ -15,10 +15,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        UserInterface ui = new UserInterface();
-
         BorderPane root = new BorderPane();
-        root.setLeft(ui.getToolbar());
+
+        UserInterface ui = new UserInterface(root);
 
         Scene scene = new Scene(root, 800, 600);
         stage.setTitle("Map of Denmark");
