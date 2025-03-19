@@ -1,8 +1,0 @@
-package com.mapofdenmark.Model.GraphADT;
-
-public class Road {
-
-
-
-
-}
