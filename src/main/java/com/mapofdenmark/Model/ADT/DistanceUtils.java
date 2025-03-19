@@ -10,6 +10,7 @@ public class DistanceUtils {
                 + Math.cos(lat1 * p) * Math.cos(lat2 * p) *
                 (1 - Math.cos((lon2 - lon1) * p)) / 2;
 
+        
         return 2 * r * Math.asin(Math.sqrt(a));
     }
 }
