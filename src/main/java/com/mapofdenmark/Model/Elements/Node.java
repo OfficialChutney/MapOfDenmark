@@ -1,10 +1,10 @@
 package com.mapofdenmark.Model.Elements;
 
 import java.util.HashMap;
-import java.util.Map;
 
 public class Node extends Element {
 
+    private Restriction restriction;
     private final double lat;
     private final double lon;
     private int linkCounter;
@@ -14,7 +14,7 @@ public class Node extends Element {
         this.lon = lon;
         this.lat = lat;
         linkCounter = 0;
-
+        restriction = null;
     }
 
 
@@ -32,6 +32,14 @@ public class Node extends Element {
 
     public int getLinkCounter() {
         return linkCounter;
+    }
+
+    public Restriction getRestriction() {
+        return restriction;
+    }
+
+    public void setRestriction(Restriction restriction) {
+        this.restriction = restriction;
     }
 
     @Override

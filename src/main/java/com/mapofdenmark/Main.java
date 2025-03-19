@@ -16,9 +16,9 @@ public class Main {
 
         //ElementWrapper wrapper = osm.parse(filePath);
 
-        IntHashMap<String> test = new IntHashMap<>(16);
+        String test = null;
 
-        test.put(17263, "hello");
+        System.out.println(test.contains("test"));
 
 
     }
