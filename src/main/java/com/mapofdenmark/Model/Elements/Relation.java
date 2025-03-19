@@ -2,16 +2,19 @@ package com.mapofdenmark.Model.Elements;
 
 import com.mapofdenmark.Model.ADT.IntHashMap;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Relation extends Element {
-    private IntHashMap<String> ways;
-    private IntHashMap<String> nodes;
+    private ArrayList<Member> members;
 
 
-    public Relation(int id, int version, HashMap<String, String> tags) {
-        super(id, version, tags);
-        this.ways = new IntHashMap<>(16);
-        this.nodes = new IntHashMap<>(16);
+    public Relation(long id, HashMap<String, String> tags, ArrayList<Member> members) {
+        super(id, tags);
+        this.members = members;
+    }
+
+    public ArrayList<Member> getMembers() {
+        return members;
     }
 }
