@@ -13,7 +13,7 @@ public class IntHashMap<T> {
     private final float DEFAULT_LOAD_FACTOR = 0.75f;
     private int size;
     private final long KNUTH_CONSTANT = 2654435761L;
-    private Set<Long> keySet;
+    private final Set<Long> keySet;
 
 
     @SuppressWarnings("unchecked")
@@ -24,12 +24,16 @@ public class IntHashMap<T> {
         keySet = new HashSet<>();
     }
 
-    public T get(long key) {
+    public T getValue(long key) {
+        return getNode(key).getValue();
+    }
+
+    public Node<T> getNode(long key) {
         int index = hashFunction(key);
         Node<T> node = table[index];
         while(node != null) {
             if(node.getKey() == key) {
-                return node.getValue();
+                return node;
             } else {
                 node = node.next;
             }

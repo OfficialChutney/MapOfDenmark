@@ -7,11 +7,13 @@ public class Node extends Element {
 
     private final double lat;
     private final double lon;
+    private int linkCounter;
 
     public Node(long id, HashMap<String, String> tags, double lat, double lon) {
         super(id, tags);
         this.lon = lon;
         this.lat = lat;
+        linkCounter = 0;
 
     }
 
@@ -22,6 +24,14 @@ public class Node extends Element {
 
     public double getLon() {
         return lon;
+    }
+
+    public void incrementLinkCount() {
+        linkCounter++;
+    }
+
+    public int getLinkCounter() {
+        return linkCounter;
     }
 
     @Override

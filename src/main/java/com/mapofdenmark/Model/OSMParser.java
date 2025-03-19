@@ -11,6 +11,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Set;
 
 public class OSMParser {
 
@@ -20,22 +21,26 @@ public class OSMParser {
     private final String TAG = "tag";
     private final String CHILD_NODE = "nd";
     private final String MEMBER = "member";
+    private final IntHashMap<Relation> relations;
+    private final IntHashMap<Way> ways;
+    private final IntHashMap<Node> nodes;
+    private final ArrayList<Way> roads;
+
+
 
     XMLInputFactory factory;
 
     public OSMParser() {
         factory = XMLInputFactory.newInstance();
-
+        nodes = new IntHashMap<>(1000);
+        ways = new IntHashMap<>(1000);
+        relations = new IntHashMap<>(500);
+        roads = new ArrayList<>(1000);
     }
 
 
     public ElementWrapper parse(String filepath) throws FileNotFoundException, XMLStreamException {
         XMLStreamReader input = factory.createXMLStreamReader(new FileInputStream(filepath));
-
-        IntHashMap<Node> nodes = new IntHashMap<>(1000);
-        IntHashMap<Way> ways = new IntHashMap<>(1000);
-        IntHashMap<Relation> relations = new IntHashMap<>(500);
-
 
         while (input.hasNext()) {
             int elementType = input.next();
@@ -63,7 +68,7 @@ public class OSMParser {
 
         }
 
-        return new ElementWrapper(nodes, ways, relations);
+        return new ElementWrapper(nodes, ways, relations, null,null);
     }
 
     private Node createNode(XMLStreamReader input) throws XMLStreamException {
@@ -84,7 +89,6 @@ public class OSMParser {
                     String elementName = input.getLocalName();
 
                     if (elementName.equals(TAG)) {
-
 
                         isTagged = true;
 
@@ -122,19 +126,23 @@ public class OSMParser {
         long[] nodeIds = new long[capacity];
         int nodeCount = 0;
         boolean isTagged = false;
-
+        boolean isHighway = false;
         while (input.hasNext()) {
             int elementType = input.next();
 
             switch (elementType) {
                 case XMLStreamConstants.START_ELEMENT -> {
                     String elementName = input.getLocalName();
-
                     switch (elementName) {
                         case TAG -> {
                             isTagged = true;
                             String key = input.getAttributeValue(null, "k");
                             String value = input.getAttributeValue(null, "v");
+
+                            if(key.equals("highway")) {
+                                isHighway = carAccessWay(value);
+                            }
+
                             tags.put(key, value);
                         }
                         case CHILD_NODE -> {
@@ -146,7 +154,8 @@ public class OSMParser {
                                 System.arraycopy(nodeIds, 0, newArray, 0, nodeIds.length);
                                 nodeIds = newArray;
                             }
-
+                            Node node = nodes.getValue(nodeId);
+                            node.incrementLinkCount();
                             nodeIds[nodeCount++] = nodeId;
                         }
                     }
@@ -157,7 +166,11 @@ public class OSMParser {
                     if (elementName.equals(WAY)) {
                         long[] result = new long[nodeCount];
                         System.arraycopy(nodeIds, 0, result, 0, nodeCount);
-                        return new Way(id, isTagged ? tags : null, result);
+                        Way way =  new Way(id, isTagged ? tags : null, result, isHighway);
+                        if(isHighway) {
+                          roads.add(way);
+                        }
+                        return way;
                     }
                 }
             }
@@ -174,6 +187,33 @@ public class OSMParser {
     private long getId(XMLStreamReader input) {
         return Long.parseLong(input.getAttributeValue(null, "id"));
     }
+
+    private boolean carAccessWay(String value) {
+
+        Set<String> driveableValues = Set.of (
+                "living_street",
+                "track",
+                "service",
+                "residential",
+                "unclassified",
+                "tertiary_link",
+                "tertiary",
+                "secondary_link",
+                "secondary",
+                "primary_link",
+                "primary",
+                "trunk_link",
+                "trunk",
+                "motorway_link",
+                "motorway"
+        );
+
+        return driveableValues.contains(value);
+
+
+    }
+
+
 
 
 }

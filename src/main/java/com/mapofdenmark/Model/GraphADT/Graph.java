@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.ADT;
+package com.mapofdenmark.Model.GraphADT;
 
 public class Graph{
     private final int V;

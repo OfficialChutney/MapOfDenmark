@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.ADT;
+package com.mapofdenmark.Model.GraphADT;
 
 import java.util.Iterator;
 

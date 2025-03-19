@@ -7,17 +7,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Way extends Element {
-    private long[] nodes;
+    private final long[] nodes;
+    private final boolean highway;
 
-
-    public Way(long id, HashMap<String, String> tags, long[] nodes) {
+    public Way(long id, HashMap<String, String> tags, long[] nodes, boolean highway) {
         super(id, tags);
         this.nodes = nodes;
-
+        this.highway = highway;
     }
 
     public long[] getNodes() {
         return nodes;
+    }
+
+    public boolean isHighway() {
+        return highway;
     }
 
     @Override
