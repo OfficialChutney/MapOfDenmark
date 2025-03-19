@@ -24,9 +24,9 @@ public class Main extends Application {
     }
     @Override
     public void start(Stage stage) throws Exception {
-        UserInterface ui = new UserInterface();
 
         BorderPane root = new BorderPane();
+        UserInterface ui = new UserInterface(root);
         root.setLeft(ui.getToolbar());
 
         Scene scene = new Scene(root, 800, 600);
