@@ -11,14 +11,16 @@ public class ElementWrapper {
     private final IntHashMap<Relation> relations;
     private final ArrayList<Way> roads;
     private final ArrayList<AddressNode> addressNodes;
+    private final Bound bound;
 
 
-    public ElementWrapper(IntHashMap<Node> nodes, IntHashMap<Way> ways, IntHashMap<Relation> relations, ArrayList<Way> roads, ArrayList<AddressNode> addressNodes) {
+    public ElementWrapper(Bound bound, IntHashMap<Node> nodes, IntHashMap<Way> ways, IntHashMap<Relation> relations, ArrayList<Way> roads, ArrayList<AddressNode> addressNodes) {
         this.nodes = nodes;
         this.ways = ways;
         this.relations = relations;
         this.roads = roads;
         this.addressNodes = addressNodes;
+        this.bound = bound;
     }
 
     public IntHashMap<Node> getNodes() {

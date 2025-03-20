@@ -2,6 +2,8 @@ package com.mapofdenmark.Model.ADT;
 
 public class DistanceUtils {
 
+
+
     public static double distance(double lat1, double lon1, double lat2, double lon2) {
         double r = 6371; // Radius of the earth in km
         double p = Math.PI / 180; // Conversion factor from degrees to radians

@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model.Elements;
 
 import com.mapofdenmark.Model.ADT.IntHashMap;
+import javafx.scene.canvas.GraphicsContext;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -39,5 +40,19 @@ public class Way extends Element {
         }
 
         return builder.toString();
+    }
+
+    public void draw(GraphicsContext gc, IntHashMap<Node> nodeMap) {
+        gc.beginPath();
+        Node firstNode = nodeMap.getValue(nodes[0]);
+        //System.out.println("X: " + firstNode.getX() + "Y: " + firstNode.getY());
+        gc.moveTo(firstNode.getX(), firstNode.getY());
+        for (int i = 1; i < nodes.length; i++) {
+            Node node = nodeMap.getValue(nodes[i]);
+            gc.lineTo(node.getX(), node.getY());
+            //System.out.println("X: " + node.getX() + "Y: " + node.getY());
+
+        }
+        gc.stroke();
     }
 }
