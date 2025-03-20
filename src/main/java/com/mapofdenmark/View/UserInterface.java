@@ -19,6 +19,10 @@ public class UserInterface {
         root.setTop(getCollapseButton(toolbar));
     }
 
+    public BorderPane getRoot(){
+        return root;
+    }
+
     public VBox getToolbar() {
         VBox toolbar = new VBox(10); // 10px spacing
         toolbar.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-min-width: 200px;");
@@ -53,11 +57,11 @@ public class UserInterface {
             if (toolbar.isVisible()) {
                 toolbar.setVisible(false);
                 toolbar.setManaged(false);
-                collapseButton.setText("⬆"); // Change icon to expand
+                collapseButton.setText("⬆");
             } else {
                 toolbar.setVisible(true);
                 toolbar.setManaged(true);
-                collapseButton.setText("⬇"); // Change icon to collapse
+                collapseButton.setText("⬇"); 
             }
         });
         return collapseButton;

@@ -1,6 +1,8 @@
 package com.mapofdenmark;
 
+import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.View.UserInterface;
+import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -24,14 +26,9 @@ public class Main extends Application {
     }
     @Override
     public void start(Stage stage) throws Exception {
-        UserInterface ui = new UserInterface();
 
-        BorderPane root = new BorderPane();
-        root.setLeft(ui.getToolbar());
+        View view = new View(stage);
+        new Controller(view);
 
-        Scene scene = new Scene(root, 800, 600);
-        stage.setTitle("Map of Denmark");
-        stage.setScene(scene);
-        stage.show();
     }
 }
