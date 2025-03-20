@@ -9,13 +9,19 @@ public class Restriction {
     private final Way FROM;
     private final Way TO;
     private final Set<String> EXCEPT;
+    private final long RELATION_ID;
 
 
-    public Restriction (String type, Way from, Way to, String[] except) {
+    public Restriction (long RELATION_ID, String type, Way from, Way to, String[] except) {
         this.TYPE = stringToRestriction(type);
         this.FROM = from;
         this.TO = to;
-        this.EXCEPT = Set.of(except);
+        if(except != null) {
+            this.EXCEPT = Set.of(except);
+        } else {
+            this.EXCEPT = null;
+        }
+        this.RELATION_ID = RELATION_ID;
     }
 
 
@@ -47,5 +53,24 @@ public class Restriction {
             return false;
         }
         return EXCEPT.contains(type.stringValue);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("RESTRICTION:").append("\n");
+        builder.append("From Way ID: ").append(FROM.getId()).append("\n");
+        builder.append("To Way ID: ").append(TO.getId()).append("\n");
+        builder.append("Relation of restriction ID: ").append(RELATION_ID).append("\n");
+        builder.append("Exception: ");
+        if(EXCEPT == null) {
+            builder.append("None");
+        } else {
+            for (String vehicle : EXCEPT) {
+                builder.append(vehicle).append(", ");
+            }
+        }
+
+        return builder.toString();
     }
 }

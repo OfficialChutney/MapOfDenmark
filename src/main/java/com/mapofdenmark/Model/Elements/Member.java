@@ -72,7 +72,7 @@ public class Member {
                 return role;
             }
         }
-        throw new NoClassDefFoundError("No type with name " + stringValue + " was found.");
+        return ROLE.NONE;
     }
 
 }

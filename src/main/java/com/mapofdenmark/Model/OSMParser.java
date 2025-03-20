@@ -3,9 +3,14 @@ package com.mapofdenmark.Model;
 import com.mapofdenmark.Model.ADT.IntHashMap;
 import com.mapofdenmark.Model.Elements.*;
 
+import javax.xml.XMLConstants;
 import javax.xml.stream.*;
+import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Set;
@@ -20,12 +25,13 @@ public class OSMParser {
     private final String MEMBER = "member";
     private final String RESTRICTION = "restriction";
     private final String EXCEPT = "except";
+    private final String BOUNDS = "bounds";
     private final String TYPE_MOTORCAR = "motorcar";
     private final IntHashMap<Relation> relations;
     private final IntHashMap<Way> ways;
     private final IntHashMap<Node> nodes;
     private final ArrayList<Way> roads;
-
+    Bound bound;
 
 
     XMLInputFactory factory;
@@ -36,15 +42,18 @@ public class OSMParser {
         ways = new IntHashMap<>(1000);
         relations = new IntHashMap<>(500);
         roads = new ArrayList<>(1000);
+        bound = null;
     }
 
 
-    public ElementWrapper parse(String filepath) throws FileNotFoundException, XMLStreamException {
+    public ElementWrapper parse(String filepath) throws XMLStreamException, IOException {
+
         XMLStreamReader input = factory.createXMLStreamReader(new FileInputStream(filepath));
-
+        System.out.println("Parsing started");
         while (input.hasNext()) {
-            int elementType = input.next();
 
+
+            int elementType = input.next();
 
             if (elementType == XMLStreamConstants.START_ELEMENT) {
                 String elementName = input.getLocalName();
@@ -62,13 +71,25 @@ public class OSMParser {
                         Relation relation = createRelation(input);
                         relations.put(relation.getId(), relation);
                     }
+                    case BOUNDS -> {
+                        double minLat = Double.parseDouble(input.getAttributeValue(null, "minlat"));
+                        double minLon = Double.parseDouble(input.getAttributeValue(null, "minlon"));
+                        double maxLat = Double.parseDouble(input.getAttributeValue(null, "maxlat"));
+                        double maxLon = Double.parseDouble(input.getAttributeValue(null, "maxlon"));
+                        bound = new Bound(minLat, minLon, maxLat, maxLon);
+
+                    }
                 }
 
             }
 
+            if(elementType == XMLStreamConstants.END_DOCUMENT) {
+                System.out.println("Done parsing");
+            }
+
         }
 
-        return new ElementWrapper(nodes, ways, relations, null,null);
+        return new ElementWrapper(bound,nodes, ways, relations, null,null);
     }
 
     private Node createNode(XMLStreamReader input) throws XMLStreamException {
@@ -77,12 +98,8 @@ public class OSMParser {
         double lon = Double.parseDouble(input.getAttributeValue(null, "lon"));
         HashMap<String, String> tags = null;
 
-
-        boolean isTagged = false;
-
         while (input.hasNext()) {
             int elementType = input.next();
-
             switch (elementType) {
 
                 case XMLStreamConstants.START_ELEMENT -> {
@@ -103,7 +120,7 @@ public class OSMParser {
                 case XMLStreamConstants.END_ELEMENT -> {
                     String elementName = input.getLocalName();
                     if (elementName.equals(NODE)) {
-                        return new Node(id, tags, lat, lon);
+                        return new Node(bound,id, tags, lat, lon);
                     }
 
 
@@ -128,7 +145,6 @@ public class OSMParser {
         boolean isHighway = false;
         while (input.hasNext()) {
             int elementType = input.next();
-
             switch (elementType) {
                 case XMLStreamConstants.START_ELEMENT -> {
                     String elementName = input.getLocalName();
@@ -195,11 +211,9 @@ public class OSMParser {
         while(input.hasNext()) {
             int elementType = input.next();
 
-
             switch (elementType) {
                 case XMLStreamConstants.START_ELEMENT -> {
                     String elementName = input.getLocalName();
-
 
                     switch (elementName) {
                         case MEMBER -> {
@@ -242,7 +256,7 @@ public class OSMParser {
                                     throw new IllegalArgumentException("Error in Restriction. Node and ways in restriction are identical objects to previous restriction.");
                                 }
 
-                                viaNode.setRestriction(new Restriction(value, fromWay, toWay, except));
+                                viaNode.setRestriction(new Restriction(id,value, fromWay, toWay, except));
                                 prevViaNode = viaNode;
                                 prevToWay = toWay;
                                 prevFromWay = fromWay;
@@ -254,11 +268,15 @@ public class OSMParser {
 
                 }
                 case XMLStreamConstants.END_ELEMENT -> {
+                    String elementName = input.getLocalName();
+                    if(elementName.equals(RELATION)) {
+                        return new Relation(id, tags, members);
+                    }
 
                 }
             }
         }
-        return null;
+        throw new XMLStreamException("Way could not be created. Error in OSM file.");
     }
 
     private long getId(XMLStreamReader input) {
