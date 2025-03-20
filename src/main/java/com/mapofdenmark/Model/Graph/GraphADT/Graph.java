@@ -27,6 +27,16 @@ public class Graph{
         E++;
     }
 
+    public Iterable<Road> roads (){
+        Bag<Road> bag = new Bag<Road>();
+        for(int v = 0; v < V; v++){
+            for(Road r : adj[v]){
+                bag.add(r);
+            }
+        }
+        return bag;
+    }
+
     public Bag<Road> adj(int v){
         return adj[v];
     }

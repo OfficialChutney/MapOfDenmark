@@ -32,8 +32,19 @@ public class Pathfinder {
 
     private void relax(Graph graph, Node n) {
         int s = graph.idToSubId(n.getId());
+
         for (Road road : graph.adj(s)) {
-            //int i =
+            int v = graph.idToSubId(road.getId());
+            if (distTo[v] > distTo[s] + road.getWeight()) {
+                distTo[v] = distTo[s] + road.getWeight();
+                roads[v] = road;
+                if (pq.contains(n)) {
+
+                    //need to fix some stuff regarding pq and nodes (specifically the distTo)
+
+                }
+                pq.add(n);
+            }
         }
     }
 }
