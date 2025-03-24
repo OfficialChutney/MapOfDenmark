@@ -1,11 +1,6 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.ADT.IntHashMap;
-import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.Model.Elements.Way;
-import com.mapofdenmark.Model.OSMParser;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -16,8 +11,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
-import javafx.scene.shape.*;
-import org.w3c.dom.Text;
 
 public class View {
 
@@ -74,9 +67,9 @@ public class View {
 
         gc.setLineWidth(1/Math.sqrt(trans.determinant()));
         //draw graphic content AKA the map XD
-        for (long id : model.getWays().getKeySet()) {
-            model.getWays().getValue(id).draw(gc, model.getNodes());
-        }
+//        for (long id : model.getWays().getKeySet()) {
+//            model.getWays().getValue(id).draw(gc, model.getNodes());
+//        }
 
     }
 

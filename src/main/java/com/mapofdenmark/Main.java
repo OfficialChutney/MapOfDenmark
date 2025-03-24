@@ -2,14 +2,22 @@ package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Relation;
+import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import com.mapofdenmark.Model.ADT.IntHashMap;
 
-public class Main extends Application {
+import java.util.ArrayList;
+import java.util.EnumMap;
 
+public class Main extends Application {
     public static void main(String[] args) throws Exception {
+
+
+
 
         launch(args);
 
@@ -19,6 +27,10 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         Model model = new Model();
+
+
+
+
         View view = new View(stage, model);
         new Controller(view);
 
