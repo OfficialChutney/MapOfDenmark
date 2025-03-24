@@ -1,22 +1,32 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.AddressNode;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.Button;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
+import javafx.scene.layout.StackPane;
 
 import java.util.ArrayList;
 
 public class UserInterface {
     BorderPane root;
     VBox toolbar;
+    Text zoomText;
 
     public UserInterface(BorderPane root){
         this.root = root;
         toolbar = getToolbar();
+        zoomText = getZoomText();
+        setZoomText(1);
+
+        root.setRight(getZoomContainer(zoomText));
         root.setLeft(toolbar);
         root.setTop(getCollapseButton(toolbar));
+
     }
 
     public BorderPane getRoot(){
@@ -65,6 +75,25 @@ public class UserInterface {
             }
         });
         return collapseButton;
+    }
+
+    public StackPane getZoomContainer(Text zoomText) {
+        StackPane zoomContainer = new StackPane();
+        zoomContainer.setAlignment(Pos.BOTTOM_RIGHT);  // Align content to bottom-right
+        zoomContainer.getChildren().add(zoomText);
+        return zoomContainer;
+    }
+
+    public Text getZoomText(){
+        Text zoomText = new Text();
+        zoomText.setText("HEJ");
+        zoomText.setFill(Color.BLACK);
+        zoomText.setStyle("-fx-font-size: 35px; -fx-font-weight: bold;");
+        return zoomText;
+    }
+
+    public void setZoomText(double zoom){
+        zoomText.setText("Zoom: " + zoom);
     }
 
 }
