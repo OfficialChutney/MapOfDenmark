@@ -17,9 +17,11 @@ public class Model {
 
 
     public Model() throws Exception {
-            String filePath = "./src/main/resources/denmark-latest.osm";
-            OSMReader reader = new OSMReader();
-            reader.loadOSM(filePath);
+
+
+
+
+
     }
 
     public static void setMinLon(float minLon) {

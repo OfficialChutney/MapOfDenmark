@@ -43,6 +43,7 @@ public class Way {
         return name;
     }
 
+    @Override
     public Point2D.Float[] getNodes() {
         return nodes;
     }
@@ -54,5 +55,21 @@ public class Way {
                 ", id=" + id +
                 ", name='" + name + '\'' +
                 '}';
+    }
+
+    @Override
+    public Point2D.Float getFirstNode() {
+        if(nodes != null) {
+            return nodes[0];
+        }
+        return null;
+    }
+
+    @Override
+    public int numOfNodes() {
+        if(nodes == null) {
+            throw new RuntimeException("This way is null: " + id);
+        }
+        return nodes.length;
     }
 }

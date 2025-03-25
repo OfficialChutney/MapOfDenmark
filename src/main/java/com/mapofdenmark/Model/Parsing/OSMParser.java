@@ -1,6 +1,9 @@
 package com.mapofdenmark.Model.Parsing;
 
 
+import com.mapofdenmark.Model.KDTree.KDItem;
+import com.mapofdenmark.Model.KDTree.KDNode;
+import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
@@ -9,12 +12,13 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 
 public class OSMParser extends OSMContentHandler {
     private NodeStorage nodeStorage;
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
-    private EnumMap<ElementTypes, ArrayList<Way>> enumMap;
+    private EnumMap<ElementTypes, List<Way>> enumMap;
 
     private ArrayList<Point2D.Float> currentNodes;
 
@@ -55,11 +59,28 @@ public class OSMParser extends OSMContentHandler {
     public void endDocument() throws SAXException {
         clearValues();
         clean();
-        for (ElementTypes type : ElementTypes.values()) {
-            for (Way way : enumMap.get(type)) {
-                System.out.println(way.toString());
+        EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
+        for (ElementTypes values : ElementTypes.values()) {
+            List<Way> items = enumMap.get(values);
+            enumMap.remove(values);
+            if (!items.isEmpty()) {
+                KDtreemap.put(values, new KDNode<>(items));
             }
         }
+        enumMap = null;
+
+        for (ElementTypes values : ElementTypes.values()) {
+            KDTree<Way> tree = KDtreemap.get(values);
+
+            if (tree != null) {
+
+
+                for (KDItem item : tree.getItems()) {
+                    System.out.println(item.toString());
+                }
+            }
+        }
+
     }
 
     public void clean() {
@@ -102,7 +123,8 @@ public class OSMParser extends OSMContentHandler {
                 relations.put(currentRelation.getId(), currentRelation);
             }
             case "nd" -> {
-                currentNodes.add(nodeStorage.get(Long.parseLong(atts.getValue("ref"))));
+                Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
+                currentNodes.add(node);
             }
             case "member" -> {
                 long id = Long.parseLong(atts.getValue("ref"));
@@ -129,7 +151,7 @@ public class OSMParser extends OSMContentHandler {
             case "tag" -> {
                 String key = atts.getValue("k").trim();
                 String value = atts.getValue("v").trim();
-                setTagInfo(key,value);
+                setTagInfo(key, value);
             }
         }
 
@@ -139,7 +161,7 @@ public class OSMParser extends OSMContentHandler {
     @Override
     public void endElement(String uri, String localName, String qName) throws SAXException {
         switch (qName) {
-            case "node", "relation", "wat" -> formatItem();
+            case "node", "relation", "way" -> formatItem();
         }
     }
 
@@ -163,12 +185,17 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void formatItem() {
-        if(currentWay != null) {
+        if (currentWay != null) {
+
+            if (currentWay.getId() == 75672760L) {
+                System.out.println(currentNodes.toString());
+            }
+
             currentWay.addNodes(currentNodes);
-        } else if(currentRelation != null) {
+        } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
         }
-        if(elementType != null) {
+        if (elementType != null) {
             if (currentWay != null) {
                 enumMap.get(elementType).add(currentWay);
             } else if (currentRelation != null) {

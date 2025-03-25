@@ -1,7 +1,6 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.AddressNode;
-import com.mapofdenmark.Model.searchComparator;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;

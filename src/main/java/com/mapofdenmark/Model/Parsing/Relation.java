@@ -1,9 +1,12 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.KDTree.KDItem;
+
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class Relation extends Way {
+public class Relation extends Way implements KDItem {
     private ArrayList<Way> inner;
     private ArrayList<Way> outer;
 
@@ -14,7 +17,7 @@ public class Relation extends Way {
     }
 
     public void addMember(Way way, String role) {
-        if(role.equals("outer")) {
+        if (role.equals("outer")) {
             outer.add(way);
         } else {
             inner.add(way);
@@ -25,10 +28,64 @@ public class Relation extends Way {
     public String toString() {
         return "Relation{" +
                 "nodes=" + Arrays.toString(getNodes()) +
-                 ", id=" + getId() +
+                ", id=" + getId() +
                 ", name='" + getName() + '\'' +
                 "inner=" + inner +
                 ", outer=" + outer +
                 '}';
+    }
+
+    @Override
+    public Point2D.Float[] getNodes() {
+        Point2D.Float[] nodes = new Point2D.Float[numOfNodes()];
+        int i = 0;
+        for (Way way : inner) {
+            Point2D.Float[] innerNodes = way.getNodes();
+            for (Point2D.Float innerNode : innerNodes) {
+                nodes[i] = innerNode;
+                i++;
+            }
+        }
+        for (Way way : outer) {
+            Point2D.Float[] outerNodes = way.getNodes();
+            for (Point2D.Float innerNode : outerNodes) {
+                nodes[i] = innerNode;
+                i++;
+            }
+        }
+
+        return nodes;
+
+    }
+
+    @Override
+    public int numOfNodes() {
+        int numOfNodes = 0;
+        if (inner != null) {
+            for (Way way : inner) {
+                numOfNodes += way.numOfNodes();
+            }
+        }
+
+        if(outer != null) {
+            for (Way way : outer) {
+                numOfNodes += way.numOfNodes();
+            }
+        }
+
+        return numOfNodes;
+
+    }
+
+    @Override
+    public Point2D.Float getFirstNode() {
+        if(super.getFirstNode() != null) {
+            return super.getFirstNode();
+        } else if(!outer.isEmpty()) {
+            return outer.getFirst().getFirstNode();
+        } else if(!inner.isEmpty()) {
+            return inner.getFirst().getFirstNode();
+        }
+        return null;
     }
 }

@@ -1,8 +1,10 @@
 package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.OSMReader;
 import com.mapofdenmark.Model.Parsing.Relation;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.View;
@@ -14,9 +16,15 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 
 public class Main extends Application {
+
+    public static EnumMap<ElementTypes, KDTree<Way>> map;
+
+
     public static void main(String[] args) throws Exception {
 
-
+        String filePath = "./src/main/resources/bornholm.osm";
+        OSMReader reader = new OSMReader();
+        reader.loadOSM(filePath);
 
 
         launch(args);
@@ -34,5 +42,10 @@ public class Main extends Application {
         View view = new View(stage, model);
         new Controller(view);
 
+    }
+
+
+    public static void setMap(EnumMap<ElementTypes, KDTree<Way>> map) {
+        Main.map = map;
     }
 }
