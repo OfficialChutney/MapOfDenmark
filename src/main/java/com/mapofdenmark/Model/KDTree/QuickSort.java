@@ -1,5 +1,8 @@
 package com.mapofdenmark.Model.KDTree;
 
+import com.mapofdenmark.Model.Parsing.Relation;
+import com.mapofdenmark.Model.Parsing.Way;
+
 public class QuickSort {
 
     // This class should not be instantiated.
@@ -61,10 +64,11 @@ public class QuickSort {
         array[b] = temp;
     }
 
-    private int uniform(int lo, int hi){
+    private int uniform(int lo, int hi) {
         return lo + uniform(hi - lo);
     }
-    private int uniform(int N){
+
+    private int uniform(int N) {
         return (int) (Math.random() * N);
     }
 
@@ -79,12 +83,31 @@ public class QuickSort {
     }
 
     public static boolean less(KDItem a, KDItem b, int depth) {
-        if(depth%2 == 0) {
-            return a.getFirstNode().x < b.getFirstNode().x;
-        } else {
-            return a.getFirstNode().y < b.getFirstNode().y;
-        }
 
+        try {
+
+            if (depth % 2 == 0) {
+                return a.getFirstNode().x < b.getFirstNode().x;
+            } else {
+                return a.getFirstNode().y < b.getFirstNode().y;
+            }
+        } catch(NullPointerException e) {
+            String type = "Way";
+            long id;
+            if(a.getFirstNode() == null) {
+                id = a.getID();
+                if(a instanceof Relation) {
+                    type = "Relation";
+                }
+            } else {
+                id = b.getID();
+                if(b instanceof Relation) {
+                    type = "Relation";
+                }
+            }
+            throw new NullPointerException("The " + type + " with ID: " + id + " has no nodes.");
+
+        }
 
 
     }

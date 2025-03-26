@@ -14,5 +14,5 @@ public interface KDItem {
 
     int numOfNodes();
 
-
+    long getID();
 }

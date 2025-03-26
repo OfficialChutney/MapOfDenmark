@@ -65,7 +65,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
         if(depth%2 == 0){
             if(isLeft) {
-                for(KDItem item : array){
+                for(KDItem item : array) {
                     for(Point2D.Float node: item.getNodes()){
                         if(node.x > value){
                             value = node.x;

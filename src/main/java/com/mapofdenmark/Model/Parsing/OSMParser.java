@@ -118,11 +118,11 @@ public class OSMParser extends OSMContentHandler {
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
-                ways.put(currentWay.getId(), currentWay);
+                ways.put(currentWay.getID(), currentWay);
             }
             case "relation" -> {
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
-                relations.put(currentRelation.getId(), currentRelation);
+                relations.put(currentRelation.getID(), currentRelation);
             }
             case "nd" -> {
                 Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
@@ -189,7 +189,7 @@ public class OSMParser extends OSMContentHandler {
     public void formatItem() {
         if (currentWay != null) {
 
-            if (currentWay.getId() == 75672760L) {
+            if (currentWay.getID() == 75672760L) {
                 System.out.println(currentNodes.toString());
             }
 

@@ -28,7 +28,7 @@ public class Relation extends Way implements KDItem {
     public String toString() {
         return "Relation{" +
                 "nodes=" + Arrays.toString(getNodes()) +
-                ", id=" + getId() +
+                ", id=" + getID() +
                 ", name='" + getName() + '\'' +
                 "inner=" + inner +
                 ", outer=" + outer +

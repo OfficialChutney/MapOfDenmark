@@ -37,7 +37,8 @@ public class Way implements KDItem {
         }
     }
 
-    public long getId() {
+    @Override
+    public long getID() {
         return id;
     }
 

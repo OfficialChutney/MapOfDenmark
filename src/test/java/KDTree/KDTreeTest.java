@@ -44,4 +44,17 @@ public class KDTreeTest {
         Assertions.assertEquals(expected, actual);
     }
 
+    @Test
+    public void getsAllItems() {
+        for (int i = 0; i < 1000; i++) {
+            ways.add(new Way(0));
+            ways.get(i).addNodes(new Point2D.Float[]{new Point2D.Float((float)Math.random(), (float)Math.random())});
+        }
+        int expected = ways.size();
+        KDTree<Way> kdtree = new KDNode<>(ways);
+        int actual = kdtree.getItems().size();
+        Assertions.assertEquals(expected, actual);
+
+    }
+
 }
