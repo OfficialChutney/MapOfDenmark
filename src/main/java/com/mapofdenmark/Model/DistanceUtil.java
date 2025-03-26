@@ -18,7 +18,7 @@ public class DistanceUtil {
         if(lineDistSquared == 0) { // Check if the line segment has the same a and b point. If so, it is not a line but a point. Then get the distance between the two points.
             return getEuclideanDistSquared(point, a);
         }
-        float projection = ((point.x - a.x) * (point.x - b.x) + (point.y - a.y) * (point.y - b.y)) / lineDistSquared;
+        float projection = ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / lineDistSquared;
         projection = Math.max(0, Math.min(1, projection));
         float closestX = a.x + projection * (b.x - a.x);
         float closestY = a.y + projection * (b.y - a.y);
