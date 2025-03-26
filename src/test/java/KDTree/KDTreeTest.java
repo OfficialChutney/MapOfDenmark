@@ -35,17 +35,13 @@ public class KDTreeTest {
         ways.get(3).addNodes(new Point2D.Float[]{new Point2D.Float(3,7), new Point2D.Float(6,10)});
         ways.get(4).addNodes(new Point2D.Float[]{new Point2D.Float(7,13), new Point2D.Float(11,11)});
 
-        KDTree<Way> KDtree = new KDNode<>(ways);
+        KDTree<Way> kdtree = new KDNode<>(ways);
 
-        Point2D.Float queryPoint = new Point2D.Float(11,8);
+        Point2D.Float queryPoint = new Point2D.Float(32,8);
 
-        Way actual = KDtree.nearest(queryPoint);
+        Way actual = kdtree.nearest(queryPoint);
 
-        System.out.println(actual.getId());
-
-        Assertions.assertEquals(true, true);
-
-
+        Assertions.assertEquals(expected, actual);
     }
 
 }

@@ -29,6 +29,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
             float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint);
             if(calcShort < currentShorts) {
                 currentShorts = calcShort;
+                candidate = item;
             }
         }
 
