@@ -1,10 +1,12 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.KDTree.KDItem;
+
 import java.awt.geom.Point2D;
 import java.util.Arrays;
 import java.util.List;
 
-public class Way {
+public class Way implements KDItem {
     private Point2D.Float[] nodes;
     private long id;
     private String name;
