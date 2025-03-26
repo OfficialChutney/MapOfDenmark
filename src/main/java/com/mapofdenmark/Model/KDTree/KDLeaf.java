@@ -20,7 +20,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
     @Override
     public KDItem nearest(Point2D.Float searchPoint, int shortestFound, boolean sortingX) {
-
+        return null;
     }
 
 

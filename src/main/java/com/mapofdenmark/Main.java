@@ -1,6 +1,7 @@
 package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
@@ -12,6 +13,7 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import com.mapofdenmark.Model.ADT.IntHashMap;
 
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.EnumMap;
 
@@ -22,9 +24,14 @@ public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        String filePath = "./src/main/resources/bornholm.osm";
-        OSMReader reader = new OSMReader();
-        reader.loadOSM(filePath);
+//        String filePath = "./src/main/resources/bornholm.osm";
+//        OSMReader reader = new OSMReader();
+//        reader.loadOSM(filePath);
+
+        Point2D.Float point = new Point2D.Float(2, 4);
+        Point2D.Float linePoint1 = new Point2D.Float(0,0);
+        Point2D.Float linePoint2 = new Point2D.Float(4,6);
+        System.out.println(DistanceUtil.pointToLineDist(point, linePoint1, linePoint2));
 
 
         launch(args);

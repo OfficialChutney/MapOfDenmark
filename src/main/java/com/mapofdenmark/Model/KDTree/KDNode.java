@@ -127,4 +127,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
         return items;
     }
+
+    @Override
+    public KDItem nearest(Point2D.Float searchPoint, int shortestFound, boolean sortingX) {
+        return null;
+    }
 }

@@ -37,6 +37,8 @@ public class OSMParser extends OSMContentHandler {
     private boolean isDriveable;
 
     public OSMParser() {
+
+
     }
 
 
