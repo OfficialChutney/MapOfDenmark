@@ -5,10 +5,15 @@ import java.util.List;
 
 public abstract class KDTree<T extends KDItem> {
 
+    int depth;
 
-    public abstract ArrayList<KDItem> getItems();
+    public KDTree(int depth) {
+        this.depth = depth;
+    }
 
-    public abstract KDItem nearest(Point2D.Float searchPoint, int shortestFound, boolean sortingX);
+    public abstract ArrayList<T> getItems();
+
+    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound);
 
 
 

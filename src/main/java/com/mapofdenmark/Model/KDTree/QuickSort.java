@@ -11,34 +11,34 @@ public class QuickSort {
      *
      * @param a the array to be sorted
      */
-    public static void sort(KDItem[] a, boolean sortingX) {
+    public static void sort(KDItem[] a, int depth) {
         shuffle(a);
-        sort(a, 0, a.length - 1, sortingX);
+        sort(a, 0, a.length - 1, depth);
     }
 
     // quicksort the subarray from a[lo] to a[hi]
-    private static void sort(KDItem[] a, int lo, int hi, boolean sortingX) {
+    private static void sort(KDItem[] a, int lo, int hi, int depth) {
         if (hi <= lo) return;
-        int j = partition(a, lo, hi, sortingX);
-        sort(a, lo, j - 1, sortingX);
-        sort(a, j + 1, hi, sortingX);
+        int j = partition(a, lo, hi, depth);
+        sort(a, lo, j - 1, depth);
+        sort(a, j + 1, hi, depth);
     }
 
     // partition the subarray a[lo..hi] so that a[lo..j-1] <= a[j] <= a[j+1..hi]
     // and return the index j.
-    private static int partition(KDItem[] a, int lo, int hi, boolean sortingX) {
+    private static int partition(KDItem[] a, int lo, int hi, int depth) {
         int i = lo;
         int j = hi + 1;
         KDItem v = a[lo];
         while (true) {
 
             // find item on lo to swap
-            while (less(a[++i], v, sortingX)) {
+            while (less(a[++i], v, depth)) {
                 if (i == hi) break;
             }
 
             // find item on hi to swap
-            while (less(v, a[--j], sortingX)) {
+            while (less(v, a[--j], depth)) {
                 if (j == lo) break;      // redundant since a[lo] acts as sentinel
             }
 
@@ -78,8 +78,8 @@ public class QuickSort {
         }
     }
 
-    public static boolean less(KDItem a, KDItem b, boolean sortingX) {
-        if(sortingX) {
+    public static boolean less(KDItem a, KDItem b, int depth) {
+        if(depth%2 == 0) {
             return a.getFirstNode().x < b.getFirstNode().x;
         } else {
             return a.getFirstNode().y < b.getFirstNode().y;

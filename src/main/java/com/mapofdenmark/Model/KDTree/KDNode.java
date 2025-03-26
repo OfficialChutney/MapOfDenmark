@@ -1,4 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
+import com.mapofdenmark.Model.DistanceUtil;
+
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,24 +9,27 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     float leftRep, rightRep;
     KDTree<T> leftRef, rightRef = null;
 
-
     public KDNode(List<T> items){
-        makeTree(convertToArray(items), true, 25);
+        super(0);
+        makeTree(convertToArray(items), 25);
     }
 
-    public KDNode(KDItem[] array, boolean sortingX, int leafSize){
-        makeTree(array, sortingX, leafSize);
+    public KDNode(KDItem[] array, int depth, int leafSize){
+        super(depth);
+        makeTree(array, leafSize);
     }
 
-    private void makeTree(KDItem[] array, boolean sortingX, int leafSize){
+    private void makeTree(T[] array, int leafSize){
         if(array.length <= leafSize) {
 
             rightRep = Float.MAX_VALUE;
         }
 
-        QuickSort.sort(array, sortingX);
-        KDItem[] left = new KDItem[(array.length + 1) / 2];
-        KDItem[] right = new KDItem[array.length - left.length];
+        QuickSort.sort(array, depth);
+        @SuppressWarnings("unchecked")
+        T[] left = (T[]) new KDItem[(array.length + 1) / 2];
+        @SuppressWarnings("unchecked")
+        T[] right = (T[]) new KDItem[array.length - left.length];
 
         for (int i = 0; i < left.length; i++) {
             left[i] = array[i];
@@ -33,29 +38,29 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
             right[i] = array[left.length + i];
         }
 
-        leftRep = findRep(left, true, sortingX);
-        rightRep = findRep(right, false, sortingX);
+        leftRep = findRep(left, true);
+        rightRep = findRep(right, false);
 
 
         if(left.length < leafSize) {
-            leftRef = new KDLeaf<T>(left);
+            leftRef = new KDLeaf<>(left, depth+1);
         } else {
-            leftRef = new KDNode<T>(left, !sortingX, leafSize);
+            leftRef = new KDNode<>(left, depth+1, leafSize);
         }
 
         if(right.length < leafSize) {
-            rightRef = new KDLeaf<>(right);
+            rightRef = new KDLeaf<>(right, depth+1);
         } else {
-            rightRef = new KDNode<T>(right, !sortingX, leafSize);
+            rightRef = new KDNode<>(right, depth+1, leafSize);
         }
 
 
     }
 
-    public float findRep(KDItem[] array, boolean isLeft, boolean sortingX) {
+    public float findRep(KDItem[] array, boolean isLeft) {
         float value = (isLeft) ? Float.MIN_VALUE : Float.MAX_VALUE;
 
-        if(sortingX){
+        if(depth%2 == 0){
             if(isLeft) {
                 for(KDItem item : array){
                     for(Point2D.Float node: item.getNodes()){
@@ -101,23 +106,23 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
 
-    public KDItem[] convertToArray(List<T> items) {
-        KDItem[] array = new KDItem[items.size()];
+    public T[] convertToArray(List<T> items) {
+        T[] array = (T[]) new KDItem[items.size()];
 
         for (int i = 0; i < array.length; i++) {
-            array[i] = (KDItem) items.get(i);
+            array[i] = items.get(i);
         }
 
         return array;
     }
 
     @Override
-    public ArrayList<KDItem> getItems() {
+    public ArrayList<T> getItems() {
         if(leftRef == null && rightRef == null) {
             return null;
         }
 
-        ArrayList<KDItem> items = new ArrayList<>();
+        ArrayList<T> items = new ArrayList<>();
 
         if(leftRef != null) {
             items.addAll(leftRef.getItems());
@@ -129,7 +134,71 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public KDItem nearest(Point2D.Float searchPoint, int shortestFound, boolean sortingX) {
-        return null;
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
+
+        float distToLeft;
+        float distToRight = Float.MAX_VALUE;
+        float shortest = shortestFound;
+
+        if(depth%2 == 0) {
+            distToLeft = (searchPoint.x > leftRep) ? searchPoint.x - leftRep : 0;
+            distToRight = (searchPoint.x < rightRep) ? rightRep - searchPoint.x : 0;
+        } else {
+            distToLeft = (searchPoint.y > leftRep) ? searchPoint.y - leftRep : 0;
+            distToRight = (searchPoint.y < rightRep) ? rightRep - searchPoint.y : 0;
+        }
+
+        if(shortestFound < distToRight && shortestFound < distToLeft) { // The shortest path has already been found in the previous recursion.
+            return null;
+        }
+
+        if(distToLeft == 0 && leftRef != null) {
+            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            if(candidateFound != null) {
+               shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+               if(shortest < distToRight) {
+                   return candidateFound;
+               }
+            }
+        }
+
+        if(distToRight == 0 && rightRef != null) {
+            candidateFound = nearest(searchPoint, shortestFound, candidateFound);
+            if(candidateFound != null) {
+                float distOfCandidate = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                if(distOfCandidate < distToLeft) {
+                    return candidateFound;
+                }
+            }
+        }
+
+        if(distToLeft > 0 && leftRef != null) {
+            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            if(candidateFound != null) {
+                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                if(shortest < distToRight) {
+                    return candidateFound;
+                }
+            }
+        }
+
+
+        if(distToRight > 0 && rightRef != null) {
+            candidateFound = nearest(searchPoint, shortestFound, candidateFound);
+            if(candidateFound != null) {
+                float distOfCandidate = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                if(distOfCandidate < distToLeft) {
+                    return candidateFound;
+                }
+            }
+        }
+
+        return candidateFound;
+
+
+
     }
+
+
+
 }

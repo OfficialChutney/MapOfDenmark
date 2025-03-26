@@ -1,8 +1,15 @@
 package com.mapofdenmark.Model;
 
+import com.mapofdenmark.Model.KDTree.KDItem;
+
 import java.awt.geom.Point2D;
 
 public class DistanceUtil {
+
+
+    //Bottom code was made from a StackOverflow found.
+    //We first tried to do calculation by converting a line segment to a linear graph formula, but it failed when dividing by zero.
+    //This works better: https://stackoverflow.com/questions/849211/shortest-distance-between-a-point-and-a-line-segment/1501725#1501725
 
     public static float squared(float a) {
         return a * a;
@@ -28,5 +35,16 @@ public class DistanceUtil {
 
     public static float pointToLineDist(Point2D.Float point, Point2D.Float a, Point2D.Float b) {
         return (float)Math.sqrt(pointToLineDistSquared(point, a, b));
+    }
+
+    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point) {
+        float currentShorts = Float.MAX_VALUE;
+            for (int i = 0; i < nodes.length - 1; i++) {
+                float calcDist = pointToLineDist(point, nodes[i], nodes[i+1]);
+                if(calcDist < currentShorts) {
+                    currentShorts = calcDist;
+                }
+            }
+        return currentShorts;
     }
 }
