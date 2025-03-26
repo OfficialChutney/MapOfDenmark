@@ -14,15 +14,18 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         makeTree(convertToArray(items), 25);
     }
 
-    public KDNode(KDItem[] array, int depth, int leafSize){
+    public KDNode(T[] array, int depth, int leafSize){
         super(depth);
         makeTree(array, leafSize);
     }
 
     private void makeTree(T[] array, int leafSize){
         if(array.length <= leafSize) {
-
+            leftRep = findRep(array, true);
+            leftRef = new KDLeaf<>(array, depth+1);
             rightRep = Float.MAX_VALUE;
+            rightRef = null;
+            return;
         }
 
         QuickSort.sort(array, depth);
@@ -133,11 +136,13 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         return items;
     }
 
+
+
     @Override
     public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
 
         float distToLeft;
-        float distToRight = Float.MAX_VALUE;
+        float distToRight;
         float shortest = shortestFound;
 
         if(depth%2 == 0) {
@@ -153,7 +158,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft == 0 && leftRef != null) {
-            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                if(shortest < distToRight) {
@@ -163,7 +168,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToRight == 0 && rightRef != null) {
-            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
@@ -173,7 +178,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft > 0 && leftRef != null) {
-            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToRight) {
@@ -184,7 +189,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
         if(distToRight > 0 && rightRef != null) {
-            candidateFound = nearest(searchPoint, shortest, candidateFound);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
@@ -194,8 +199,6 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         return candidateFound; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
-
-
 
     }
 
