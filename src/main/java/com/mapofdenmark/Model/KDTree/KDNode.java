@@ -148,7 +148,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
             distToRight = (searchPoint.y < rightRep) ? rightRep - searchPoint.y : 0;
         }
 
-        if(shortestFound < distToRight && shortestFound < distToLeft) { // The shortest path has already been found in the previous recursion.
+        if(shortestFound < distToRight && shortest < distToLeft) { // The shortest path has already been found in the previous recursion.
             return null;
         }
 
@@ -163,10 +163,10 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToRight == 0 && rightRef != null) {
-            candidateFound = nearest(searchPoint, shortestFound, candidateFound);
+            candidateFound = nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
-                float distOfCandidate = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
-                if(distOfCandidate < distToLeft) {
+                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                if(shortest < distToLeft) {
                     return candidateFound;
                 }
             }
@@ -184,16 +184,16 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
         if(distToRight > 0 && rightRef != null) {
-            candidateFound = nearest(searchPoint, shortestFound, candidateFound);
+            candidateFound = nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
-                float distOfCandidate = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
-                if(distOfCandidate < distToLeft) {
+                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                if(shortest < distToLeft) {
                     return candidateFound;
                 }
             }
         }
 
-        return candidateFound;
+        return candidateFound; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
 
 
 
