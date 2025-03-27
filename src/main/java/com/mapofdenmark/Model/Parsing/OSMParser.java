@@ -181,10 +181,6 @@ public class OSMParser extends OSMContentHandler {
     public void formatItem() {
         if (currentWay != null) {
 
-            if (currentWay.getID() == 75672760L) {
-                System.out.println(currentNodes.toString());
-            }
-
             currentWay.addNodes(currentNodes);
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);

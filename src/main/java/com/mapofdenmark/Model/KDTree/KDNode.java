@@ -146,12 +146,11 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
 
         float distToLeft;
         float distToRight;
         float shortest = shortestFound;
-        T candidate = null;
 
         if(currentDepth %2 == 0) {
             distToLeft = (searchPoint.x > closestLeft) ? Math.abs(searchPoint.x - closestLeft) : 0;
@@ -166,57 +165,47 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft == 0 && leftRef != null) {
-            T candidateFound = leftRef.nearest(searchPoint, shortest);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                if(shortest < distToRight) {
                    return candidateFound;
-               } else {
-                   candidate = candidateFound;
                }
             }
         }
 
         if(distToRight == 0 && rightRef != null) {
-            T candidateFound = rightRef.nearest(searchPoint, shortest);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
                     return candidateFound;
-                } else {
-                    candidate = candidateFound;
                 }
             }
         }
 
         if(distToLeft > 0 && leftRef != null) {
-            T candidateFound = leftRef.nearest(searchPoint, shortest);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToRight) {
                     return candidateFound;
-                } else {
-                    candidate = candidateFound;
                 }
             }
         }
 
 
-
-
         if(distToRight > 0 && rightRef != null) {
-            T candidateFound = rightRef.nearest(searchPoint, shortest);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
                     return candidateFound;
-                } else {
-                    candidate = candidateFound;
                 }
             }
         }
 
-        return candidate; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
+        return candidateFound; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
 
     }
 

@@ -22,7 +22,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
         T candidate = null;
         float currentShorts = Float.MAX_VALUE;
         for (T item : array) {
@@ -33,7 +33,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
             }
         }
 
-        return (currentShorts < shortestFound) ? candidate : null;
+        return (currentShorts < shortestFound) ? candidate : candidateFound;
 
 
 
