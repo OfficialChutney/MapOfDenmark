@@ -13,6 +13,8 @@ public class Main extends Application {
 
         launch(args);
 
+
+
         //IntHashMap<String> test = new IntHashMap<>(16);
         //test.put(17263, "hello");
     }
@@ -21,6 +23,5 @@ public class Main extends Application {
         Model model = new Model();
         View view = new View(stage, model);
         new Controller(view);
-
     }
 }

@@ -1,6 +1,8 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.ADT.DistanceUtils;
 import com.mapofdenmark.Model.ADT.IntHashMap;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Elements.Way;
@@ -26,6 +28,8 @@ public class View {
     GraphicsContext gc = canvas.getGraphicsContext2D();
     Model model;
     UserInterface ui;
+    private double initialZoomLevel;
+    private double totalZoomFactor = 1.0;
 
     public View(Stage stage, Model model){
         this.model = model;
@@ -33,13 +37,16 @@ public class View {
     }
 
     void setupApplication(Stage stage){
+        //bound-based zoom level from left to right of map
+        initialZoomLevel = DistanceUtils.distance(Bound.getMinLat(), Bound.getMinLon(), Bound.getMaxLat(), Bound.getMinLon());
+
         //make containers
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
-
+        //ui.setZoomText(getZoomLevel(totalZoomFactor));
 
         //allow resizing
         canvas.widthProperty().bind(pane.widthProperty());
@@ -50,7 +57,7 @@ public class View {
         ui.getRoot().setPickOnBounds(false);
         pane.getChildren().addAll(canvas, ui.getRoot());
 
-        // Redraw on resize
+        //redraw on resize
         canvas.widthProperty().addListener(e -> redraw());
         canvas.heightProperty().addListener(e -> redraw());
 
@@ -78,6 +85,8 @@ public class View {
             model.getWays().getValue(id).draw(gc, model.getNodes());
         }
 
+        ui.drawZoomText(getZoomLevel(totalZoomFactor));
+
     }
 
     public void pan(double dx, double dy) {
@@ -87,25 +96,21 @@ public class View {
 
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
-            // Convert mouse position from screen space to world space
+            totalZoomFactor *= zoomFactor;
             Point2D pivotInWorld = canvas.getLocalToParentTransform().inverseTransform(mouseX, mouseY);
 
-            // Move pivot to origin, apply scale, move it back
             trans.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
             trans.prependScale(zoomFactor, zoomFactor);
             trans.prependTranslation(pivotInWorld.getX(), pivotInWorld.getY());
-
-            //set zoom level
-            ui.setZoomText(getZoomLevel());
-
             redraw();
+
         } catch (NonInvertibleTransformException e) {
             System.err.println("Zoom failed: " + e.getMessage());
         }
     }
 
-    public double getZoomLevel() {
-        return trans.getMxx();
+    public double getZoomLevel(double totalZoomFactor) {
+        return initialZoomLevel / totalZoomFactor;
     }
 
 }

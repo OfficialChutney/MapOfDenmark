@@ -76,7 +76,11 @@ public class OSMParser {
                         double minLon = Double.parseDouble(input.getAttributeValue(null, "minlon"));
                         double maxLat = Double.parseDouble(input.getAttributeValue(null, "maxlat"));
                         double maxLon = Double.parseDouble(input.getAttributeValue(null, "maxlon"));
-                        bound = new Bound(minLat, minLon, maxLat, maxLon);
+                        //bound = new Bound(minLat, minLon, maxLat, maxLon);
+                        Bound.setMinLat(minLat);
+                        Bound.setMinLon(minLon);
+                        Bound.setMaxLat(maxLat);
+                        Bound.setMaxLon(maxLon);
 
                     }
                 }
@@ -306,6 +310,10 @@ public class OSMParser {
         return driveableValues.contains(value);
 
 
+    }
+
+    public Bound getBound(){
+        return bound;
     }
 
 

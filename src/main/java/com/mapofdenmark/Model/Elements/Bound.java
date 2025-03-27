@@ -2,31 +2,41 @@ package com.mapofdenmark.Model.Elements;
 
 public class Bound {
 
-    private final double minLat;
-    private final double minLon;
-    private final double maxLat;
-    private final double maxLon;
+    private static double minLat = 0;
+    private static double minLon = 0;
+    private static double maxLat = 0;
+    private static double maxLon = 0;
 
-    public Bound(double minLat, double minLon, double maxLat, double maxLon) {
-        this.minLat = minLat;
-        this.minLon = minLon;
-        this.maxLat = maxLat;
-        this.maxLon = maxLon;
+    public static void setMinLat(double minLat) {
+        Bound.minLat = minLat;
     }
 
-    public double getMinLat() {
+    public static void setMinLon(double minLon) {
+        Bound.minLon = minLon;
+    }
+
+    public static void setMaxLat(double maxLat) {
+        Bound.maxLat = maxLat;
+    }
+
+    public static void setMaxLon(double maxLon) {
+        Bound.maxLon = maxLon;
+    }
+
+
+    public static double getMinLat() {
         return minLat;
     }
 
-    public double getMinLon() {
+    public static double getMinLon() {
         return minLon;
     }
 
-    public double getMaxLat() {
+    public static double getMaxLat() {
         return maxLat;
     }
 
-    public double getMaxLon() {
+    public static double getMaxLon() {
         return maxLon;
     }
 }

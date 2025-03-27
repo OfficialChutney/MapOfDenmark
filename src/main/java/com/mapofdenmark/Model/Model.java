@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model;
 
 import com.mapofdenmark.Model.ADT.IntHashMap;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
@@ -26,4 +27,5 @@ public class Model {
     public IntHashMap<Way> getWays() {
         return ways;
     }
+
 }
