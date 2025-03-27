@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model.Parsing;
 
 
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
@@ -22,6 +23,8 @@ public class OSMParser extends OSMContentHandler {
 
     private ArrayList<Point2D.Float> currentNodes;
 
+
+    private final float lonFactor = -0.56F;
     private boolean isHighway;
     private ElementTypes elementType;
     private Node currentNode;
@@ -35,10 +38,11 @@ public class OSMParser extends OSMContentHandler {
     private boolean isWalkable;
     private boolean isBikeable;
     private boolean isDriveable;
+    private final OSMReader reader;
+    private Bound bound;
 
-    public OSMParser() {
-
-
+    public OSMParser(OSMReader reader) {
+        this.reader = reader;
     }
 
 
@@ -71,15 +75,8 @@ public class OSMParser extends OSMContentHandler {
         }
         enumMap = null;
 
-        for (ElementTypes values : ElementTypes.values()) {
-            KDTree<Way> tree = KDtreemap.get(values);
-
-            if (tree != null) {
-                for (KDItem item : tree.getItems()) {
-                    System.out.println(item.toString());
-                }
-            }
-        }
+        reader.setContent(new ContentWrapper(KDtreemap, bound));
+        reader.setFinished(true);
     }
 
     public void clean() {
@@ -100,16 +97,15 @@ public class OSMParser extends OSMContentHandler {
                 float minLatBound = Float.parseFloat(atts.getValue("minlat"));
                 float maxLonBound = Float.parseFloat(atts.getValue("maxlon"));
                 float maxLatBound = Float.parseFloat(atts.getValue("maxlat"));
-                Model.setMinLon(minLonBound);
-                Model.setMinLat(minLatBound);
-                Model.setMaxLon(maxLonBound);
-                Model.setMaxLat(maxLatBound);
+
+                bound = new Bound(-minLatBound, lonFactor*minLonBound, -maxLatBound, lonFactor*maxLonBound);
+
             }
             case "node" -> {
                 long id = Long.parseLong(atts.getValue("id"));
                 float lon = Float.parseFloat(atts.getValue("lon"));
                 float lat = Float.parseFloat(atts.getValue("lat"));
-                nodeStorage.addNode(id, lon, lat);
+                nodeStorage.addNode(id, lonFactor*lon, -lat);
                 currentNode = nodeStorage.get(id);
             }
             case "way" -> {

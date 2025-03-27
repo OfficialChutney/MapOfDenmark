@@ -14,10 +14,10 @@ public abstract class KDTree<T extends KDItem> {
 
     public abstract ArrayList<T> getItems();
 
-    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound);
+    public abstract T nearest(Point2D.Float searchPoint, float shortestFound);
 
     public T nearest(Point2D.Float searchPoint) {
-        return nearest(searchPoint , Float.MAX_VALUE, null);
+        return nearest(searchPoint , Float.MAX_VALUE);
     }
 
     public int getTreeDepth() {

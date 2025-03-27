@@ -146,18 +146,19 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound) {
 
         float distToLeft;
         float distToRight;
         float shortest = shortestFound;
+        T candidate = null;
 
         if(currentDepth %2 == 0) {
-            distToLeft = (searchPoint.x > closestLeft) ? searchPoint.x - closestLeft : 0;
-            distToRight = (searchPoint.x < closestRight) ? closestRight - searchPoint.x : 0;
+            distToLeft = (searchPoint.x > closestLeft) ? Math.abs(searchPoint.x - closestLeft) : 0;
+            distToRight = (searchPoint.x < closestRight) ? Math.abs(closestRight - searchPoint.x) : 0;
         } else {
-            distToLeft = (searchPoint.y > closestLeft) ? searchPoint.y - closestLeft : 0;
-            distToRight = (searchPoint.y < closestRight) ? closestRight - searchPoint.y : 0;
+            distToLeft = (searchPoint.y > closestLeft) ? Math.abs(searchPoint.y - closestLeft) : 0;
+            distToRight = (searchPoint.y < closestRight) ? Math.abs(closestRight - searchPoint.y) : 0;
         }
 
         if(shortestFound < distToRight && shortest < distToLeft) { // The shortest path has already been found in the previous recursion.
@@ -165,47 +166,57 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft == 0 && leftRef != null) {
-            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
+            T candidateFound = leftRef.nearest(searchPoint, shortest);
             if(candidateFound != null) {
                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                if(shortest < distToRight) {
                    return candidateFound;
+               } else {
+                   candidate = candidateFound;
                }
             }
         }
 
         if(distToRight == 0 && rightRef != null) {
-            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
+            T candidateFound = rightRef.nearest(searchPoint, shortest);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
                     return candidateFound;
+                } else {
+                    candidate = candidateFound;
                 }
             }
         }
 
         if(distToLeft > 0 && leftRef != null) {
-            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound);
+            T candidateFound = leftRef.nearest(searchPoint, shortest);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToRight) {
                     return candidateFound;
+                } else {
+                    candidate = candidateFound;
                 }
             }
         }
 
 
+
+
         if(distToRight > 0 && rightRef != null) {
-            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound);
+            T candidateFound = rightRef.nearest(searchPoint, shortest);
             if(candidateFound != null) {
                 shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
                 if(shortest < distToLeft) {
                     return candidateFound;
+                } else {
+                    candidate = candidateFound;
                 }
             }
         }
 
-        return candidateFound; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
+        return candidate; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
 
     }
 
