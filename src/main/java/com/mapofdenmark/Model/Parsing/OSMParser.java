@@ -75,14 +75,11 @@ public class OSMParser extends OSMContentHandler {
             KDTree<Way> tree = KDtreemap.get(values);
 
             if (tree != null) {
-
-
                 for (KDItem item : tree.getItems()) {
                     System.out.println(item.toString());
                 }
             }
         }
-
     }
 
     public void clean() {
@@ -92,7 +89,6 @@ public class OSMParser extends OSMContentHandler {
         ways = null;
         System.gc();
     }
-
 
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {

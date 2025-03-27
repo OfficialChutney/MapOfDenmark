@@ -6,29 +6,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KDNode<T extends KDItem> extends KDTree<T> {
-    float leftRep, rightRep;
+    float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
 
     public KDNode(List<T> items){
         super(0);
-        makeTree(convertToArray(items), 25);
+        treeDepth = makeTree(convertToArray(items), 25);
     }
 
     public KDNode(T[] array, int depth, int leafSize){
         super(depth);
-        makeTree(array, leafSize);
+        treeDepth = makeTree(array, leafSize);
     }
 
-    private void makeTree(T[] array, int leafSize){
+    private int makeTree(T[] array, int leafSize){
+        int treeDepth = 0;
+
         if(array.length <= leafSize) {
-            leftRep = findRep(array, true);
-            leftRef = new KDLeaf<>(array, depth+1);
-            rightRep = Float.MAX_VALUE;
+            closestLeft = findRep(array, true);
+            leftRef = new KDLeaf<>(array, currentDepth +1);
+            closestRight = Float.MAX_VALUE;
             rightRef = null;
-            return;
+            return leftRef.getCurrentDepth();
         }
 
-        QuickSort.sort(array, depth);
+        QuickSort.sort(array, currentDepth);
         @SuppressWarnings("unchecked")
         T[] left = (T[]) new KDItem[(array.length + 1) / 2];
         @SuppressWarnings("unchecked")
@@ -41,29 +43,34 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
             right[i] = array[left.length + i];
         }
 
-        leftRep = findRep(left, true);
-        rightRep = findRep(right, false);
+        closestLeft = findRep(left, true);
+        closestRight = findRep(right, false);
 
 
         if(left.length < leafSize) {
-            leftRef = new KDLeaf<>(left, depth+1);
+            leftRef = new KDLeaf<>(left, currentDepth +1);
         } else {
-            leftRef = new KDNode<>(left, depth+1, leafSize);
+            leftRef = new KDNode<>(left, currentDepth +1, leafSize);
         }
 
         if(right.length < leafSize) {
-            rightRef = new KDLeaf<>(right, depth+1);
+            rightRef = new KDLeaf<>(right, currentDepth +1);
         } else {
-            rightRef = new KDNode<>(right, depth+1, leafSize);
+            rightRef = new KDNode<>(right, currentDepth +1, leafSize);
         }
 
+        if(leftRef.getCurrentDepth() < rightRef.getCurrentDepth()) {
+            return rightRef.getCurrentDepth();
+        } else {
+            return leftRef.getCurrentDepth();
+        }
 
     }
 
     public float findRep(KDItem[] array, boolean isLeft) {
         float value = (isLeft) ? Float.MIN_VALUE : Float.MAX_VALUE;
 
-        if(depth%2 == 0){
+        if(currentDepth %2 == 0){
             if(isLeft) {
                 for(KDItem item : array) {
                     for(Point2D.Float node: item.getNodes()){
@@ -145,12 +152,12 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         float distToRight;
         float shortest = shortestFound;
 
-        if(depth%2 == 0) {
-            distToLeft = (searchPoint.x > leftRep) ? searchPoint.x - leftRep : 0;
-            distToRight = (searchPoint.x < rightRep) ? rightRep - searchPoint.x : 0;
+        if(currentDepth %2 == 0) {
+            distToLeft = (searchPoint.x > closestLeft) ? searchPoint.x - closestLeft : 0;
+            distToRight = (searchPoint.x < closestRight) ? closestRight - searchPoint.x : 0;
         } else {
-            distToLeft = (searchPoint.y > leftRep) ? searchPoint.y - leftRep : 0;
-            distToRight = (searchPoint.y < rightRep) ? rightRep - searchPoint.y : 0;
+            distToLeft = (searchPoint.y > closestLeft) ? searchPoint.y - closestLeft : 0;
+            distToRight = (searchPoint.y < closestRight) ? closestRight - searchPoint.y : 0;
         }
 
         if(shortestFound < distToRight && shortest < distToLeft) { // The shortest path has already been found in the previous recursion.
