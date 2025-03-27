@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -127,7 +128,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public ArrayList<T> getItems() {
+    public List<T> getItems() {
         if(leftRef == null && rightRef == null) {
             return null;
         }
@@ -209,6 +210,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
     }
 
-
-
+    @Override
+    public List<T> rangeSearch(Bound bound) {
+        return null;
+    }
 }

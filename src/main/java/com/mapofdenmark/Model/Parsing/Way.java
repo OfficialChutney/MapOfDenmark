@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 
 import java.awt.geom.Point2D;
@@ -7,14 +8,16 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Way implements KDItem {
-    private Point2D.Float[] nodes;
-    private long id;
-    private String name;
+    protected Point2D.Float[] nodes;
+    protected long id;
+    protected String name;
+    protected Bound bound;
 
     public Way(long id) {
         this.id = id;
         nodes = null;
         name = null;
+        this.bound = new Bound();
     }
 
 
@@ -74,5 +77,25 @@ public class Way implements KDItem {
             throw new RuntimeException("This way is null: " + id);
         }
         return nodes.length;
+    }
+
+    public void updateBound(Point2D.Float node) {
+        if(node.x < bound.getMinLon()) {
+            bound.setMinLon(node.x);
+        }
+        if(node.x > bound.getMaxLon()) {
+            bound.setMaxLon(node.x);
+        }
+        if(node.y < bound.getMinLat()) {
+            bound.setMinLat(node.y);
+        }
+        if(node.y > bound.getMaxLat()) {
+            bound.setMaxLat(node.y);
+        }
+    }
+
+    @Override
+    public Bound getBound() {
+        return bound;
     }
 }

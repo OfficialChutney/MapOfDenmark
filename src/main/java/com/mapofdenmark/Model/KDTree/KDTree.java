@@ -1,6 +1,9 @@
 package com.mapofdenmark.Model.KDTree;
+import com.mapofdenmark.Model.Elements.Bound;
+
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
+import java.util.List;
 
 public abstract class KDTree<T extends KDItem> {
 
@@ -12,7 +15,7 @@ public abstract class KDTree<T extends KDItem> {
         this.treeDepth = 0;
     }
 
-    public abstract ArrayList<T> getItems();
+    public abstract List<T> getItems();
 
     public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound);
 
@@ -27,6 +30,8 @@ public abstract class KDTree<T extends KDItem> {
     public int getCurrentDepth() {
         return currentDepth;
     }
+
+    public abstract List<T> rangeSearch(Bound bound);
 
 
 

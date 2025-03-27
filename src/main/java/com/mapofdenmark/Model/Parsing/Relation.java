@@ -67,7 +67,7 @@ public class Relation extends Way implements KDItem {
             }
         }
 
-        if(outer != null) {
+        if (outer != null) {
             for (Way way : outer) {
                 numOfNodes += way.numOfNodes();
             }
@@ -79,13 +79,28 @@ public class Relation extends Way implements KDItem {
 
     @Override
     public Point2D.Float getFirstNode() {
-        if(super.getFirstNode() != null) {
+        if (super.getFirstNode() != null) {
             return super.getFirstNode();
-        } else if(!outer.isEmpty()) {
+        } else if (!outer.isEmpty()) {
             return outer.getFirst().getFirstNode();
-        } else if(!inner.isEmpty()) {
+        } else if (!inner.isEmpty()) {
             return inner.getFirst().getFirstNode();
         }
         return null;
+    }
+
+    public void updateBound(Way way) {
+        if (way.getBound().getMinLon() < bound.getMinLon()) {
+            bound.setMinLon(way.getBound().getMinLon());
+        }
+        if (way.getBound().getMaxLon() > bound.getMaxLon()) {
+            bound.setMaxLon(way.getBound().getMaxLon());
+        }
+        if (way.getBound().getMinLat() < bound.getMinLat()) {
+            bound.setMinLat(way.getBound().getMinLat());
+        }
+        if (way.getBound().getMaxLat() > bound.getMaxLat()) {
+            bound.setMaxLat(way.getBound().getMaxLat());
+        }
     }
 }

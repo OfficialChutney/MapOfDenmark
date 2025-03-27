@@ -3,15 +3,10 @@ package com.mapofdenmark.Model.Parsing;
 public enum ElementTypes {
     // Highway:
     HIGHWAY_MOTORWAY,	// Motorvej
-    HIGHWAY_MOTORWAY_LINK, // Motorvejs af- eller påkørsel
-    HIGHWAY_TRUNK_LINK, // Motor-trafikvejs af- eller påkørsel
     HIGHWAY_TRUNK, 		// Motor-trafikvej.
     HIGHWAY_PRIMARY,
-    HIGHWAY_PRIMARY_LINK,// Primær vej - oftest i byområder hvor der må køres mere ned 50km i timen..
     HIGHWAY_SECONDARY,
-    HIGHWAY_SECONDARY_LINK,// Sekundær vej. Forbinder oftest til en primær vej. Stadig en stor vej, som tager ud til beboelse.
     HIGHWAY_TERTIARY,
-    HIGHWAY_TERTIARY_LINK, // Vej. Tertiær vej. Disse veje har "Highway Residential" veje forbundet til dem.
     HIGHWAY_RESIDENTIAL, // Vej i beboerområde.
     HIGHWAY_CYCLEWAY,	// Cykelsti.
     HIGHWAY_FOOTWAY,	// Gangsti.

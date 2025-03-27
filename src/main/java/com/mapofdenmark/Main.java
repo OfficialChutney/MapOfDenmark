@@ -27,15 +27,27 @@ public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        String filePath = "./src/main/resources/bornholm.osm";
+        String filePath = "./src/main/resources/denmark-latest.osm";
         OSMReader reader = new OSMReader();
         reader.loadOSM(filePath);
+        EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
 
-        KDTree<Way> tree = reader.getContent().getEnumMap().get(ElementTypes.HIGHWAY_SECONDARY);
 
-        Point2D.Float point = new Point2D.Float(-0.56F*14.7639640F, -55.2588652F);
+        for (ElementTypes type : ElementTypes.values()) {
 
-        System.out.println(tree.nearest(point).getID());
+            try {
+
+            for (Way way: MapkdTree.get(type).getItems()) {
+                System.out.println(way.getBound().toString());
+            }
+
+            } catch(NullPointerException e) {
+                throw new NullPointerException("No KDTree items for : " + type.name());
+            }
+
+
+
+        }
 
 
 

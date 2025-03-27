@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
@@ -15,4 +16,6 @@ public interface KDItem {
     int numOfNodes();
 
     long getID();
+
+     Bound getBound();
 }
