@@ -63,18 +63,24 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
 
     @Override
-    public List<T> rangeSearch(Bound bound) {
-        if(isInsideBox(this.bound, bound)) {
+    public List<T> rangeSearch(Bound bound, boolean removeNodesOutside) {
+        if(DistanceUtil.isInsideBox(this.bound, bound)) {
             return new ArrayList<>(List.of(array));
-        } else if(!isOverlapping(this.bound, bound)) {
+        } else if(!DistanceUtil.isOverlapping(this.bound, bound)) {
+            System.out.println("Reached null " + array[0].getType() + " ID: " + array[0].getID() +" Bound: " + bound.toString());
             return null;
         }
 
+        System.out.println("Reached outside box. " + array[0].getType() +" ID: " + array[0].getID() +" Bound: " + bound.toString());
         List<T> overlapping = new ArrayList<>();
 
         for (T item : array) {
-            if(isOverlapping(item.getBound(), bound)) {
-                overlapping.add(item);
+            if(DistanceUtil.isOverlapping(item.getBound(), bound)) {
+                if(!removeNodesOutside || DistanceUtil.isInsideBox(item.getBound(), bound)) {
+                    overlapping.add(item);
+                } else {
+                    overlapping.add((T)item.restructureItem(bound));
+                }
             }
         }
 

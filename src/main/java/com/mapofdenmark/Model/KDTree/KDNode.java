@@ -211,7 +211,40 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public List<T> rangeSearch(Bound bound) {
-        return null;
+    public List<T> rangeSearch(Bound bound, boolean removeNodesOutside) {
+        List<T> items = null;
+
+        if(currentDepth % 2 == 0) {
+
+            if(closestLeft >= bound.getMinLon()) {
+                items = leftRef.rangeSearch(bound, removeNodesOutside);
+            }
+            if(closestRight <= bound.getMaxLon()) {
+                if(items == null) {
+                    items = rightRef.rangeSearch(bound, removeNodesOutside);
+                } else {
+                    items.addAll(rightRef.rangeSearch(bound, removeNodesOutside));
+                }
+            }
+
+
+        } else {
+
+            if(closestLeft >= bound.getMinLat()) {
+                items = leftRef.rangeSearch(bound, removeNodesOutside);
+            }
+            if(closestRight <= bound.getMaxLat()) {
+                if(items == null) {
+                    items = rightRef.rangeSearch(bound, removeNodesOutside);
+                } else {
+                    items.addAll(rightRef.rangeSearch(bound, removeNodesOutside));
+                }
+            }
+
+        }
+
+        return items;
+
+
     }
 }

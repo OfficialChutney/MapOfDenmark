@@ -32,35 +32,15 @@ public abstract class KDTree<T extends KDItem> {
         return currentDepth;
     }
 
-    public abstract List<T> rangeSearch(Bound bound);
+    public abstract List<T> rangeSearch(Bound bound, boolean removeNodesOutside);
 
-    public List<T> rangeSearch(Way way) {
-        return rangeSearch(way.getBound());
+    public List<T> rangeSearch(Way way, boolean removeNodesOutside) {
+        return rangeSearch(way.getBound(), removeNodesOutside);
     }
 
-    public boolean isOverlapping(Bound bound1, Bound bound2) {
-        boolean isOverlapping = true;
-        if(bound1.getMinLon() <= bound2.getMaxLon() || bound1.getMaxLon() >= bound2.getMinLon()) {
-            isOverlapping = false;
-        }
 
-        if(bound1.getMinLat() <= bound2.getMaxLat() || bound1.getMaxLat() >= bound2.getMinLat()) {
-            isOverlapping = false;
-        }
 
-        return isOverlapping;
-    }
 
-    public boolean isInsideBox(Bound bound1, Bound bound2) {
-        if (bound1.getMinLon() >= bound2.getMinLon() && bound1.getMaxLon() <= bound2.getMaxLon() &&
-                bound1.getMinLat() >= bound2.getMinLat() && bound1.getMaxLat() <= bound2.getMaxLat()) {
-            //Is strictly inside.
-            return true;
-        }
-
-        return false;
-
-    }
 
 
 

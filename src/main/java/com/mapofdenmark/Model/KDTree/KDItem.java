@@ -17,5 +17,10 @@ public interface KDItem {
 
     long getID();
 
-     Bound getBound();
+    Bound getBound();
+
+    KDItem restructureItem(Bound bound);
+
+    String getType();
+
 }

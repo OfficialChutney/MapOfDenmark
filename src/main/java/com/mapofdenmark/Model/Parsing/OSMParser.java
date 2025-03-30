@@ -62,6 +62,7 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void endDocument() throws SAXException {
+        System.out.println("Ending parsing");
         clearValues();
         clean();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
@@ -88,8 +89,6 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
-
-
         switch (qName) {
             case "bounds" -> {
                 float minLonBound = Float.parseFloat(atts.getValue("minlon"));
@@ -187,7 +186,6 @@ public class OSMParser extends OSMContentHandler {
 
     public void formatItem() {
         if (currentWay != null) {
-
             currentWay.addNodes(currentNodes);
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);

@@ -2,6 +2,7 @@ package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
@@ -27,28 +28,39 @@ public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        String filePath = "./src/main/resources/denmark-latest.osm";
+        String filePath = "./src/main/resources/bornholm.osm";
         OSMReader reader = new OSMReader();
         reader.loadOSM(filePath);
         EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
-
+        Bound bound = new Bound();
+        bound.setMaxLat(-55.1872420F);
+        bound.setMinLon(-(0.56F)*14.9183120F);
+        bound.setMaxLon(-(0.56F)*14.7837930F);
+        bound.setMinLat(-55.2198220F);
 
         for (ElementTypes type : ElementTypes.values()) {
-
+            KDTree<Way> kDtree = null;
             try {
 
-            for (Way way: MapkdTree.get(type).getItems()) {
-                System.out.println(way.getBound().toString());
-            }
+            kDtree = MapkdTree.get(type);
 
             } catch(NullPointerException e) {
-                throw new NullPointerException("No KDTree items for : " + type.name());
+                System.out.println("No KDTree items for : " + type.name());
+            }
+
+
+
+            try {
+                kDtree.rangeSearch(bound, false);
+            } catch(NullPointerException e) {
+
             }
 
 
 
         }
 
+        System.out.println("Map bound: " + reader.getContent().getBound().toString());
 
 
 //        Point2D.Float point = new Point2D.Float(2, 4);

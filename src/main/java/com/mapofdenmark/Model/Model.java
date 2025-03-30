@@ -9,10 +9,6 @@ import java.util.EnumMap;
 
 public class Model {
 
-    private static float minLon;
-    private static float MaxLon;
-    private static float minLat;
-    private static float MaxLat;
     private static EnumMap<ElementTypes, ArrayList<Way>> enumMap;
 
 
@@ -22,29 +18,5 @@ public class Model {
 
 
 
-    }
-
-    public static void setMinLon(float minLon) {
-        Model.minLon = minLon;
-    }
-
-    public static void setMaxLon(float maxLon) {
-        MaxLon = maxLon;
-    }
-
-    public static void setMinLat(float minLat) {
-        Model.minLat = minLat;
-    }
-
-    public static void setMaxLat(float maxLat) {
-        MaxLat = maxLat;
-    }
-
-    public static void setEnumMap(EnumMap<ElementTypes, ArrayList<Way>> enumMap) {
-        Model.enumMap = enumMap;
-    }
-
-    public static EnumMap<ElementTypes, ArrayList<Way>> getEnumMap() {
-        return enumMap;
     }
 }

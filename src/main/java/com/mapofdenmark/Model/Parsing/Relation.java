@@ -1,10 +1,13 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Relation extends Way implements KDItem {
     private ArrayList<Way> inner;
@@ -102,5 +105,45 @@ public class Relation extends Way implements KDItem {
         if (way.getBound().getMaxLat() > bound.getMaxLat()) {
             bound.setMaxLat(way.getBound().getMaxLat());
         }
+    }
+
+    @Override
+    public KDItem restructureItem(Bound bound) {
+
+        Relation restructuredRelation = new Relation(id);
+        restructuredRelation.setName(name);
+        List<Way> restructuredInner = new ArrayList<>();
+        List<Way> restructuredOuter = new ArrayList<>();
+
+
+        for (Way way : inner) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredInner.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredInner.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        for (Way way : outer) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredOuter.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredOuter.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        return restructuredRelation;
+
+    }
+
+    @Override
+    public String getType() {
+        return "RELATION";
     }
 }
