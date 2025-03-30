@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -32,6 +33,34 @@ public abstract class KDTree<T extends KDItem> {
     }
 
     public abstract List<T> rangeSearch(Bound bound);
+
+    public List<T> rangeSearch(Way way) {
+        return rangeSearch(way.getBound());
+    }
+
+    public boolean isOverlapping(Bound bound1, Bound bound2) {
+        boolean isOverlapping = true;
+        if(bound1.getMinLon() <= bound2.getMaxLon() || bound1.getMaxLon() >= bound2.getMinLon()) {
+            isOverlapping = false;
+        }
+
+        if(bound1.getMinLat() <= bound2.getMaxLat() || bound1.getMaxLat() >= bound2.getMinLat()) {
+            isOverlapping = false;
+        }
+
+        return isOverlapping;
+    }
+
+    public boolean isInsideBox(Bound bound1, Bound bound2) {
+        if (bound1.getMinLon() >= bound2.getMinLon() && bound1.getMaxLon() <= bound2.getMaxLon() &&
+                bound1.getMinLat() >= bound2.getMinLat() && bound1.getMaxLat() <= bound2.getMaxLat()) {
+            //Is strictly inside.
+            return true;
+        }
+
+        return false;
+
+    }
 
 
 

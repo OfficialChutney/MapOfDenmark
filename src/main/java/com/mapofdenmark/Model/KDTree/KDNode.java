@@ -206,7 +206,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
             }
         }
 
-        return candidateFound; //If it reaches here, then idk what to tell u. Maybe it will return null, but maybe it will return the Kevin Bacon Number of Alessandro. Idk.
+        return candidateFound; //If it reaches here, then it returns the candidate that was passed in as an argument.
 
     }
 

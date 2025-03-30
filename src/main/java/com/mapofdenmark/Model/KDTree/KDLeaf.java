@@ -11,28 +11,28 @@ import java.util.List;
 public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
     T[] array;
-    float minLon = Float.MAX_VALUE;
-    float minLat = Float.MAX_VALUE;
-    float maxLon = Float.MIN_VALUE;
-    float maxLat = Float.MAX_VALUE;
+    Bound bound;
+
 
     public KDLeaf(T[] array, int depth) {
         super(depth);
         this.array = array;
+        bound = new Bound();
+
 
         for (T item : array) {
             for (Point2D.Float node : item.getNodes()) {
-                if (node.x < minLon) {
-                    minLon = node.x;
+                if (node.x < bound.getMinLon()) {
+                    bound.setMinLon(node.x);
                 }
-                if (node.x > maxLon) {
-                    maxLon = node.x;
+                if (node.x > bound.getMaxLon()) {
+                    bound.setMaxLon(node.x);
                 }
-                if (node.y < minLat) {
-                    minLat = node.y;
+                if (node.y < bound.getMinLat()) {
+                    bound.setMinLat(node.y);
                 }
-                if (node.y > maxLat) {
-                    maxLat = node.y;
+                if (node.y > bound.getMaxLat()) {
+                    bound.setMaxLat(node.y);
                 }
             }
         }
@@ -64,24 +64,21 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
     @Override
     public List<T> rangeSearch(Bound bound) {
-        boolean insideMaxLat = bound.getMaxLat() >= maxLat;
-        boolean insideMaxLon = bound.getMaxLon() >= maxLon;
-        boolean insideMinLat = bound.getMinLat() <= minLat;
-        boolean insideMinLon = bound.getMinLon() <= minLon;
-
-        if(insideMaxLat && insideMaxLon && insideMinLat && insideMinLon) {
+        if(isInsideBox(this.bound, bound)) {
             return new ArrayList<>(List.of(array));
+        } else if(!isOverlapping(this.bound, bound)) {
+            return null;
         }
 
-        List<T> itemsInsideBound = new ArrayList<>();
+        List<T> overlapping = new ArrayList<>();
 
         for (T item : array) {
-            for (Point2D.Float node : item.getNodes()) {
-
+            if(isOverlapping(item.getBound(), bound)) {
+                overlapping.add(item);
             }
         }
 
+        return overlapping;
 
-        return null;
     }
 }
