@@ -2,15 +2,16 @@ package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.AddressNode;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.TextAlignment;
 
 import java.util.ArrayList;
 
@@ -18,15 +19,33 @@ public class UserInterface {
     BorderPane root;
     VBox toolbar;
     Text zoomText;
+    Canvas zoomBarCanvas;
+    GraphicsContext zoomGC;
+    Button collapseButton;
+
 
     public UserInterface(BorderPane root) {
         this.root = root;
         toolbar = getToolbar();
         zoomText = getZoomText();
 
+        zoomBarCanvas = new Canvas(300, 28); //x max bar width
+        zoomGC = zoomBarCanvas.getGraphicsContext2D();
+
         root.setRight(getZoomContainer(zoomText));
         root.setLeft(toolbar);
         root.setTop(getCollapseButton(toolbar));
+
+        //Set hover
+        root.setOnMouseEntered(e -> {
+            toolbar.setOpacity(0.95);
+            collapseButton.setOpacity(0.95);
+        });
+
+        root.setOnMouseExited(e -> {
+            toolbar.setOpacity(0.8);
+            collapseButton.setOpacity(0.8);
+        });
 
     }
 
@@ -34,10 +53,13 @@ public class UserInterface {
         return root;
     }
 
+    public Canvas getZoomBarCanvas() {
+        return zoomBarCanvas;
+    }
+
     public VBox getToolbar() {
         VBox toolbar = new VBox(10); // 10px spacing
         toolbar.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-min-width: 200px;");
-        toolbar.setOpacity(.9);
 
         // SeachBar
         ArrayList<AddressNode> testList = new ArrayList<>();
@@ -49,7 +71,7 @@ public class UserInterface {
     }
 
     public Button getCollapseButton(VBox toolbar) {
-        Button collapseButton = new Button("Map of Denmark ⬆");
+        collapseButton = new Button("Map of Denmark ⬆");
 
         collapseButton.setStyle("-fx-text-fill: white;-fx-background-color: #2c3e50;-fx-padding: 5px; -fx-border-radius: 0; -fx-background-radius: 0; -fx-min-width: 200px;-fx-font-size: 20");
 
@@ -64,75 +86,97 @@ public class UserInterface {
                 collapseButton.setText("Map of Denmark ⬆");
             }
         });
-        collapseButton.setOpacity(0.9);
+
         return collapseButton;
+    }
+
+    public Button getMeasurementButton(VBox toolbar){
+        Button measurementButton = new Button("Take Measurement");
+
+        measurementButton.setOnAction(event -> {
+            measuring(true);
+        });
+        return measurementButton;
+
+    }
+    public boolean measuring(boolean measuring){
+        System.out.println("measuring");
+        return measuring;
     }
 
     public StackPane getZoomContainer(Text zoomText) {
         StackPane zoomContainer = new StackPane();
         zoomContainer.setMouseTransparent(true);
         zoomContainer.setAlignment(Pos.BOTTOM_RIGHT);  // Align content to bottom-right
-        zoomContainer.getChildren().add(zoomText);
+
+        // Create a VBox to hold text and scale bar
+        VBox zoomBox = new VBox(5, zoomText, zoomBarCanvas); // 5px spacing
+        zoomBox.setAlignment(Pos.BOTTOM_RIGHT);
+        zoomText.setTextAlignment(TextAlignment.CENTER);
+
+        // Add the VBox to the StackPane
+        zoomContainer.getChildren().add(zoomBox);
+
         return zoomContainer;
     }
 
     public Text getZoomText() {
         Text zoomText = new Text();
         zoomText.setText("HEJ");
-        zoomText.setFill(Color.BLACK);
-        zoomText.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        zoomText.setFill(Color.GRAY);
+        zoomText.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
         return zoomText;
     }
 
+    public void drawZoomIndicator(double mapWidthKm, double canvasWidth) {
+        // Define how many pixels per kilometer right now
+        zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-    public void drawZoomText(double zoomLevel) {
-        String formattedZoom;
-        double snappedZoom;
+        double pixelsPerKm = canvasWidth / mapWidthKm;
 
-        int zoomCase  = (zoomLevel <= .5) ? 1 : // 10 m
-                        (zoomLevel <=  1) ? 2 : // 100 m
-                        (zoomLevel <=  5) ? 3 : // 1 km
-                        (zoomLevel <= 10) ? 4 : // 2 km
-                        (zoomLevel <= 30) ? 5 : // 5 km
-                        (zoomLevel <= 50) ? 6 : // 10
-                                7;// 20
+        double[] niceScales = {0.01, // 10 meters
+                0.001,// 1 meter
+                0.01, // 10 meters
+                0.02, // 20 meters
+                0.05, // 50 meters
+                0.1,  // 100 meters
+                0.2,  // 200 meters
+                0.5,  // 500 meters
+                1,    // 1 km
+                2, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200};
+        double scaleLengthKm = 1;
 
-        switch (zoomCase) {
-            case 1:
-                snappedZoom = Math.round(zoomLevel * 100) / 10.0;
-                formattedZoom = (int)(snappedZoom * 100) + " m";
+        for (double scale : niceScales) {
+            if (scale * pixelsPerKm > 100) { // make sure it's at least 100px long on screen
+                scaleLengthKm = scale;
                 break;
-            case 2:
-                snappedZoom = Math.round(zoomLevel * 10) / 10.0;
-                formattedZoom = (int)(snappedZoom * 1000) + " m";
-                break;
-            case 3:
-                snappedZoom = Math.round(zoomLevel);
-                formattedZoom = (int) snappedZoom + " km";
-                break;
-            case 4:
-                snappedZoom = Math.round(zoomLevel / 2) * 2;
-                formattedZoom = (int) snappedZoom + " km";
-                break;
-            case 5:
-                snappedZoom = Math.round(zoomLevel / 5) * 5;
-                formattedZoom = (int) snappedZoom + " km";
-                break;
-            case 6:
-                snappedZoom = Math.round(zoomLevel / 10) * 10;
-                formattedZoom = (int) snappedZoom + " km";
-                break;
-            case 7:
-                snappedZoom = Math.round(zoomLevel / 20) * 20;
-                formattedZoom = (int) snappedZoom + " km";
-                break;
-            default:
-                throw new IllegalArgumentException("Unexpected zoom level");
+            }
         }
 
-            zoomText.setText("Zoom: " + formattedZoom);
+        // Draw the scale bar in bottom-left corner
+        double margin = 20;
+        double scaleLengthPixels = scaleLengthKm * pixelsPerKm;
 
+        double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
+        double y = zoomGC.getCanvas().getHeight() - margin;
+
+        zoomGC.setStroke(Color.GRAY);
+        zoomGC.setLineWidth(3);
+        zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
+
+        zoomGC.strokeLine(x, y - 5, x, y + 5);
+        zoomGC.strokeLine(x + scaleLengthPixels, y - 5, x + scaleLengthPixels, y + 5);
+
+        String label;
+        if (scaleLengthKm < 1) {
+            int meters = (int) (scaleLengthKm * 1000);
+            label = meters + " m";
+        } else {
+            label = String.format("%.0f km", scaleLengthKm);
         }
-
+        zoomText.setText(label + "           ");
     }
+
+
+}
 

@@ -2,6 +2,8 @@ package com.mapofdenmark.Controller;
 
 import com.mapofdenmark.View.View;
 import javafx.geometry.Point2D;
+import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
 
 
 public class Controller {
@@ -12,6 +14,7 @@ public class Controller {
         view.canvas.setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
+
         });
 
         view.canvas.setOnMouseDragged(e -> {
@@ -30,5 +33,6 @@ public class Controller {
             Point2D sceneCoords = view.canvas.localToScene(e.getX(), e.getY());
             view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });
+
     }
 }

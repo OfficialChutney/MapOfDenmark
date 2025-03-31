@@ -63,7 +63,7 @@ public class View {
 
         //draw once
         gc.setFill(Color.WHITE);
-        gc.setStroke(Color.CRIMSON);
+        gc.setStroke(Color.BLACK);
         redraw();
 
         //stage setup
@@ -85,7 +85,8 @@ public class View {
             model.getWays().getValue(id).draw(gc, model.getNodes());
         }
 
-        ui.drawZoomText(getZoomLevel(totalZoomFactor));
+        //ui.drawZoomText(getZoomLevel(totalZoomFactor));
+        ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }
 
@@ -112,5 +113,27 @@ public class View {
     public double getZoomLevel(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
     }
+
+    public void drawMeasurement(Point2D p1, Point2D p2) {
+        GraphicsContext gc = canvas.getGraphicsContext2D(); // Or however you organize it
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight()); // optional if you want to clear previous measurement
+
+        // Draw line
+        gc.setStroke(Color.RED);
+        gc.setLineWidth(2);
+        gc.strokeLine(p1.getX(), p1.getY(), p2.getX(), p2.getY());
+
+        // Calculate distance (assuming you know how to convert pixels to km/m)
+        double pixelDistance = p1.distance(p2);
+        double kmDistance = pixelDistance / (canvas.getWidth() / initialZoomLevel); // You'll need to pass or store pixelsPerKm somewhere
+
+        // Draw label at midpoint
+        double midX = (p1.getX() + p2.getX()) / 2;
+        double midY = (p1.getY() + p2.getY()) / 2;
+
+        gc.setFill(Color.BLACK);
+        gc.fillText(String.format("%.2f km", kmDistance), midX + 5, midY - 5);
+    }
+
 
 }
