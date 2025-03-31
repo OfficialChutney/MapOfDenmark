@@ -1,11 +1,10 @@
-package com.mapofdenmark.Model;
-
-import com.mapofdenmark.Model.Elements.AddressNode;
-
-import java.util.Comparator;
-import java.util.Objects;
+package com.mapofdenmark.Model.searchEngine;
 
 public class SearchComparator {
+
+
+
+
 /*
     @Override
     public int compare(Object o1, Object o2) {

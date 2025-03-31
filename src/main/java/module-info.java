@@ -18,4 +18,6 @@ module com.mapofdenmark {
     opens com.mapofdenmark.Model.Elements to javafx.fxml;
     exports com.mapofdenmark.Model.Graph.GraphADT;
     opens com.mapofdenmark.Model.Graph.GraphADT to javafx.fxml;
+    exports com.mapofdenmark.Model.searchEngine;
+    opens com.mapofdenmark.Model.searchEngine to javafx.fxml;
 }
