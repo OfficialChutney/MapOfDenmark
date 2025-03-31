@@ -121,6 +121,6 @@ class TernarySearchTree {
         prefix.deleteCharAt(prefix.length() - 1);
 
         collect(node.right, prefix, suggestions, limit);
-        //hej
+
     }
 }
