@@ -3,6 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import javafx.scene.canvas.GraphicsContext;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -145,5 +146,9 @@ public class Relation extends Way implements KDItem {
     @Override
     public String getType() {
         return "RELATION";
+    }
+
+    public void draw(GraphicsContext gc){
+
     }
 }

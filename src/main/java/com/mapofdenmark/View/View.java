@@ -4,8 +4,12 @@ import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
+import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Relation;
+import com.mapofdenmark.Model.Parsing.Way;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -78,16 +82,30 @@ public class View {
         gc.setTransform(trans);
         gc.setLineWidth(1/Math.sqrt(trans.determinant()));
 
-        Point2D upperLeft = null;
-        Point2D bottomRight = null;
-        try {
-            upperLeft = trans.inverseTransform(new Point2D(0, 0));
-            bottomRight = trans.inverseTransform(new Point2D(canvas.getWidth(), canvas.getHeight()));
-        } catch (Exception e) {
-            System.out.printf(e.getLocalizedMessage());
-        }
+//        Point2D upperLeft = null;
+//        Point2D bottomRight = null;
+//        try {
+//            upperLeft = trans.inverseTransform(new Point2D(0, 0));
+//            bottomRight = trans.inverseTransform(new Point2D(canvas.getWidth(), canvas.getHeight()));
+//        } catch (Exception e) {
+//            System.out.printf(e.getLocalizedMessage());
+//        }
 
-        List<KDNode> drawList;
+
+        for(ElementTypes elementType : ContentWrapper.getEnumMap().keySet()){
+            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
+
+            for(Way way : kdTree.getItems()){
+
+                if(way instanceof Relation r) {
+                    r.draw(gc);
+                } else {
+                    way.draw(gc);
+                }
+
+            }
+
+        }
 
         //draw graphic content AKA the map XD
         /*for (long id : model.getWays().getKeySet()) {
@@ -122,27 +140,5 @@ public class View {
     public double getZoomLevel(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
     }
-
-    public void drawMeasurement(Point2D p1, Point2D p2) {
-        GraphicsContext gc = canvas.getGraphicsContext2D(); // Or however you organize it
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight()); // optional if you want to clear previous measurement
-
-        // Draw line
-        gc.setStroke(Color.RED);
-        gc.setLineWidth(2);
-        gc.strokeLine(p1.getX(), p1.getY(), p2.getX(), p2.getY());
-
-        // Calculate distance (assuming you know how to convert pixels to km/m)
-        double pixelDistance = p1.distance(p2);
-        double kmDistance = pixelDistance / (canvas.getWidth() / initialZoomLevel); // You'll need to pass or store pixelsPerKm somewhere
-
-        // Draw label at midpoint
-        double midX = (p1.getX() + p2.getX()) / 2;
-        double midY = (p1.getY() + p2.getY()) / 2;
-
-        gc.setFill(Color.BLACK);
-        gc.fillText(String.format("%.2f km", kmDistance), midX + 5, midY - 5);
-    }
-
 
 }

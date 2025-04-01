@@ -3,7 +3,10 @@ package com.mapofdenmark.Model.Parsing;
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
+import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -162,5 +165,17 @@ public class Way implements KDItem {
     @Override
     public String getType() {
         return "WAY";
+    }
+
+    public void draw(GraphicsContext gc){
+        gc.beginPath();
+        gc.setStroke(Color.BLACK);
+        gc.moveTo(nodes[0].x, nodes[0].y);
+
+        for (int i = 1; i < nodes.length; i++) {
+            gc.lineTo(nodes[i].x, nodes[i].y);
+        }
+
+        gc.stroke();
     }
 }
