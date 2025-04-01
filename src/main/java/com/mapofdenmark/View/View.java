@@ -2,7 +2,10 @@ package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDItem;
+import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -13,6 +16,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
+
+import java.util.List;
 
 public class View {
 
@@ -31,7 +36,8 @@ public class View {
 
     void setupApplication(Stage stage){
         //bound-based zoom level from left to right of map
-        //initialZoomLevel = DistanceUtil.distance(Bound.getMinLat(), Bound.getMinLon(), Bound.getMaxLat(), Bound.getMinLon());
+        Bound bound = ContentWrapper.getBound();
+        initialZoomLevel = DistanceUtil.distance(bound.getMinLat(), bound.getMinLon(), bound.getMaxLat(), bound.getMinLon());
 
         //make containers
         BorderPane UIRoot = new BorderPane();
@@ -39,7 +45,6 @@ public class View {
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
-        //ui.setZoomText(getZoomLevel(totalZoomFactor));
 
         //allow resizing
         canvas.widthProperty().bind(pane.widthProperty());
@@ -71,14 +76,25 @@ public class View {
         gc.setTransform(new Affine());
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gc.setTransform(trans);
-
         gc.setLineWidth(1/Math.sqrt(trans.determinant()));
+
+        Point2D upperLeft = null;
+        Point2D bottomRight = null;
+        try {
+            upperLeft = trans.inverseTransform(new Point2D(0, 0));
+            bottomRight = trans.inverseTransform(new Point2D(canvas.getWidth(), canvas.getHeight()));
+        } catch (Exception e) {
+            System.out.printf(e.getLocalizedMessage());
+        }
+
+        List<KDNode> drawList;
+
         //draw graphic content AKA the map XD
         /*for (long id : model.getWays().getKeySet()) {
             model.getWays().getValue(id).draw(gc, model.getNodes());
         }*/
 
-        //ui.drawZoomText(getZoomLevel(totalZoomFactor));
+
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }

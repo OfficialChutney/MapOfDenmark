@@ -7,19 +7,19 @@ import java.util.EnumMap;
 
 public class ContentWrapper {
 
-    private EnumMap<ElementTypes, KDTree<Way>> enumMap;
-    private Bound bound;
+    private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
+    private static Bound bound;
 
     public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound) {
         this.enumMap = enumMap;
         this.bound = bound;
     }
 
-    public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
+    public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
     }
 
-    public Bound getBound() {
+    public static Bound getBound() {
         return bound;
     }
 }

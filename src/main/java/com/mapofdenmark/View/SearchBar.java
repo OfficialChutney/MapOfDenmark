@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class SearchBar {
-/*    public ArrayList<AddressNode> sortedAddresses;
+    public ArrayList<AddressNode> sortedAddresses;
     public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
@@ -19,7 +19,7 @@ public class SearchBar {
 
     public SearchBar(ArrayList<AddressNode> sortedAddresses){
         this.sortedAddresses = sortedAddresses;
-        searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
+        //searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");
         searchField.setPrefHeight(30);
@@ -33,7 +33,7 @@ public class SearchBar {
         listView.setVisible(false);
         listView.setManaged(false);
     }
-
+/*
     private void updateSearchResults(String input){
         if (input.isEmpty()) {
             listView.getItems().clear();
@@ -59,7 +59,7 @@ public class SearchBar {
         listView.setVisible(true);
         listView.setManaged(true);
 
-        // Håndter valg af et søgeresultat
+        // Hï¿½ndter valg af et sï¿½geresultat
         listView.setOnMouseClicked(event -> {
             selectedAddress = listView.getSelectionModel().getSelectedItem();
             if (selectedAddress != null) {
@@ -71,11 +71,11 @@ public class SearchBar {
 
     }
 
-
+*/
 
     public VBox getSearchBar() {
         return new VBox(5, searchField, listView);
     }
 
-*/
+
 }

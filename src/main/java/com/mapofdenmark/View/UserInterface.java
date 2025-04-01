@@ -65,7 +65,7 @@ public class UserInterface {
         ArrayList<AddressNode> testList = new ArrayList<>();
         SearchBar searchBar = new SearchBar(testList);
 
-        //toolbar.getChildren().addAll(searchBar.getSearchBar());
+        toolbar.getChildren().addAll(searchBar.getSearchBar());
 
         return toolbar;
     }
