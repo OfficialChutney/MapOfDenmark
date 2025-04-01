@@ -4,6 +4,7 @@ import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -148,7 +149,9 @@ public class Relation extends Way implements KDItem {
         return "RELATION";
     }
 
-    public void draw(GraphicsContext gc){
+    public void draw(GraphicsContext gc, Bound bound, Color color){
+
+
 
     }
 }

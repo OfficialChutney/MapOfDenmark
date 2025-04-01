@@ -32,6 +32,7 @@ public class View {
     UserInterface ui;
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
+    Bound bound;
 
     public View(Stage stage, Model model){
         this.model = model;
@@ -40,7 +41,7 @@ public class View {
 
     void setupApplication(Stage stage){
         //bound-based zoom level from left to right of map
-        Bound bound = ContentWrapper.getBound();
+        bound = ContentWrapper.getBound();
         initialZoomLevel = DistanceUtil.distance(bound.getMinLat(), bound.getMinLon(), bound.getMaxLat(), bound.getMinLon());
 
         //make containers
@@ -95,12 +96,14 @@ public class View {
         for(ElementTypes elementType : ContentWrapper.getEnumMap().keySet()){
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
 
+            Color color = ElementTypeColorMap.getColorForElementType(elementType);
+
             for(Way way : kdTree.getItems()){
 
                 if(way instanceof Relation r) {
-                    r.draw(gc);
+                    r.draw(gc,bound, color);
                 } else {
-                    way.draw(gc);
+                    way.draw(gc,bound, color);
                 }
 
             }

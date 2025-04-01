@@ -169,13 +169,17 @@ public class Way implements KDItem {
 
 
     //(lon - bound.getMinLon()) / (bound.getMaxLon() - bound.getMinLon()) * 600
-    public void draw(GraphicsContext gc){
+    public void draw(GraphicsContext gc, Bound bound, Color color) {
+
         gc.beginPath();
-        gc.setStroke(Color.BLACK);
-        gc.moveTo(nodes[0].x, nodes[0].y);
+        gc.setStroke(color);
+        gc.moveTo(((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)gc.getCanvas().getWidth()
+                , (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)gc.getCanvas().getHeight());
 
         for (int i = 1; i < nodes.length; i++) {
-            gc.lineTo(nodes[i].x, nodes[i].y);
+            float xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)gc.getCanvas().getWidth();
+            float yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)gc.getCanvas().getHeight();
+            gc.lineTo(xOnMap, yOnMap);
         }
         gc.stroke();
     }
