@@ -11,12 +11,19 @@ import java.io.IOException;
 
 public class OSMReader {
 
+    private boolean finished;
+    private ContentWrapper content;
+
+    public OSMReader() {
+        finished = false;
+    }
+
     public void loadOSM(String fileName) {
         try {
             FileInputStream file = new FileInputStream(fileName);
             InputSource source = new InputSource(file);
             XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setContentHandler(new OSMParser());
+            reader.setContentHandler(new OSMParser(this));
             reader.parse(source);
 
         } catch (FileNotFoundException e) {
@@ -32,6 +39,19 @@ public class OSMReader {
     }
 
 
+    public void setFinished(boolean finished) {
+        this.finished = finished;
+    }
 
+    public boolean isFinished() {
+        return finished;
+    }
 
+    public ContentWrapper getContent() {
+        return content;
+    }
+
+    public void setContent(ContentWrapper content) {
+        this.content = content;
+    }
 }

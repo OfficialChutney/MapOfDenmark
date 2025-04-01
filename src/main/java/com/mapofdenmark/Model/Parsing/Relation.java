@@ -1,10 +1,13 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Relation extends Way implements KDItem {
     private ArrayList<Way> inner;
@@ -28,7 +31,7 @@ public class Relation extends Way implements KDItem {
     public String toString() {
         return "Relation{" +
                 "nodes=" + Arrays.toString(getNodes()) +
-                ", id=" + getId() +
+                ", id=" + getID() +
                 ", name='" + getName() + '\'' +
                 "inner=" + inner +
                 ", outer=" + outer +
@@ -67,7 +70,7 @@ public class Relation extends Way implements KDItem {
             }
         }
 
-        if(outer != null) {
+        if (outer != null) {
             for (Way way : outer) {
                 numOfNodes += way.numOfNodes();
             }
@@ -79,13 +82,68 @@ public class Relation extends Way implements KDItem {
 
     @Override
     public Point2D.Float getFirstNode() {
-        if(super.getFirstNode() != null) {
+        if (super.getFirstNode() != null) {
             return super.getFirstNode();
-        } else if(!outer.isEmpty()) {
+        } else if (!outer.isEmpty()) {
             return outer.getFirst().getFirstNode();
-        } else if(!inner.isEmpty()) {
+        } else if (!inner.isEmpty()) {
             return inner.getFirst().getFirstNode();
         }
         return null;
+    }
+
+    public void updateBound(Way way) {
+        if (way.getBound().getMinLon() < bound.getMinLon()) {
+            bound.setMinLon(way.getBound().getMinLon());
+        }
+        if (way.getBound().getMaxLon() > bound.getMaxLon()) {
+            bound.setMaxLon(way.getBound().getMaxLon());
+        }
+        if (way.getBound().getMinLat() < bound.getMinLat()) {
+            bound.setMinLat(way.getBound().getMinLat());
+        }
+        if (way.getBound().getMaxLat() > bound.getMaxLat()) {
+            bound.setMaxLat(way.getBound().getMaxLat());
+        }
+    }
+
+    @Override
+    public KDItem restructureItem(Bound bound) {
+
+        Relation restructuredRelation = new Relation(id);
+        restructuredRelation.setName(name);
+        List<Way> restructuredInner = new ArrayList<>();
+        List<Way> restructuredOuter = new ArrayList<>();
+
+
+        for (Way way : inner) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredInner.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredInner.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        for (Way way : outer) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredOuter.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredOuter.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        return restructuredRelation;
+
+    }
+
+    @Override
+    public String getType() {
+        return "RELATION";
     }
 }
