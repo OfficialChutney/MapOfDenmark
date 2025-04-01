@@ -14,13 +14,13 @@ public class QuickSort {
      *
      * @param a the array to be sorted
      */
-    public static void sort(KDItem[] a, int depth) {
+    public static void sort(Object[] a, int depth) {
         shuffle(a);
         sort(a, 0, a.length - 1, depth);
     }
 
     // quicksort the subarray from a[lo] to a[hi]
-    private static void sort(KDItem[] a, int lo, int hi, int depth) {
+    private static void sort(Object[] a, int lo, int hi, int depth) {
         if (hi <= lo) return;
         int j = partition(a, lo, hi, depth);
         sort(a, lo, j - 1, depth);
@@ -29,10 +29,10 @@ public class QuickSort {
 
     // partition the subarray a[lo..hi] so that a[lo..j-1] <= a[j] <= a[j+1..hi]
     // and return the index j.
-    private static int partition(KDItem[] a, int lo, int hi, int depth) {
+    private static int partition(Object[] a, int lo, int hi, int depth) {
         int i = lo;
         int j = hi + 1;
-        KDItem v = a[lo];
+        Object v = a[lo];
         while (true) {
 
             // find item on lo to swap
@@ -58,8 +58,8 @@ public class QuickSort {
         return j;
     }
 
-    private static void exch(KDItem[] array, int a, int b) {
-        KDItem temp = array[a];
+    private static void exch(Object[] array, int a, int b) {
+        Object temp = array[a];
         array[a] = array[b];
         array[b] = temp;
     }
@@ -72,41 +72,28 @@ public class QuickSort {
         return (int) (Math.random() * N);
     }
 
-    public static void shuffle(KDItem[] a) {
+    public static void shuffle(Object[] a) {
         for (int i = 0; i < a.length; i++) {
             // choose index uniformly in [0, i]
             int r = (int) (Math.random() * (i + 1));
-            KDItem swap = a[r];
+            Object swap = a[r];
             a[r] = a[i];
             a[i] = swap;
         }
     }
 
-    public static boolean less(KDItem a, KDItem b, int depth) {
+    public static boolean less(Object a, Object b, int depth) {
 
-        try {
+        if (a instanceof KDItem aItem && b instanceof KDItem bItem) {
+
 
             if (depth % 2 == 0) {
-                return a.getFirstNode().x < b.getFirstNode().x;
+                return aItem.getFirstNode().x < bItem.getFirstNode().x;
             } else {
-                return a.getFirstNode().y < b.getFirstNode().y;
+                return aItem.getFirstNode().y < bItem.getFirstNode().y;
             }
-        } catch(NullPointerException e) {
-            String type = "Way";
-            long id;
-            if(a.getFirstNode() == null) {
-                id = a.getID();
-                if(a instanceof Relation) {
-                    type = "Relation";
-                }
-            } else {
-                id = b.getID();
-                if(b instanceof Relation) {
-                    type = "Relation";
-                }
-            }
-            throw new NullPointerException("The " + type + " with ID: " + id + " has no nodes.");
-
+        } else {
+            return false;
         }
 
 

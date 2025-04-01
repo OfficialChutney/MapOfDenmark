@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model.Parsing;
 
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
@@ -8,16 +9,15 @@ import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
 import java.awt.geom.Point2D;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
+import java.lang.reflect.Array;
+import java.util.*;
 
 public class OSMParser extends OSMContentHandler {
     private NodeStorage nodeStorage;
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
+    private ArrayList<Address> testList = new ArrayList<>(3500000);
 
     private ArrayList<Point2D.Float> currentNodes;
 
@@ -39,6 +39,7 @@ public class OSMParser extends OSMContentHandler {
     private final OSMReader reader;
     private Bound mapBound;
     private Bound elementBound;
+    private Address currentAddress;
 
     public OSMParser(OSMReader reader) {
         this.reader = reader;
@@ -76,7 +77,13 @@ public class OSMParser extends OSMContentHandler {
 
         enumMap = null;
 
-        reader.setContent(new ContentWrapper(KDtreemap, mapBound));
+        long before = System.currentTimeMillis();
+
+        testList.sort(Comparator.naturalOrder());
+        long time = System.currentTimeMillis() - before;
+        System.out.println("Time for sort is: " + time);
+
+        reader.setContent(new ContentWrapper(KDtreemap, mapBound, testList));
         reader.setFinished(true);
     }
 
@@ -187,6 +194,7 @@ public class OSMParser extends OSMContentHandler {
         isArea = false;
         backwardDirection = true;
         forwardDirection = true;
+        currentAddress = null;
     }
 
     public void formatItem() {
@@ -201,6 +209,12 @@ public class OSMParser extends OSMContentHandler {
             } else if (currentRelation != null) {
                 enumMap.get(elementType).add(currentRelation);
             }
+        }
+
+        if(currentAddress != null) {
+            currentAddress.x = currentNode.x;
+            currentAddress.y = currentNode.y;
+            testList.add(currentAddress);
         }
 
 
@@ -249,16 +263,29 @@ public class OSMParser extends OSMContentHandler {
         if (currentNode != null) {
             switch (key) {
                 case "addr:city" -> {
-                    //Do something with address.
+                    if(currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setCity(value);
+
                 }
                 case "addr:postcode" -> {
-                    //Do something with address.
+                    if(currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setPostcode(Integer.parseInt(value));
                 }
                 case "addr:housenumber" -> {
-                    //Do something with address.
+                    if(currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setHouseNumber(value);
                 }
                 case "addr:street" -> {
-                    //Do something with address.
+                    if(currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setStreet(value);
                 }
                 case "name" -> name = value;
                 case "place" -> {
@@ -275,6 +302,8 @@ public class OSMParser extends OSMContentHandler {
         if (key.equals("population")) {
             //Might be relevant to get a city's population??
         }
+
+
         switch (key) {
             case "highway" -> {
                 if (!value.equals("pier")) {

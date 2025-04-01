@@ -1,26 +1,18 @@
 package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.KDTree.KDItem;
-import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.OSMReader;
-import com.mapofdenmark.Model.Parsing.Relation;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.stage.Stage;
-import com.mapofdenmark.Model.ADT.IntHashMap;
-import jdk.swing.interop.SwingInterOpUtils;
 
-import java.awt.geom.Point2D;
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 
 public class Main extends Application {
 
@@ -32,32 +24,43 @@ public class Main extends Application {
         reader.loadOSM(filePath);
         EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
         Bound bound = new Bound();
+
+        while(!reader.isFinished()) {
+
+        }
+
+        launch(args);
 //        bound.setMaxLat(-55.1872420F);
 //        bound.setMinLon(-(0.56F)*14.9183120F);
 //        bound.setMaxLon(-(0.56F)*14.7837930F);
 //        bound.setMinLat(-55.2198220F);
 
-        for (ElementTypes type : ElementTypes.values()) {
-            KDTree<Way> kDtree = null;
-            try {
-            kDtree = MapkdTree.get(type);
-            } catch(NullPointerException e) {
-                System.out.println("No KDTree items for : " + type.name());
-            }
-
-
-
-            try {
-                kDtree.rangeSearch(bound, true);
-            } catch(NullPointerException e) {
-
-            }
-
-
-
-        }
-
-        System.out.println("Map bound: " + reader.getContent().getBound().toString());
+//        for (Address a : reader.getContent().getAddresses()) {
+//            System.out.println(a.toString());
+//        }
+//
+//
+//        for (ElementTypes type : ElementTypes.values()) {
+//            KDTree<Way> kDtree = null;
+//            try {
+//            kDtree = MapkdTree.get(type);
+//            } catch(NullPointerException e) {
+//                System.out.println("No KDTree items for : " + type.name());
+//            }
+//
+//
+//
+//            try {
+//                kDtree.rangeSearch(bound, true);
+//            } catch(NullPointerException e) {
+//
+//            }
+//
+//
+//
+//        }
+//
+//        System.out.println("Map bound: " + reader.getContent().getBound().toString());
 
 
 //        Point2D.Float point = new Point2D.Float(2, 4);

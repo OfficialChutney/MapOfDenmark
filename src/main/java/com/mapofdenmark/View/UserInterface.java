@@ -1,8 +1,7 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.Elements.AddressNode;
+import com.mapofdenmark.Model.Elements.Address;
 import javafx.geometry.Pos;
-import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.BorderPane;
@@ -62,10 +61,10 @@ public class UserInterface {
         toolbar.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-min-width: 200px;");
 
         // SeachBar
-        ArrayList<AddressNode> testList = new ArrayList<>();
-        //SearchBar searchBar = new SearchBar(testList);
+        ArrayList<Address> testList = new ArrayList<>();
+        SearchBar searchBar = new SearchBar();
 
-        //toolbar.getChildren().addAll(searchBar.getSearchBar());
+        toolbar.getChildren().addAll(searchBar.getSearchBar());
 
         return toolbar;
     }
