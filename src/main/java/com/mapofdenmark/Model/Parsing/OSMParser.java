@@ -91,10 +91,10 @@ public class OSMParser extends OSMContentHandler {
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
         switch (qName) {
             case "bounds" -> {
-                float minLonBound = Float.parseFloat(atts.getValue("minlon"));
-                float minLatBound = Float.parseFloat(atts.getValue("minlat"));
-                float maxLonBound = Float.parseFloat(atts.getValue("maxlon"));
-                float maxLatBound = Float.parseFloat(atts.getValue("maxlat"));
+                float maxLonBound = Float.parseFloat(atts.getValue("minlon"));
+                float maxLatBound = Float.parseFloat(atts.getValue("minlat"));
+                float minLonBound = Float.parseFloat(atts.getValue("maxlon"));
+                float minLatBound = Float.parseFloat(atts.getValue("maxlat"));
 
                 mapBound = new Bound(-minLatBound, lonFactor*minLonBound, -maxLatBound, lonFactor*maxLonBound);
 

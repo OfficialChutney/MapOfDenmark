@@ -1,13 +1,8 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.ADT.DistanceUtils;
-import com.mapofdenmark.Model.ADT.IntHashMap;
+import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.Model.Elements.Way;
-import com.mapofdenmark.Model.OSMParser;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -18,8 +13,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
-import javafx.scene.shape.*;
-import org.w3c.dom.Text;
 
 public class View {
 
@@ -38,7 +31,7 @@ public class View {
 
     void setupApplication(Stage stage){
         //bound-based zoom level from left to right of map
-        initialZoomLevel = DistanceUtils.distance(Bound.getMinLat(), Bound.getMinLon(), Bound.getMaxLat(), Bound.getMinLon());
+        //initialZoomLevel = DistanceUtil.distance(Bound.getMinLat(), Bound.getMinLon(), Bound.getMaxLat(), Bound.getMinLon());
 
         //make containers
         BorderPane UIRoot = new BorderPane();
@@ -81,9 +74,9 @@ public class View {
 
         gc.setLineWidth(1/Math.sqrt(trans.determinant()));
         //draw graphic content AKA the map XD
-        for (long id : model.getWays().getKeySet()) {
+        /*for (long id : model.getWays().getKeySet()) {
             model.getWays().getValue(id).draw(gc, model.getNodes());
-        }
+        }*/
 
         //ui.drawZoomText(getZoomLevel(totalZoomFactor));
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());

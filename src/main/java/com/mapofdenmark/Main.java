@@ -24,7 +24,6 @@ import java.util.List;
 
 public class Main extends Application {
 
-    public static EnumMap<ElementTypes, KDTree<Way>> map;
 
     public static void main(String[] args) throws Exception {
 
@@ -87,10 +86,5 @@ public class Main extends Application {
 
         View view = new View(stage, model);
         new Controller(view);
-    }
-
-
-    public static void setMap(EnumMap<ElementTypes, KDTree<Way>> map) {
-        Main.map = map;
     }
 }
