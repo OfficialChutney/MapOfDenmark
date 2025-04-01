@@ -27,7 +27,7 @@ public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        String filePath = "./src/main/resources/bornholm.osm";
+        String filePath = "./src/main/resources/denmark-latest.osm";
         OSMReader reader = new OSMReader();
         reader.loadOSM(filePath);
         EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
