@@ -21,7 +21,7 @@ public abstract class KDTree<T extends KDItem> {
     public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound);
 
     public T nearest(Point2D.Float searchPoint) {
-        return nearest(searchPoint , Float.MAX_VALUE, null);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null);
     }
 
     public int getTreeDepth() {

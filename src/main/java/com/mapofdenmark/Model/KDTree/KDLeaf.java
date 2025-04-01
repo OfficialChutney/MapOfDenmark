@@ -22,18 +22,8 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
         for (T item : array) {
             for (Point2D.Float node : item.getNodes()) {
-                if (node.x < bound.getMinLon()) {
-                    bound.setMinLon(node.x);
-                }
-                if (node.x > bound.getMaxLon()) {
-                    bound.setMaxLon(node.x);
-                }
-                if (node.y < bound.getMinLat()) {
-                    bound.setMinLat(node.y);
-                }
-                if (node.y > bound.getMaxLat()) {
-                    bound.setMaxLat(node.y);
-                }
+                bound.setLon(node.x);
+                bound.setLat(node.y);
             }
         }
 
@@ -48,7 +38,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
     @Override
     public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
         T candidate = null;
-        float currentShorts = Float.MAX_VALUE;
+        float currentShorts = Float.POSITIVE_INFINITY;
         for (T item : array) {
             float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint);
             if (calcShort < currentShorts) {

@@ -73,6 +73,7 @@ public class OSMParser extends OSMContentHandler {
                 KDtreemap.put(values, new KDNode<>(items));
             }
         }
+
         enumMap = null;
 
         reader.setContent(new ContentWrapper(KDtreemap, mapBound));
@@ -91,12 +92,16 @@ public class OSMParser extends OSMContentHandler {
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
         switch (qName) {
             case "bounds" -> {
-                float maxLonBound = Float.parseFloat(atts.getValue("minlon"));
-                float maxLatBound = Float.parseFloat(atts.getValue("minlat"));
-                float minLonBound = Float.parseFloat(atts.getValue("maxlon"));
-                float minLatBound = Float.parseFloat(atts.getValue("maxlat"));
+                float minLonBound = Float.parseFloat(atts.getValue("minlon"));
+                float minLatBound = Float.parseFloat(atts.getValue("minlat"));
+                float maxLonBound = Float.parseFloat(atts.getValue("maxlon"));
+                float maxLatBound = Float.parseFloat(atts.getValue("maxlat"));
 
-                mapBound = new Bound(-minLatBound, lonFactor*minLonBound, -maxLatBound, lonFactor*maxLonBound);
+                mapBound = new Bound();
+                mapBound.setLon(minLonBound*lonFactor);
+                mapBound.setLon(maxLonBound*lonFactor);
+                mapBound.setLat(-minLatBound);
+                mapBound.setLat(-maxLatBound);
 
             }
             case "node" -> {
@@ -141,7 +146,7 @@ public class OSMParser extends OSMContentHandler {
                     case "relation" -> {
                         if (relations.containsKey(id)) {
                             Relation relation = relations.get(id);
-                            currentRelation.addMember(relation, role);
+                            currentRelation.addMember(relation);
                             updateBound(relation);
                         }
                     }
@@ -197,6 +202,8 @@ public class OSMParser extends OSMContentHandler {
                 enumMap.get(elementType).add(currentRelation);
             }
         }
+
+
 
         clearValues();
 
@@ -261,7 +268,6 @@ public class OSMParser extends OSMContentHandler {
                         case "suburb" -> elementType = ElementTypes.PLACE_SUBURB;
                         case "neighbourhood" -> elementType = ElementTypes.PLACE_NEIGHBOURHOOD;
                         case "square" -> isArea = true;
-
                     }
                 }
             }

@@ -32,17 +32,15 @@ public class Main extends Application {
         reader.loadOSM(filePath);
         EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
         Bound bound = new Bound();
-        bound.setMaxLat(-55.1872420F);
-        bound.setMinLon(-(0.56F)*14.9183120F);
-        bound.setMaxLon(-(0.56F)*14.7837930F);
-        bound.setMinLat(-55.2198220F);
+//        bound.setMaxLat(-55.1872420F);
+//        bound.setMinLon(-(0.56F)*14.9183120F);
+//        bound.setMaxLon(-(0.56F)*14.7837930F);
+//        bound.setMinLat(-55.2198220F);
 
         for (ElementTypes type : ElementTypes.values()) {
             KDTree<Way> kDtree = null;
             try {
-
             kDtree = MapkdTree.get(type);
-
             } catch(NullPointerException e) {
                 System.out.println("No KDTree items for : " + type.name());
             }
@@ -50,7 +48,7 @@ public class Main extends Application {
 
 
             try {
-                kDtree.rangeSearch(bound, false);
+                kDtree.rangeSearch(bound, true);
             } catch(NullPointerException e) {
 
             }

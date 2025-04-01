@@ -26,7 +26,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         if(array.length <= leafSize) {
             closestLeft = findRep(array, true);
             leftRef = new KDLeaf<>(array, currentDepth +1);
-            closestRight = Float.MAX_VALUE;
+            closestRight = Float.POSITIVE_INFINITY;
             rightRef = null;
             return leftRef.getCurrentDepth();
         }
@@ -69,7 +69,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
     public float findRep(KDItem[] array, boolean isLeft) {
-        float value = (isLeft) ? Float.MIN_VALUE : Float.MAX_VALUE;
+        float value = (isLeft) ? Float.NEGATIVE_INFINITY : Float.POSITIVE_INFINITY;
 
         if(currentDepth %2 == 0){
             if(isLeft) {

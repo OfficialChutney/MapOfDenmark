@@ -27,6 +27,12 @@ public class Relation extends Way implements KDItem {
         }
     }
 
+    public void addMember(Relation relation) {
+        inner.addAll(relation.getInner());
+        outer.addAll(relation.getOuter());
+    }
+
+
     @Override
     public String toString() {
         return "Relation{" +
@@ -89,22 +95,15 @@ public class Relation extends Way implements KDItem {
         } else if (!inner.isEmpty()) {
             return inner.getFirst().getFirstNode();
         }
+        System.out.println("I am empty");
         return null;
     }
 
     public void updateBound(Way way) {
-        if (way.getBound().getMinLon() < bound.getMinLon()) {
-            bound.setMinLon(way.getBound().getMinLon());
-        }
-        if (way.getBound().getMaxLon() > bound.getMaxLon()) {
-            bound.setMaxLon(way.getBound().getMaxLon());
-        }
-        if (way.getBound().getMinLat() < bound.getMinLat()) {
-            bound.setMinLat(way.getBound().getMinLat());
-        }
-        if (way.getBound().getMaxLat() > bound.getMaxLat()) {
-            bound.setMaxLat(way.getBound().getMaxLat());
-        }
+        bound.setLon(way.getBound().getMinLon());
+        bound.setLon(way.getBound().getMaxLon());
+        bound.setLat(way.getBound().getMaxLat());
+        bound.setLat(way.getBound().getMinLat());
     }
 
     @Override
@@ -145,5 +144,13 @@ public class Relation extends Way implements KDItem {
     @Override
     public String getType() {
         return "RELATION";
+    }
+
+    public ArrayList<Way> getInner() {
+        return inner;
+    }
+
+    public ArrayList<Way> getOuter() {
+        return outer;
     }
 }

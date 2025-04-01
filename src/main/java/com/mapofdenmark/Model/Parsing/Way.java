@@ -82,18 +82,8 @@ public class Way implements KDItem {
     }
 
     public void updateBound(Point2D.Float node) {
-        if(node.x < bound.getMinLon()) {
-            bound.setMinLon(node.x);
-        }
-        if(node.x > bound.getMaxLon()) {
-            bound.setMaxLon(node.x);
-        }
-        if(node.y < bound.getMinLat()) {
-            bound.setMinLat(node.y);
-        }
-        if(node.y > bound.getMaxLat()) {
-            bound.setMaxLat(node.y);
-        }
+        bound.setLon(node.x);
+        bound.setLat(node.y);
     }
 
     @Override
@@ -110,11 +100,9 @@ public class Way implements KDItem {
         List<Point2D.Float> restructuredNodes = new ArrayList<>();
 
         for (int i = 0; i < nodes.length - 1; i++) {
-            boolean pointOneInside = false;
-            boolean pointTwoInside = false;
 
-            pointOneInside = DistanceUtil.pointInsideBox(nodes[i], bound);
-            pointTwoInside = DistanceUtil.pointInsideBox(nodes[i + 1], bound);
+            boolean pointOneInside = DistanceUtil.pointInsideBox(nodes[i], bound);
+            boolean pointTwoInside = DistanceUtil.pointInsideBox(nodes[i + 1], bound);
 
             if(pointOneInside) {
                 restructuredNodes.add(nodes[i]);

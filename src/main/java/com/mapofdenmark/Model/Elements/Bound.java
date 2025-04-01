@@ -9,19 +9,11 @@ public class Bound {
     private float maxLat;
     private float maxLon;
 
-    public Bound(float minLat, float minLon, float maxLat, float maxLon) {
-        this.minLat = minLat;
-        this.minLon = minLon;
-        this.maxLat = maxLat;
-        this.maxLon = maxLon;
-    }
-
     public Bound() {
-        minLat = Float.MAX_VALUE;
-        minLon = Float.MAX_VALUE;
-        maxLat = Float.MIN_VALUE;
-        maxLon = Float.MIN_VALUE;
-
+        minLat = Float.POSITIVE_INFINITY;
+        minLon = Float.POSITIVE_INFINITY;
+        maxLat = Float.NEGATIVE_INFINITY;
+        maxLon = Float.NEGATIVE_INFINITY;
     }
 
     public float getMinLat() {
@@ -40,21 +32,16 @@ public class Bound {
         return maxLon;
     }
 
-    public void setMinLat(float minLat) {
-        this.minLat = minLat;
+    public void setLat(float lat) {
+        this.minLat = Math.min(lat, this.minLat);
+        this.maxLat = Math.max(lat, this.maxLat);
     }
 
-    public void setMinLon(float minLon) {
-        this.minLon = minLon;
+    public void setLon(float lon) {
+        this.minLon = Math.min(lon, this.minLon);
+        this.maxLon = Math.max(lon, this.maxLon);
     }
 
-    public void setMaxLat(float maxLat) {
-        this.maxLat = maxLat;
-    }
-
-    public void setMaxLon(float maxLon) {
-        this.maxLon = maxLon;
-    }
 
     @Override
     public String toString() {
