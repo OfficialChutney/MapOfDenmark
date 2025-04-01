@@ -21,7 +21,7 @@ public class SearchBar {
         this.sortedAddresses = sortedAddresses;
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
-        searchField.setPromptText("Search address...");
+        searchField.setPromptText(" \uD83D\uDD0D Search address...");
         searchField.setPrefHeight(30);
         searchField.setStyle("-fx-prompt-text-fill: gray;");
 

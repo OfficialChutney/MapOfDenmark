@@ -1,6 +1,13 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.ADT.DistanceUtils;
+import com.mapofdenmark.Model.ADT.IntHashMap;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.Model.Elements.Way;
+import com.mapofdenmark.Model.OSMParser;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -11,6 +18,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
+import javafx.scene.shape.*;
+import org.w3c.dom.Text;
 
 public class View {
 
@@ -19,6 +28,8 @@ public class View {
     GraphicsContext gc = canvas.getGraphicsContext2D();
     Model model;
     UserInterface ui;
+    private double initialZoomLevel;
+    private double totalZoomFactor = 1.0;
 
     public View(Stage stage, Model model){
         this.model = model;
@@ -26,13 +37,16 @@ public class View {
     }
 
     void setupApplication(Stage stage){
+        //bound-based zoom level from left to right of map
+        initialZoomLevel = DistanceUtils.distance(Bound.getMinLat(), Bound.getMinLon(), Bound.getMaxLat(), Bound.getMinLon());
+
         //make containers
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
-
+        //ui.setZoomText(getZoomLevel(totalZoomFactor));
 
         //allow resizing
         canvas.widthProperty().bind(pane.widthProperty());
@@ -43,13 +57,13 @@ public class View {
         ui.getRoot().setPickOnBounds(false);
         pane.getChildren().addAll(canvas, ui.getRoot());
 
-        // Redraw on resize
+        //redraw on resize
         canvas.widthProperty().addListener(e -> redraw());
         canvas.heightProperty().addListener(e -> redraw());
 
         //draw once
         gc.setFill(Color.WHITE);
-        gc.setStroke(Color.CRIMSON);
+        gc.setStroke(Color.BLACK);
         redraw();
 
         //stage setup
@@ -67,9 +81,12 @@ public class View {
 
         gc.setLineWidth(1/Math.sqrt(trans.determinant()));
         //draw graphic content AKA the map XD
-//        for (long id : model.getWays().getKeySet()) {
-//            model.getWays().getValue(id).draw(gc, model.getNodes());
-//        }
+        for (long id : model.getWays().getKeySet()) {
+            model.getWays().getValue(id).draw(gc, model.getNodes());
+        }
+
+        //ui.drawZoomText(getZoomLevel(totalZoomFactor));
+        ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }
 
@@ -80,25 +97,43 @@ public class View {
 
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
-            // Convert mouse position from screen space to world space
+            totalZoomFactor *= zoomFactor;
             Point2D pivotInWorld = canvas.getLocalToParentTransform().inverseTransform(mouseX, mouseY);
 
-            // Move pivot to origin, apply scale, move it back
             trans.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
             trans.prependScale(zoomFactor, zoomFactor);
             trans.prependTranslation(pivotInWorld.getX(), pivotInWorld.getY());
-
-            //set zoom level
-            ui.setZoomText(getZoomLevel());
-
             redraw();
+
         } catch (NonInvertibleTransformException e) {
             System.err.println("Zoom failed: " + e.getMessage());
         }
     }
 
-    public double getZoomLevel() {
-        return trans.getMxx();
+    public double getZoomLevel(double totalZoomFactor) {
+        return initialZoomLevel / totalZoomFactor;
     }
+
+    public void drawMeasurement(Point2D p1, Point2D p2) {
+        GraphicsContext gc = canvas.getGraphicsContext2D(); // Or however you organize it
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight()); // optional if you want to clear previous measurement
+
+        // Draw line
+        gc.setStroke(Color.RED);
+        gc.setLineWidth(2);
+        gc.strokeLine(p1.getX(), p1.getY(), p2.getX(), p2.getY());
+
+        // Calculate distance (assuming you know how to convert pixels to km/m)
+        double pixelDistance = p1.distance(p2);
+        double kmDistance = pixelDistance / (canvas.getWidth() / initialZoomLevel); // You'll need to pass or store pixelsPerKm somewhere
+
+        // Draw label at midpoint
+        double midX = (p1.getX() + p2.getX()) / 2;
+        double midY = (p1.getY() + p2.getY()) / 2;
+
+        gc.setFill(Color.BLACK);
+        gc.fillText(String.format("%.2f km", kmDistance), midX + 5, midY - 5);
+    }
+
 
 }

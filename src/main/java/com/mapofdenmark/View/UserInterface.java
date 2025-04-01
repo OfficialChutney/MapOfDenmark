@@ -1,13 +1,17 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.Elements.AddressNode;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
+import javafx.geometry.VPos;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.TextAlignment;
 
 import java.util.ArrayList;
 
@@ -15,47 +19,59 @@ public class UserInterface {
     BorderPane root;
     VBox toolbar;
     Text zoomText;
+    Canvas zoomBarCanvas;
+    GraphicsContext zoomGC;
+    Button collapseButton;
 
-    public UserInterface(BorderPane root){
+
+    public UserInterface(BorderPane root) {
         this.root = root;
         toolbar = getToolbar();
         zoomText = getZoomText();
-        setZoomText(1);
+
+        zoomBarCanvas = new Canvas(300, 28); //x max bar width
+        zoomGC = zoomBarCanvas.getGraphicsContext2D();
 
         root.setRight(getZoomContainer(zoomText));
         root.setLeft(toolbar);
         root.setTop(getCollapseButton(toolbar));
 
+        //Set hover
+        root.setOnMouseEntered(e -> {
+            toolbar.setOpacity(0.95);
+            collapseButton.setOpacity(0.95);
+        });
+
+        root.setOnMouseExited(e -> {
+            toolbar.setOpacity(0.8);
+            collapseButton.setOpacity(0.8);
+        });
+
     }
 
-    public BorderPane getRoot(){
+    public BorderPane getRoot() {
         return root;
+    }
+
+    public Canvas getZoomBarCanvas() {
+        return zoomBarCanvas;
     }
 
     public VBox getToolbar() {
         VBox toolbar = new VBox(10); // 10px spacing
         toolbar.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-min-width: 200px;");
 
-        // Label
-        Label title = new Label("Map of Denmark");
-        title.setStyle("-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;");
-
         // SeachBar
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 1, 4330));
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 2, 4330));
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 3, 4330));
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 4, 4330));
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 5, 4330));
-//        testList.add(new AddressNode(10, null,10, null,"Tjørneager", "Hvalsø", "Hvalsø", "Hvalsø", 6, 4330));
+        ArrayList<AddressNode> testList = new ArrayList<>();
+        SearchBar searchBar = new SearchBar(testList);
 
-
-
+        toolbar.getChildren().addAll(searchBar.getSearchBar());
 
         return toolbar;
     }
 
     public Button getCollapseButton(VBox toolbar) {
-        Button collapseButton = new Button("⬇");
+        collapseButton = new Button("Map of Denmark ⬆");
 
         collapseButton.setStyle("-fx-text-fill: white;-fx-background-color: #2c3e50;-fx-padding: 5px; -fx-border-radius: 0; -fx-background-radius: 0; -fx-min-width: 200px;-fx-font-size: 20");
 
@@ -63,34 +79,104 @@ public class UserInterface {
             if (toolbar.isVisible()) {
                 toolbar.setVisible(false);
                 toolbar.setManaged(false);
-                collapseButton.setText("⬆");
+                collapseButton.setText("Map of Denmark ⬇");
             } else {
                 toolbar.setVisible(true);
                 toolbar.setManaged(true);
-                collapseButton.setText("⬇"); 
+                collapseButton.setText("Map of Denmark ⬆");
             }
         });
+
         return collapseButton;
+    }
+
+    public Button getMeasurementButton(VBox toolbar){
+        Button measurementButton = new Button("Take Measurement");
+
+        measurementButton.setOnAction(event -> {
+            measuring(true);
+        });
+        return measurementButton;
+
+    }
+    public boolean measuring(boolean measuring){
+        System.out.println("measuring");
+        return measuring;
     }
 
     public StackPane getZoomContainer(Text zoomText) {
         StackPane zoomContainer = new StackPane();
+        zoomContainer.setMouseTransparent(true);
         zoomContainer.setAlignment(Pos.BOTTOM_RIGHT);  // Align content to bottom-right
-        zoomContainer.getChildren().add(zoomText);
+
+        // Create a VBox to hold text and scale bar
+        VBox zoomBox = new VBox(5, zoomText, zoomBarCanvas); // 5px spacing
+        zoomBox.setAlignment(Pos.BOTTOM_RIGHT);
+        zoomText.setTextAlignment(TextAlignment.CENTER);
+
+        // Add the VBox to the StackPane
+        zoomContainer.getChildren().add(zoomBox);
+
         return zoomContainer;
     }
 
-    public Text getZoomText(){
+    public Text getZoomText() {
         Text zoomText = new Text();
         zoomText.setText("HEJ");
-        zoomText.setFill(Color.BLACK);
-        zoomText.setStyle("-fx-font-size: 35px; -fx-font-weight: bold;");
+        zoomText.setFill(Color.GRAY);
+        zoomText.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
         return zoomText;
     }
 
-    public void setZoomText(double zoom){
-        zoomText.setText("Zoom: " + zoom);
+    public void drawZoomIndicator(double mapWidthKm, double canvasWidth) {
+        // Define how many pixels per kilometer right now
+        zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
+
+        double pixelsPerKm = canvasWidth / mapWidthKm;
+
+        double[] niceScales = {0.01, // 10 meters
+                0.001,// 1 meter
+                0.01, // 10 meters
+                0.02, // 20 meters
+                0.05, // 50 meters
+                0.1,  // 100 meters
+                0.2,  // 200 meters
+                0.5,  // 500 meters
+                1,    // 1 km
+                2, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200};
+        double scaleLengthKm = 1;
+
+        for (double scale : niceScales) {
+            if (scale * pixelsPerKm > 100) { // make sure it's at least 100px long on screen
+                scaleLengthKm = scale;
+                break;
+            }
+        }
+
+        // Draw the scale bar in bottom-left corner
+        double margin = 20;
+        double scaleLengthPixels = scaleLengthKm * pixelsPerKm;
+
+        double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
+        double y = zoomGC.getCanvas().getHeight() - margin;
+
+        zoomGC.setStroke(Color.GRAY);
+        zoomGC.setLineWidth(3);
+        zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
+
+        zoomGC.strokeLine(x, y - 5, x, y + 5);
+        zoomGC.strokeLine(x + scaleLengthPixels, y - 5, x + scaleLengthPixels, y + 5);
+
+        String label;
+        if (scaleLengthKm < 1) {
+            int meters = (int) (scaleLengthKm * 1000);
+            label = meters + " m";
+        } else {
+            label = String.format("%.0f km", scaleLengthKm);
+        }
+        zoomText.setText(label + "           ");
     }
+
 
 }
 
