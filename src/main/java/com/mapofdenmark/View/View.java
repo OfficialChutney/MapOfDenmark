@@ -106,13 +106,6 @@ public class View {
             }
 
         }
-
-        //draw graphic content AKA the map XD
-        /*for (long id : model.getWays().getKeySet()) {
-            model.getWays().getValue(id).draw(gc, model.getNodes());
-        }*/
-
-
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }

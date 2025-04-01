@@ -167,6 +167,8 @@ public class Way implements KDItem {
         return "WAY";
     }
 
+
+    //(lon - bound.getMinLon()) / (bound.getMaxLon() - bound.getMinLon()) * 600
     public void draw(GraphicsContext gc){
         gc.beginPath();
         gc.setStroke(Color.BLACK);
@@ -175,7 +177,6 @@ public class Way implements KDItem {
         for (int i = 1; i < nodes.length; i++) {
             gc.lineTo(nodes[i].x, nodes[i].y);
         }
-
         gc.stroke();
     }
 }
