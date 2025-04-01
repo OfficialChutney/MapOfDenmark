@@ -9,7 +9,6 @@ import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
 import java.awt.geom.Point2D;
-import java.lang.reflect.Array;
 import java.util.*;
 
 public class OSMParser extends OSMContentHandler {
@@ -17,7 +16,7 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
-    private ArrayList<Address> testList = new ArrayList<>(3500000);
+    private ArrayList<Address> addressList = new ArrayList<>(3500000);
 
     private ArrayList<Point2D.Float> currentNodes;
 
@@ -38,7 +37,6 @@ public class OSMParser extends OSMContentHandler {
     private boolean isDriveable;
     private final OSMReader reader;
     private Bound mapBound;
-    private Bound elementBound;
     private Address currentAddress;
 
     public OSMParser(OSMReader reader) {
@@ -79,11 +77,11 @@ public class OSMParser extends OSMContentHandler {
 
         long before = System.currentTimeMillis();
 
-        testList.sort(Comparator.naturalOrder());
+        addressList.sort(Comparator.naturalOrder());
         long time = System.currentTimeMillis() - before;
         System.out.println("Time for sort is: " + time);
 
-        reader.setContent(new ContentWrapper(KDtreemap, mapBound, testList));
+        reader.setContent(new ContentWrapper(KDtreemap, mapBound, addressList));
         reader.setFinished(true);
     }
 
@@ -105,8 +103,8 @@ public class OSMParser extends OSMContentHandler {
                 float maxLatBound = Float.parseFloat(atts.getValue("maxlat"));
 
                 mapBound = new Bound();
-                mapBound.setLon(minLonBound*lonFactor);
-                mapBound.setLon(maxLonBound*lonFactor);
+                mapBound.setLon(minLonBound * lonFactor);
+                mapBound.setLon(maxLonBound * lonFactor);
                 mapBound.setLat(-minLatBound);
                 mapBound.setLat(-maxLatBound);
 
@@ -115,7 +113,7 @@ public class OSMParser extends OSMContentHandler {
                 long id = Long.parseLong(atts.getValue("id"));
                 float lon = Float.parseFloat(atts.getValue("lon"));
                 float lat = Float.parseFloat(atts.getValue("lat"));
-                nodeStorage.addNode(id, lonFactor*lon, -lat);
+                nodeStorage.addNode(id, lonFactor * lon, -lat);
                 currentNode = nodeStorage.get(id);
             }
             case "way" -> {
@@ -128,6 +126,7 @@ public class OSMParser extends OSMContentHandler {
             }
             case "nd" -> {
                 Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
+                node.incrementCounter();
                 currentNodes.add(node);
                 updateBound(node);
             }
@@ -185,7 +184,6 @@ public class OSMParser extends OSMContentHandler {
         currentNodes = new ArrayList<>();
         name = null;
         maxSpeed = 0;
-        elementBound = null;
 
         isWalkable = true;
         isBikeable = true;
@@ -211,12 +209,11 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        if(currentAddress != null) {
+        if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            testList.add(currentAddress);
+            addressList.add(currentAddress);
         }
-
 
 
         clearValues();
@@ -226,26 +223,27 @@ public class OSMParser extends OSMContentHandler {
 
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
-        if(currentWay != null && node != null) {
+        if (currentWay != null && node != null) {
             currentWay.updateBound(node);
         }
 
-        if(currentRelation != null) {
+        if (currentRelation != null) {
 
-            if(node != null) {
+            if (node != null) {
                 currentRelation.updateBound(node);
             }
 
-            if(way != null) {
+            if (way != null) {
                 currentRelation.updateBound(way);
             }
-            if(relation != null) {
+            if (relation != null) {
                 currentRelation.updateBound(relation);
             }
 
 
         }
     }
+
     public void updateBound(Way way) {
         updateBound(null, way, null);
     }
@@ -253,36 +251,36 @@ public class OSMParser extends OSMContentHandler {
     public void updateBound(Point2D.Float node) {
         updateBound(node, null, null);
     }
+
     public void updateBound(Relation relation) {
         updateBound(null, null, relation);
     }
-
 
 
     public void setTagInfo(String key, String value) {
         if (currentNode != null) {
             switch (key) {
                 case "addr:city" -> {
-                    if(currentAddress == null) {
+                    if (currentAddress == null) {
                         currentAddress = new Address();
                     }
                     currentAddress.setCity(value);
 
                 }
                 case "addr:postcode" -> {
-                    if(currentAddress == null) {
+                    if (currentAddress == null) {
                         currentAddress = new Address();
                     }
                     currentAddress.setPostcode(Integer.parseInt(value));
                 }
                 case "addr:housenumber" -> {
-                    if(currentAddress == null) {
+                    if (currentAddress == null) {
                         currentAddress = new Address();
                     }
                     currentAddress.setHouseNumber(value);
                 }
                 case "addr:street" -> {
-                    if(currentAddress == null) {
+                    if (currentAddress == null) {
                         currentAddress = new Address();
                     }
                     currentAddress.setStreet(value);
