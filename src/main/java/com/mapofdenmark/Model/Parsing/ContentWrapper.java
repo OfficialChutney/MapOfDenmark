@@ -9,10 +9,12 @@ public class ContentWrapper {
 
     private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
     private static Bound bound;
+    private static Relation coastline;
 
-    public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound) {
+    public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, Relation coastline) {
         this.enumMap = enumMap;
         this.bound = bound;
+        this.coastline = coastline;
     }
 
     public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
@@ -21,5 +23,9 @@ public class ContentWrapper {
 
     public static Bound getBound() {
         return bound;
+    }
+
+    public static Relation getCoastline() {
+        return coastline;
     }
 }

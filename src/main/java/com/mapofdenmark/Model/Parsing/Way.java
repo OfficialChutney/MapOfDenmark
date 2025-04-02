@@ -46,6 +46,10 @@ public class Way implements KDItem {
         }
     }
 
+    public void setNodes(List<Point2D.Float> newNodes) {
+        nodes = newNodes.toArray(new Point2D.Float[0]);
+    }
+
     @Override
     public long getID() {
         return id;
@@ -73,6 +77,13 @@ public class Way implements KDItem {
     public Point2D.Float getFirstNode() {
         if(nodes != null) {
             return nodes[0];
+        }
+        return null;
+    }
+    @Override
+    public Point2D.Float getLastNode() {
+        if(nodes != null) {
+            return nodes[nodes.length - 1];
         }
         return null;
     }
@@ -168,6 +179,8 @@ public class Way implements KDItem {
         return "WAY";
     }
 
+
+
     public void draw(GraphicsContext gc, Bound bound, Color color, ElementTypes type) {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
@@ -189,7 +202,7 @@ public class Way implements KDItem {
         float xOnMap = ((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
         float yOnMap = (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
 
-        if(type != ElementTypes.BUILDING){
+        if(getFirstNode() != getLastNode() ){
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
             // Draw the rest of the nodes.
@@ -202,7 +215,7 @@ public class Way implements KDItem {
 
 
             //fill
-        } else{
+        } else if (type != ElementTypes.COASTLINE){
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < nodes.length; i++) {

@@ -94,14 +94,21 @@ public class View {
 
             Color color = ElementTypeColorMap.getColorForElementType(elementType);
 
-            for (Way way : kdTree.getItems()) {
+            if(elementType == ElementTypes.COASTLINE){
+                ContentWrapper.getCoastline().draw(gc,bound,color,elementType);
+                System.out.println(ContentWrapper.getCoastline().numOfNodes());
+                System.out.println("drew coastline");
+            }
+            else {
+                for (Way way : kdTree.getItems()) {
 
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color, elementType);
+                    if (way instanceof Relation r) {
+                        r.draw(gc, bound, color, elementType);
+                    } else {
+                        way.draw(gc, bound, color, elementType);
+                    }
+
                 }
-
             }
 
         }

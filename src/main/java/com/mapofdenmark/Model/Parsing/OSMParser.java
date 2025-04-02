@@ -18,6 +18,7 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
+    private Relation coastline;
 
     private ArrayList<Point2D.Float> currentNodes;
 
@@ -52,6 +53,7 @@ public class OSMParser extends OSMContentHandler {
         relations = new HashMap<>();
         currentNodes = new ArrayList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
+        coastline = new Relation(Long.MAX_VALUE);
 
         for (ElementTypes values : ElementTypes.values()) {
             enumMap.put(values, new ArrayList<>());
@@ -75,7 +77,7 @@ public class OSMParser extends OSMContentHandler {
         }
         enumMap = null;
 
-        reader.setContent(new ContentWrapper(KDtreemap, mapBound));
+        reader.setContent(new ContentWrapper(KDtreemap, mapBound, coastline));
         reader.setFinished(true);
     }
 
@@ -187,6 +189,9 @@ public class OSMParser extends OSMContentHandler {
     public void formatItem() {
         if (currentWay != null) {
             currentWay.addNodes(currentNodes);
+            if(elementType == ElementTypes.COASTLINE) {
+                coastline.addMember(currentWay, "outer");
+            }
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
         }
