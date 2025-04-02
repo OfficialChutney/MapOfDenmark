@@ -20,14 +20,6 @@ public class Node extends Point2D.Float {
         return id;
     }
 
-    public float getLon() {
-        return x;
-    }
-
-    public float getLat() {
-        return y;
-    }
-
     public void purgeReferences() {
         if(next == null) return;
         next.purgeReferences();

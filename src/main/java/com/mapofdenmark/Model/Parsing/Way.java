@@ -41,7 +41,7 @@ public class Way implements KDItem {
     public void addNodes(Point2D.Float[] nodeArray) {
         if(nodeArray == null) return;
 
-        if(nodes == null) {
+        if(nodes == null || nodeArray.length > nodes.length) {
             nodes = nodeArray;
         }
     }
@@ -181,7 +181,7 @@ public class Way implements KDItem {
 
 
 
-    public void draw(GraphicsContext gc, Bound bound, Color color, ElementTypes type) {
+    public void draw(GraphicsContext gc, Bound bound, Color color) {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
@@ -215,7 +215,7 @@ public class Way implements KDItem {
 
 
             //fill
-        } else if (type != ElementTypes.COASTLINE){
+        } else {
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < nodes.length; i++) {

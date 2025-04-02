@@ -89,29 +89,35 @@ public class View {
 //            System.out.printf(e.getLocalizedMessage());
 //        }
 
-        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
-            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
+//        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
+//            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
+//
+//            Color color = ElementTypeColorMap.getColorForElementType(elementType);
+//
+//            for (Way way : kdTree.getItems()) {
+//                if (way instanceof Relation r) {
+//                    r.draw(gc, bound, color, elementType);
+//                } else {
+//                    way.draw(gc, bound, color, elementType);
+//                }
+//
+//            }
+//
+//        }
 
-            Color color = ElementTypeColorMap.getColorForElementType(elementType);
 
-            if(elementType == ElementTypes.COASTLINE){
-                ContentWrapper.getCoastline().draw(gc,bound,color,elementType);
-                System.out.println(ContentWrapper.getCoastline().numOfNodes());
-                System.out.println("drew coastline");
+        Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.COASTLINE);
+
+        for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE).getItems()) {
+
+            if(way instanceof Relation r) {
+                r.draw(gc, bound, color);
+            } else {
+                way.draw(gc, bound, color);
             }
-            else {
-                for (Way way : kdTree.getItems()) {
-
-                    if (way instanceof Relation r) {
-                        r.draw(gc, bound, color, elementType);
-                    } else {
-                        way.draw(gc, bound, color, elementType);
-                    }
-
-                }
-            }
-
         }
+
+
         gc.setFill(Color.WHITE);
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
