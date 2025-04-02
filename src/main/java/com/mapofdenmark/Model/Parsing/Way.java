@@ -1,0 +1,154 @@
+package com.mapofdenmark.Model.Parsing;
+
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDItem;
+
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Way implements KDItem {
+    protected Point2D.Float[] nodes;
+    protected long id;
+    protected String name;
+    protected Bound bound;
+
+    public Way(long id) {
+        this.id = id;
+        nodes = null;
+        name = null;
+        this.bound = new Bound();
+    }
+
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void addNodes(List<Point2D.Float> nodeList) {
+        if(nodeList.isEmpty()) {
+            return;
+        }
+        addNodes(nodeList.toArray(new Point2D.Float[nodeList.size()]));
+    }
+
+    public void addNodes(Point2D.Float[] nodeArray) {
+        if(nodeArray == null) return;
+
+        if(nodes == null) {
+            nodes = nodeArray;
+        }
+    }
+
+    @Override
+    public long getID() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public Point2D.Float[] getNodes() {
+        return nodes;
+    }
+
+    @Override
+    public String toString() {
+        return "Way{" +
+                "nodes=" + Arrays.toString(nodes) +
+                ", id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+    @Override
+    public Point2D.Float getFirstNode() {
+        if(nodes != null) {
+            return nodes[0];
+        }
+        return null;
+    }
+
+    @Override
+    public int numOfNodes() {
+        if(nodes == null) {
+            throw new RuntimeException("This way is null: " + id);
+        }
+        return nodes.length;
+    }
+
+    public void updateBound(Point2D.Float node) {
+        bound.setLon(node.x);
+        bound.setLat(node.y);
+    }
+
+    @Override
+    public Bound getBound() {
+        return bound;
+    }
+
+    @Override
+    public KDItem restructureItem(Bound bound) {
+
+        Way restructuredWay = new Way(id);
+        restructuredWay.setName(name);
+
+        List<Point2D.Float> restructuredNodes = new ArrayList<>();
+
+        for (int i = 0; i < nodes.length - 1; i++) {
+
+            boolean pointOneInside = DistanceUtil.pointInsideBox(nodes[i], bound);
+            boolean pointTwoInside = DistanceUtil.pointInsideBox(nodes[i + 1], bound);
+
+            if(pointOneInside) {
+                restructuredNodes.add(nodes[i]);
+                restructuredWay.updateBound(nodes[i]);
+            }
+            if(pointTwoInside && i == (nodes.length - 1)) {
+                restructuredNodes.add(nodes[i + 1]);
+                restructuredWay.updateBound(nodes[i + 1]);
+            }
+
+            if((pointTwoInside && !pointOneInside) || (!pointTwoInside && pointOneInside)) {
+
+                Point2D.Float intersectionNode = null;
+
+                boolean west = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getLeftTop(), bound.getLeftBottom());
+                boolean east = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getRightBottom());
+                boolean north = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getLeftTop());
+                boolean south = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightBottom(), bound.getLeftBottom());
+
+                if(west && intersectionNode == null) {
+
+                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getLeftTop(), bound.getLeftBottom());
+                }
+                if(north && intersectionNode == null) {
+                    DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getLeftTop());
+                }
+                if(south && intersectionNode == null) {
+                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightBottom(), bound.getLeftBottom());
+                }
+                if(east && intersectionNode == null) {
+                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getRightBottom());
+                }
+
+                if(intersectionNode != null) {
+                    restructuredNodes.add(intersectionNode);
+                }
+
+            }
+
+        }
+        restructuredWay.addNodes(restructuredNodes);
+        return restructuredWay;
+    }
+
+    @Override
+    public String getType() {
+        return "WAY";
+    }
+}

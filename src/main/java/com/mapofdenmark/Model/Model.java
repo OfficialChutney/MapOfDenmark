@@ -1,29 +1,22 @@
 package com.mapofdenmark.Model;
 
-import com.mapofdenmark.Model.ADT.IntHashMap;
-import com.mapofdenmark.Model.Elements.ElementWrapper;
-import com.mapofdenmark.Model.Elements.Node;
-import com.mapofdenmark.Model.Elements.Way;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.OSMReader;
+import com.mapofdenmark.Model.Parsing.Way;
 
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.EnumMap;
 
 public class Model {
-    IntHashMap<Way> ways;
-    IntHashMap<Node> nodes;
+
+    private static EnumMap<ElementTypes, ArrayList<Way>> enumMap;
+
 
     public Model() throws Exception {
-            String filePath = "./src/main/resources/bornholm.osm";
-            OSMParser osm = new OSMParser();
-            ElementWrapper wrapper = osm.parse(filePath);
 
-            ways = wrapper.getWays();
-            nodes = wrapper.getNodes();
-    }
 
-    public IntHashMap<Node> getNodes() {
-        return nodes;
-    }
-    public IntHashMap<Way> getWays() {
-        return ways;
+
+
+
     }
 }

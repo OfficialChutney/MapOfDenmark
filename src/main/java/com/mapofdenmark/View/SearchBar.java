@@ -1,7 +1,8 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.Elements.AddressNode;
-import com.mapofdenmark.Model.searchComparator;
+import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Parsing.ContentWrapper;
+import com.mapofdenmark.Model.searchEngine.SearchComparator;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -12,17 +13,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class SearchBar {
-    public ArrayList<AddressNode> sortedAddresses;
+    public ArrayList<Address> sortedAddresses;
     public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
 
 
-    public SearchBar(ArrayList<AddressNode> sortedAddresses){
-        this.sortedAddresses = sortedAddresses;
+    public SearchBar(){
+        this.sortedAddresses = ContentWrapper.addresses;
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
-        searchField.setPromptText("Search address...");
+        searchField.setPromptText(" \uD83D\uDD0D Search address...");
         searchField.setPrefHeight(30);
         searchField.setStyle("-fx-prompt-text-fill: gray;");
 
@@ -44,13 +45,13 @@ public class SearchBar {
             return;
         }
 
-        int index = Collections.binarySearch(sortedAddresses, input, new searchComparator());
+        int index = Collections.binarySearch(sortedAddresses, input, new SearchComparator());
         if (index < 0) index = -(index + 1); // Convert negative index to insertion point
 
         // Collect first 10 matching results
         List<String> results = sortedAddresses.stream()
                 .skip(index)
-                .map(AddressNode::getAddress)
+                .map(Address::getAddress)
                 .filter(address -> address.toLowerCase().startsWith(input.toLowerCase()))
                 .limit(5)
                 .collect(Collectors.toList());
@@ -60,7 +61,7 @@ public class SearchBar {
         listView.setVisible(true);
         listView.setManaged(true);
 
-        // HÃ¥ndter valg af et sÃ¸geresultat
+        // Håndter valg af et søgeresultat
         listView.setOnMouseClicked(event -> {
             selectedAddress = listView.getSelectionModel().getSelectedItem();
             if (selectedAddress != null) {

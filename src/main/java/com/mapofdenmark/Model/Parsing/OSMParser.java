@@ -1,0 +1,452 @@
+package com.mapofdenmark.Model.Parsing;
+
+
+import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDNode;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+
+import java.awt.geom.Point2D;
+import java.util.*;
+
+public class OSMParser extends OSMContentHandler {
+    private NodeStorage nodeStorage;
+    private HashMap<Long, Way> ways;
+    private HashMap<Long, Relation> relations;
+    private EnumMap<ElementTypes, List<Way>> enumMap;
+    private ArrayList<Address> addressList = new ArrayList<>(3500000);
+
+    private ArrayList<Point2D.Float> currentNodes;
+
+
+    private final float lonFactor = -0.56F;
+    private boolean isHighway;
+    private ElementTypes elementType;
+    private Node currentNode;
+    private Way currentWay;
+    private Relation currentRelation;
+    String name;
+    private boolean isArea;
+    private boolean forwardDirection;
+    private boolean backwardDirection;
+    private int maxSpeed;
+    private boolean isWalkable;
+    private boolean isBikeable;
+    private boolean isDriveable;
+    private final OSMReader reader;
+    private Bound mapBound;
+    private Address currentAddress;
+
+    public OSMParser(OSMReader reader) {
+        this.reader = reader;
+    }
+
+
+    @Override
+    public void startDocument() throws SAXException {
+        nodeStorage = new NodeStorage();
+        ways = new HashMap<>();
+        relations = new HashMap<>();
+        currentNodes = new ArrayList<>();
+        enumMap = new EnumMap<>(ElementTypes.class);
+
+        for (ElementTypes values : ElementTypes.values()) {
+            enumMap.put(values, new ArrayList<>());
+        }
+
+        System.out.println("Starting parsing");
+    }
+
+    @Override
+    public void endDocument() throws SAXException {
+        System.out.println("Ending parsing");
+        clearValues();
+        clean();
+        EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
+        for (ElementTypes values : ElementTypes.values()) {
+            List<Way> items = enumMap.get(values);
+            enumMap.remove(values);
+            if (!items.isEmpty()) {
+                KDtreemap.put(values, new KDNode<>(items));
+            }
+        }
+
+        enumMap = null;
+
+        long before = System.currentTimeMillis();
+
+        addressList.sort(Comparator.naturalOrder());
+        long time = System.currentTimeMillis() - before;
+        System.out.println("Time for sort is: " + time);
+
+        reader.setContent(new ContentWrapper(KDtreemap, mapBound, addressList));
+        reader.setFinished(true);
+    }
+
+    public void clean() {
+        nodeStorage.purgeReferences();
+        nodeStorage = null;
+        relations = null;
+        ways = null;
+        System.gc();
+    }
+
+    @Override
+    public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
+        switch (qName) {
+            case "bounds" -> {
+                float minLonBound = Float.parseFloat(atts.getValue("minlon"));
+                float minLatBound = Float.parseFloat(atts.getValue("minlat"));
+                float maxLonBound = Float.parseFloat(atts.getValue("maxlon"));
+                float maxLatBound = Float.parseFloat(atts.getValue("maxlat"));
+
+                mapBound = new Bound();
+                mapBound.setLon(minLonBound * lonFactor);
+                mapBound.setLon(maxLonBound * lonFactor);
+                mapBound.setLat(-minLatBound);
+                mapBound.setLat(-maxLatBound);
+
+            }
+            case "node" -> {
+                long id = Long.parseLong(atts.getValue("id"));
+                float lon = Float.parseFloat(atts.getValue("lon"));
+                float lat = Float.parseFloat(atts.getValue("lat"));
+                nodeStorage.addNode(id, lonFactor * lon, -lat);
+                currentNode = nodeStorage.get(id);
+            }
+            case "way" -> {
+                currentWay = new Way(Long.parseLong(atts.getValue("id")));
+                ways.put(currentWay.getID(), currentWay);
+            }
+            case "relation" -> {
+                currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
+                relations.put(currentRelation.getID(), currentRelation);
+            }
+            case "nd" -> {
+                Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
+                node.incrementCounter();
+                currentNodes.add(node);
+                updateBound(node);
+            }
+            case "member" -> {
+                long id = Long.parseLong(atts.getValue("ref"));
+                String type = atts.getValue("type");
+                String role = atts.getValue("role");
+                switch (type) {
+                    case "node" -> {
+                        if (nodeStorage.get(id) != null) {
+                            Node node = nodeStorage.get(id);
+                            currentNodes.add(node);
+                            updateBound(node);
+                        }
+                    }
+                    case "way" -> {
+                        if (ways.containsKey(id)) {
+                            Way way = ways.get(id);
+                            currentRelation.addMember(way, role);
+                            updateBound(way);
+                        }
+                    }
+                    case "relation" -> {
+                        if (relations.containsKey(id)) {
+                            Relation relation = relations.get(id);
+                            currentRelation.addMember(relation);
+                            updateBound(relation);
+                        }
+                    }
+                }
+            }
+            case "tag" -> {
+                String key = atts.getValue("k").trim();
+                String value = atts.getValue("v").trim();
+                setTagInfo(key, value);
+            }
+        }
+
+
+    }
+
+    @Override
+    public void endElement(String uri, String localName, String qName) throws SAXException {
+        switch (qName) {
+            case "node", "relation", "way" -> formatItem();
+        }
+    }
+
+    public void clearValues() {
+        elementType = null;
+
+        currentNode = null;
+        currentRelation = null;
+        currentWay = null;
+        currentNodes = new ArrayList<>();
+        name = null;
+        maxSpeed = 0;
+
+        isWalkable = true;
+        isBikeable = true;
+        isDriveable = true;
+        isHighway = false;
+        isArea = false;
+        backwardDirection = true;
+        forwardDirection = true;
+        currentAddress = null;
+    }
+
+    public void formatItem() {
+        if (currentWay != null) {
+            currentWay.addNodes(currentNodes);
+        } else if (currentRelation != null) {
+            currentRelation.addNodes(currentNodes);
+        }
+        if (elementType != null) {
+            if (currentWay != null) {
+                enumMap.get(elementType).add(currentWay);
+            } else if (currentRelation != null) {
+                enumMap.get(elementType).add(currentRelation);
+            }
+        }
+
+        if (currentAddress != null) {
+            currentAddress.x = currentNode.x;
+            currentAddress.y = currentNode.y;
+            addressList.add(currentAddress);
+        }
+
+
+        clearValues();
+
+
+    }
+
+
+    public void updateBound(Point2D.Float node, Way way, Relation relation) {
+        if (currentWay != null && node != null) {
+            currentWay.updateBound(node);
+        }
+
+        if (currentRelation != null) {
+
+            if (node != null) {
+                currentRelation.updateBound(node);
+            }
+
+            if (way != null) {
+                currentRelation.updateBound(way);
+            }
+            if (relation != null) {
+                currentRelation.updateBound(relation);
+            }
+
+
+        }
+    }
+
+    public void updateBound(Way way) {
+        updateBound(null, way, null);
+    }
+
+    public void updateBound(Point2D.Float node) {
+        updateBound(node, null, null);
+    }
+
+    public void updateBound(Relation relation) {
+        updateBound(null, null, relation);
+    }
+
+
+    public void setTagInfo(String key, String value) {
+        if (currentNode != null) {
+            switch (key) {
+                case "addr:city" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setCity(value);
+
+                }
+                case "addr:postcode" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setPostcode(Integer.parseInt(value));
+                }
+                case "addr:housenumber" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setHouseNumber(value);
+                }
+                case "addr:street" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setStreet(value);
+                }
+                case "name" -> name = value;
+                case "place" -> {
+                    switch (value) {
+                        case "city" -> elementType = ElementTypes.PLACE_CITY;
+                        case "town" -> elementType = ElementTypes.PLACE_TOWN;
+                        case "suburb" -> elementType = ElementTypes.PLACE_SUBURB;
+                        case "neighbourhood" -> elementType = ElementTypes.PLACE_NEIGHBOURHOOD;
+                        case "square" -> isArea = true;
+                    }
+                }
+            }
+        }
+        if (key.equals("population")) {
+            //Might be relevant to get a city's population??
+        }
+
+
+        switch (key) {
+            case "highway" -> {
+                if (!value.equals("pier")) {
+                    isHighway = true;
+                }
+                switch (value) {
+                    case "motorway", "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY;
+                    case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
+                    case "primary", "primary_link" -> elementType = ElementTypes.HIGHWAY_PRIMARY;
+                    case "secondary", "secondary_link" -> elementType = ElementTypes.HIGHWAY_SECONDARY;
+                    case "tertiary", "tertiary_link" -> elementType = ElementTypes.HIGHWAY_TERTIARY;
+                    case "residential" -> elementType = ElementTypes.HIGHWAY_RESIDENTIAL;
+                    case "pedestrian" -> {
+                        if (isArea) {
+                            elementType = ElementTypes.PEDESTRIAN_AREA;
+                        } else {
+                            elementType = ElementTypes.HIGHWAY_PEDESTRIAN;
+                        }
+                    }
+
+                    case "unclassified" -> elementType = ElementTypes.HIGHWAY_UNCLASSIFIED;
+                    case "service" -> elementType = ElementTypes.HIGHWAY_SERVICE;
+                    case "cycleway" -> elementType = ElementTypes.HIGHWAY_CYCLEWAY;
+                    case "traffic_signal" -> {
+                        //Ignore. Not relevant to save.
+                    }
+                    case "steps", "path", "footway", "bridleway", "track" -> elementType = ElementTypes.HIGHWAY_FOOTWAY;
+                    default -> elementType = ElementTypes.HIGHWAY_UNDEFINED;
+                }
+            }
+            case "building" -> {
+                switch (value) {
+                    case "school" -> elementType = ElementTypes.BUILDING_SCHOOL;
+                    case "train_station" -> elementType = ElementTypes.TRAIN_STATION;
+                    case "roof" -> elementType = ElementTypes.ROOF;
+                    default -> elementType = ElementTypes.BUILDING;
+                }
+            }
+            case "landuse" -> {
+                switch (value) {
+                    case "residential" -> elementType = ElementTypes.RESIDENTIAL;
+                    case "farmland" -> elementType = ElementTypes.FARMLAND;
+                    case "forest" -> elementType = ElementTypes.FOREST;
+                    case "meadow" -> elementType = ElementTypes.MEADOW;
+                    case "industrial" -> elementType = ElementTypes.INDUSTRIAL;
+                    case "grass", "recreation_ground" -> elementType = ElementTypes.GRASS;
+                    case "retail" -> elementType = ElementTypes.RETAIL;
+                    case "military" -> elementType = ElementTypes.MILITARY;
+                    case "cemetery" -> elementType = ElementTypes.CEMETERY;
+                    case "orchard" -> elementType = ElementTypes.ORCHARD;
+                    case "allotments" -> elementType = ElementTypes.ALLOTMENTS;
+                    case "construction" -> elementType = ElementTypes.CONSTRUCTION;
+                    case "railway" -> elementType = ElementTypes.RAILWAY;
+                }
+            }
+            case "natural" -> {
+                switch (value) {
+                    case "water" -> elementType = ElementTypes.WATER;
+                    case "coastline" -> elementType = ElementTypes.COASTLINE;
+                    case "scrub" -> elementType = ElementTypes.SCRUB;
+                    case "wood" -> elementType = ElementTypes.WOOD;
+                    case "wetland" -> elementType = ElementTypes.WETLAND;
+                    case "sand" -> elementType = ElementTypes.SAND;
+                }
+            }
+            case "railway" -> {
+                switch (value) {
+                    case "rail" -> elementType = ElementTypes.RAIL;
+                    case "light_rail" -> elementType = ElementTypes.LIGHT_RAIL;
+                    case "platform" -> elementType = ElementTypes.PLATFORM;
+                }
+            }
+            case "man_made" -> {
+                switch (value) {
+                    case "pier" -> elementType = ElementTypes.PIER;
+                    case "bridge", "breakwater" -> elementType = ElementTypes.BRIDGE;
+                    case "embankment" -> elementType = ElementTypes.EMBANKMENT;
+                }
+            }
+
+            case "waterway" -> {
+                switch (value) {
+                    case "stream" -> elementType = ElementTypes.WATER_STREAM;
+                    case "river" -> elementType = ElementTypes.WATER_RIVER;
+                }
+            }
+
+            case "leisure" -> {
+                switch (value) {
+                    case "stadium" -> elementType = ElementTypes.STADIUM;
+                    case "common" -> elementType = ElementTypes.MEADOW;
+                    case "park", "garden" -> elementType = ElementTypes.PARK;
+                    case "playground" -> elementType = ElementTypes.PLAYGROUND;
+                    case "golf_course", "pitch", "track" -> elementType = ElementTypes.SPORT;
+                }
+            }
+            case "amenity" -> {
+                switch (value) {
+                    case "parking" -> elementType = ElementTypes.PARKING;
+                }
+            }
+            case "oneway" -> {
+                switch (value) {
+                    case "yes" -> backwardDirection = false;
+                    case "-1" -> forwardDirection = false;
+                }
+            }
+            case "name" -> {
+                name = value;
+                if (currentWay != null) currentWay.setName(value);
+            }
+            case "maxspeed" -> {
+                try {
+                    maxSpeed = Integer.parseInt(value);
+                } catch (NumberFormatException e) {
+                    maxSpeed = 0;
+                }
+            }
+            case "junction" -> {
+                if (value.equals("roundabout")) {
+                    backwardDirection = false;
+                }
+            }
+            case "bicycle" -> {
+                switch (value) {
+                    case "no" -> isBikeable = false;
+                }
+            }
+            case "area" -> {
+                isArea = true;
+            }
+            case "foot" -> {
+                switch (value) {
+                    case "no" -> isWalkable = false;
+
+                }
+            }
+            case "sidewalk" -> {
+                switch (value) {
+                    case "none" -> isWalkable = false;
+                    case "both", "right", "left" -> isWalkable = true;
+                }
+            }
+        }
+    }
+}
+
+

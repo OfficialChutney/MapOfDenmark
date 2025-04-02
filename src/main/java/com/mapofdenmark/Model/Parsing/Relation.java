@@ -1,0 +1,156 @@
+package com.mapofdenmark.Model.Parsing;
+
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDItem;
+
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Relation extends Way implements KDItem {
+    private ArrayList<Way> inner;
+    private ArrayList<Way> outer;
+
+    public Relation(long id) {
+        super(id);
+        inner = new ArrayList<>();
+        outer = new ArrayList<>();
+    }
+
+    public void addMember(Way way, String role) {
+        if (role.equals("outer")) {
+            outer.add(way);
+        } else {
+            inner.add(way);
+        }
+    }
+
+    public void addMember(Relation relation) {
+        inner.addAll(relation.getInner());
+        outer.addAll(relation.getOuter());
+    }
+
+
+    @Override
+    public String toString() {
+        return "Relation{" +
+                "nodes=" + Arrays.toString(getNodes()) +
+                ", id=" + getID() +
+                ", name='" + getName() + '\'' +
+                "inner=" + inner +
+                ", outer=" + outer +
+                '}';
+    }
+
+    @Override
+    public Point2D.Float[] getNodes() {
+        Point2D.Float[] nodes = new Point2D.Float[numOfNodes()];
+        int i = 0;
+        for (Way way : inner) {
+            Point2D.Float[] innerNodes = way.getNodes();
+            for (Point2D.Float innerNode : innerNodes) {
+                nodes[i] = innerNode;
+                i++;
+            }
+        }
+        for (Way way : outer) {
+            Point2D.Float[] outerNodes = way.getNodes();
+            for (Point2D.Float innerNode : outerNodes) {
+                nodes[i] = innerNode;
+                i++;
+            }
+        }
+
+        return nodes;
+
+    }
+
+    @Override
+    public int numOfNodes() {
+        int numOfNodes = 0;
+        if (inner != null) {
+            for (Way way : inner) {
+                numOfNodes += way.numOfNodes();
+            }
+        }
+
+        if (outer != null) {
+            for (Way way : outer) {
+                numOfNodes += way.numOfNodes();
+            }
+        }
+
+        return numOfNodes;
+
+    }
+
+    @Override
+    public Point2D.Float getFirstNode() {
+        if (super.getFirstNode() != null) {
+            return super.getFirstNode();
+        } else if (!outer.isEmpty()) {
+            return outer.getFirst().getFirstNode();
+        } else if (!inner.isEmpty()) {
+            return inner.getFirst().getFirstNode();
+        }
+        System.out.println("I am empty");
+        return null;
+    }
+
+    public void updateBound(Way way) {
+        bound.setLon(way.getBound().getMinLon());
+        bound.setLon(way.getBound().getMaxLon());
+        bound.setLat(way.getBound().getMaxLat());
+        bound.setLat(way.getBound().getMinLat());
+    }
+
+    @Override
+    public KDItem restructureItem(Bound bound) {
+
+        Relation restructuredRelation = new Relation(id);
+        restructuredRelation.setName(name);
+        List<Way> restructuredInner = new ArrayList<>();
+        List<Way> restructuredOuter = new ArrayList<>();
+
+
+        for (Way way : inner) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredInner.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredInner.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        for (Way way : outer) {
+            if(DistanceUtil.isInsideBox(way.getBound(), bound)) {
+                restructuredOuter.add(way);
+                restructuredRelation.updateBound(way);
+            } else {
+                Way restructuredWay = (Way)way.restructureItem(bound);
+                restructuredOuter.add(restructuredWay);
+                restructuredRelation.updateBound(restructuredWay);
+            }
+        }
+
+        return restructuredRelation;
+
+    }
+
+    @Override
+    public String getType() {
+        return "RELATION";
+    }
+
+    public ArrayList<Way> getInner() {
+        return inner;
+    }
+
+    public ArrayList<Way> getOuter() {
+        return outer;
+    }
+}

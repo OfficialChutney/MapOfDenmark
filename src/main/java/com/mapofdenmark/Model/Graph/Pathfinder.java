@@ -1,14 +1,12 @@
 package com.mapofdenmark.Model.Graph;
 
-import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Graph.GraphADT.Bag;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
 
 import java.util.PriorityQueue;
 
 public class Pathfinder {
-    private Road[] roads;
+/*    private Road[] roads;
     private double[] distTo;
     private PriorityQueue<Node> pq;
 
@@ -46,5 +44,5 @@ public class Pathfinder {
                 pq.add(n);
             }
         }
-    }
+    }*/
 }

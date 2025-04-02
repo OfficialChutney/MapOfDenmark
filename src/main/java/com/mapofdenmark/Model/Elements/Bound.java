@@ -1,32 +1,72 @@
 package com.mapofdenmark.Model.Elements;
 
+import java.awt.geom.Point2D;
+
 public class Bound {
 
-    private final double minLat;
-    private final double minLon;
-    private final double maxLat;
-    private final double maxLon;
+    private float minLat;
+    private float minLon;
+    private float maxLat;
+    private float maxLon;
 
-    public Bound(double minLat, double minLon, double maxLat, double maxLon) {
-        this.minLat = minLat;
-        this.minLon = minLon;
-        this.maxLat = maxLat;
-        this.maxLon = maxLon;
+    public Bound() {
+        minLat = Float.POSITIVE_INFINITY;
+        minLon = Float.POSITIVE_INFINITY;
+        maxLat = Float.NEGATIVE_INFINITY;
+        maxLon = Float.NEGATIVE_INFINITY;
     }
 
-    public double getMinLat() {
+    public float getMinLat() {
         return minLat;
     }
 
-    public double getMinLon() {
+    public float getMinLon() {
         return minLon;
     }
 
-    public double getMaxLat() {
+    public float getMaxLat() {
         return maxLat;
     }
 
-    public double getMaxLon() {
+    public float getMaxLon() {
         return maxLon;
+    }
+
+    public void setLat(float lat) {
+        this.minLat = Math.min(lat, this.minLat);
+        this.maxLat = Math.max(lat, this.maxLat);
+    }
+
+    public void setLon(float lon) {
+        this.minLon = Math.min(lon, this.minLon);
+        this.maxLon = Math.max(lon, this.maxLon);
+    }
+
+
+    @Override
+    public String toString() {
+        return "Bound{" +
+                "minLat=" + minLat +
+                ", minLon=" + minLon +
+                ", maxLat=" + maxLat +
+                ", maxLon=" + maxLon +
+                '}';
+    }
+
+    public Point2D.Float getRightTop() {
+        return new Point2D.Float(maxLon, maxLat);
+    }
+
+    public Point2D.Float getRightBottom() {
+        return new Point2D.Float(maxLon, minLat);
+    }
+
+    public Point2D.Float getLeftTop() {
+        return new Point2D.Float(minLon, maxLat);
+
+    }
+
+    public Point2D.Float getLeftBottom() {
+        return new Point2D.Float(minLon, minLat);
     }
 }

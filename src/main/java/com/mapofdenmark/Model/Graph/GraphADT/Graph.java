@@ -3,23 +3,23 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import java.util.HashMap;
 
 public class Graph{
-    private final int V;
+/*    private final int V;
     private int E;
-    private Bag<Road>[] adj;
+    private Bag<Object>[] adj;
 
     public Graph(int V){
         this.V = V; this.E = 0;
-        adj = (Bag<Road>[]) new Bag[V];
+        adj = (Bag<Object>[]) new Bag[V];
         for(int v=0; v<V; v++){
-            adj[v] = new Bag<Road>();
+            adj[v] = new Bag<Object>();
         }
     }
 
     public int V(){ return V; }
     public int E(){ return E; }
 
-    public void addEdge(Road r1, Road r2){
-        int v = idToSubId(r1.getId());
+    public void addEdge(Object r1, Object r2){
+        //int v = idToSubId(r1.getId());
 
         //Add check for oneWayRoad
 
@@ -27,17 +27,17 @@ public class Graph{
         E++;
     }
 
-    public Iterable<Road> roads (){
-        Bag<Road> bag = new Bag<Road>();
+    public Iterable<Object> roads (){
+        Bag<Object> bag = new Bag<Object>();
         for(int v = 0; v < V; v++){
-            for(Road r : adj[v]){
+            for(Object r : adj[v]){
                 bag.add(r);
             }
         }
         return bag;
     }
 
-    public Bag<Road> adj(int v){
+    public Bag<Object> adj(int v){
         return adj[v];
     }
 
@@ -46,6 +46,5 @@ public class Graph{
         //ram long through HashMap, and return that.
 
         return 0;
-    }
+    }*/
 }
-

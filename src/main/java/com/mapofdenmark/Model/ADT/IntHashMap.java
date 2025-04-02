@@ -1,5 +1,7 @@
 package com.mapofdenmark.Model.ADT;
 
+import com.sun.source.tree.BinaryTree;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -14,8 +16,6 @@ public class IntHashMap<T> {
     private int size;
     private final long KNUTH_CONSTANT = 2654435761L;
     private final Set<Long> keySet;
-
-
     @SuppressWarnings("unchecked")
     public IntHashMap(int capacity) {
         this.capacity = capacity;

@@ -1,18 +1,19 @@
-package com.mapofdenmark.Model;
+package com.mapofdenmark.Model.searchEngine;
 
-import com.mapofdenmark.Model.Elements.AddressNode;
+import com.mapofdenmark.Model.Elements.Address;
 
 import java.util.Comparator;
-import java.util.Objects;
 
-public class searchComparator implements Comparator<Object> {
+public class SearchComparator implements Comparator<Object> {
+
+
 
     @Override
     public int compare(Object o1, Object o2) {
 
         String o1String;
         String o2String;
-        if(o1 instanceof AddressNode a) {
+        if(o1 instanceof Address a) {
             o1String = a.getAddress().toLowerCase();
         } else if(o1 instanceof String s) {
             o1String = s;
@@ -20,7 +21,7 @@ public class searchComparator implements Comparator<Object> {
             throw new RuntimeException("Error comparing");
         }
 
-        if(o2 instanceof AddressNode a) {
+        if(o2 instanceof Address a) {
             o2String = a.getAddress().toLowerCase();
         } else if(o2 instanceof String s) {
             o2String = s;
