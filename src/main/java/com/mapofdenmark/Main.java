@@ -1,26 +1,40 @@
 package com.mapofdenmark;
 
-import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.View.View;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
-import com.mapofdenmark.Model.ADT.IntHashMap;
+
+import java.io.IOException;
+import java.net.URL;
+
 
 public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        launch(args);
+        launch();
 
         //IntHashMap<String> test = new IntHashMap<>(16);
         //test.put(17263, "hello");
     }
-    @Override
-    public void start(Stage stage) throws Exception {
-        Model model = new Model();
-        View view = new View(stage, model);
-        new Controller(view);
 
+    @Override
+    public void start(Stage primaryStage) {
+        try {
+            URL fxmlUrl = getClass().getResource("/MapLayout.fxml");
+
+            Parent root = FXMLLoader.load(fxmlUrl);
+            Scene scene = new Scene(root);
+
+            System.out.println("FXML URL: " + fxmlUrl);
+
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("Map Of Denmark");
+            primaryStage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

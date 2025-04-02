@@ -1,26 +1,111 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.ADT.IntHashMap;
-import com.mapofdenmark.Model.Elements.ElementWrapper;
 import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.Model.Elements.Way;
-import com.mapofdenmark.Model.OSMParser;
-import javafx.geometry.Rectangle2D;
-import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
-import javafx.geometry.Point2D;
-import javafx.scene.Scene;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
-import javafx.scene.shape.*;
-import org.w3c.dom.Text;
+import javafx.geometry.Point2D;
+import java.io.IOException;
 
 public class View {
+    private final Model model;
+    private final Affine transform = new Affine();
 
+    @FXML private BorderPane root;
+    @FXML private Canvas mapCanvas;
+
+    private GraphicsContext graphicsContext;
+
+    public View(Model model) throws IOException {
+        this.model = model;
+        loadFXML();
+        initialize();
+    }
+
+    private void loadFXML() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("../../../../resources/MapLayout.fxml"));
+        loader.setController(this);
+        loader.setRoot(this);
+        loader.load();
+    }
+
+    private void initialize() {
+        setupCanvas();
+        setupEventHandlers();
+        drawInitialMap();
+    }
+
+    private void setupCanvas() {
+        graphicsContext = mapCanvas.getGraphicsContext2D();
+        mapCanvas.widthProperty().bind(root.widthProperty().subtract(225)); // Account for sidebar
+        mapCanvas.heightProperty().bind(root.heightProperty());
+    }
+
+    private void setupEventHandlers() {
+        mapCanvas.widthProperty().addListener(e -> redrawMap());
+        mapCanvas.heightProperty().addListener(e -> redrawMap());
+    }
+
+    private void drawInitialMap() {
+        graphicsContext.setFill(Color.WHITE);
+        graphicsContext.setStroke(Color.CRIMSON);
+        redrawMap();
+    }
+
+    public void redrawMap() {
+        if (graphicsContext == null || model == null) return;
+
+        // Clear and prepare canvas
+        graphicsContext.setTransform(new Affine());
+        graphicsContext.fillRect(0, 0, mapCanvas.getWidth(), mapCanvas.getHeight());
+        graphicsContext.setTransform(transform);
+
+        // Set dynamic line width based on zoom level
+        graphicsContext.setLineWidth(1 / Math.sqrt(transform.determinant()));
+
+        // Draw all map features
+        if (model.getWays() != null) {
+            model.getWays().getKeySet().forEach(id ->
+                    model.getWays().getValue(id).draw(graphicsContext, model.getNodes())
+            );
+        }
+    }
+
+    public void pan(double dx, double dy) {
+        transform.prependTranslation(dx, dy);
+        redrawMap();
+    }
+
+    public void zoom(double zoomFactor, double mouseX, double mouseY) {
+        try {
+            Point2D pivotInWorld = mapCanvas.getLocalToParentTransform().inverseTransform(mouseX, mouseY);
+            transform.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
+            transform.prependScale(zoomFactor, zoomFactor);
+            transform.prependTranslation(pivotInWorld.getX(), pivotInWorld.getY());
+            redrawMap();
+        } catch (NonInvertibleTransformException e) {
+            System.err.println("Zoom failed: " + e.getMessage());
+        }
+    }
+
+    public double getZoomLevel() {
+        return transform.getMxx();
+    }
+
+    public BorderPane getRoot() {
+        return root;
+    }
+
+    public Canvas getCanvas() {
+        return mapCanvas;
+    }
+}
+    /*
     Affine trans = new Affine();
     public Canvas canvas = new Canvas(640, 480);
     GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -85,6 +170,7 @@ public class View {
         redraw();
     }
 
+
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
             // Convert mouse position from screen space to world space
@@ -107,5 +193,6 @@ public class View {
     public double getZoomLevel() {
         return trans.getMxx();
     }
+*/
 
-}
+
