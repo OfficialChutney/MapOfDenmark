@@ -335,72 +335,72 @@ public class OSMParser extends OSMContentHandler {
             case "building" -> {
                 switch (value) {
                     case "school" -> elementType = ElementTypes.BUILDING_SCHOOL;
-                    case "train_station" -> elementType = ElementTypes.TRAIN_STATION;
-                    case "roof" -> elementType = ElementTypes.ROOF;
-                    default -> elementType = ElementTypes.BUILDING;
+                    case "train_station" -> elementType = ElementTypes.BUILDING_TRAIN_STATION;
+                    case "roof" -> elementType = ElementTypes.BUILDING_ROOF;
+                    default -> elementType = ElementTypes.BUILDING_BUILDING;
                 }
             }
             case "landuse" -> {
                 switch (value) {
-                    case "residential" -> elementType = ElementTypes.RESIDENTIAL;
-                    case "farmland" -> elementType = ElementTypes.FARMLAND;
-                    case "forest" -> elementType = ElementTypes.FOREST;
-                    case "meadow" -> elementType = ElementTypes.MEADOW;
-                    case "industrial" -> elementType = ElementTypes.INDUSTRIAL;
-                    case "grass", "recreation_ground" -> elementType = ElementTypes.GRASS;
-                    case "retail" -> elementType = ElementTypes.RETAIL;
-                    case "military" -> elementType = ElementTypes.MILITARY;
-                    case "cemetery" -> elementType = ElementTypes.CEMETERY;
-                    case "orchard" -> elementType = ElementTypes.ORCHARD;
-                    case "allotments" -> elementType = ElementTypes.ALLOTMENTS;
-                    case "construction" -> elementType = ElementTypes.CONSTRUCTION;
-                    case "railway" -> elementType = ElementTypes.RAILWAY;
+                    case "residential" -> elementType = ElementTypes.LANDUSE_RESIDENTIAL;
+                    case "farmland" -> elementType = ElementTypes.LANDUSE_FARMLAND;
+                    case "forest" -> elementType = ElementTypes.LANDUSE_FOREST;
+                    case "meadow" -> elementType = ElementTypes.LANDUSE_MEADOW;
+                    case "industrial" -> elementType = ElementTypes.LANDUSE_INDUSTRIAL;
+                    case "grass", "recreation_ground" -> elementType = ElementTypes.LANDUSE_GRASS;
+                    case "retail" -> elementType = ElementTypes.LANDUSE_RETAIL;
+                    case "military" -> elementType = ElementTypes.LANDUSE_MILITARY;
+                    case "cemetery" -> elementType = ElementTypes.LANDUSE_CEMETERY;
+                    case "orchard" -> elementType = ElementTypes.LANDUSE_ORCHARD;
+                    case "allotments" -> elementType = ElementTypes.LANDUSE_ALLOTMENTS;
+                    case "construction" -> elementType = ElementTypes.LANDUSE_CONSTRUCTION;
+                    case "railway" -> elementType = ElementTypes.LANDUSE_RAILWAY;
                 }
             }
             case "natural" -> {
                 switch (value) {
-                    case "water" -> elementType = ElementTypes.WATER;
-                    case "coastline" -> elementType = ElementTypes.COASTLINE;
-                    case "scrub" -> elementType = ElementTypes.SCRUB;
-                    case "wood" -> elementType = ElementTypes.WOOD;
-                    case "wetland" -> elementType = ElementTypes.WETLAND;
-                    case "sand" -> elementType = ElementTypes.SAND;
+                    case "water" -> elementType = ElementTypes.NATURAL_WATER;
+                    case "coastline" -> elementType = ElementTypes.NATURAL_COASTLINE;
+                    case "scrub" -> elementType = ElementTypes.NATURAL_SCRUB;
+                    case "wood" -> elementType = ElementTypes.NATURAL_WOOD;
+                    case "wetland" -> elementType = ElementTypes.NATURAL_WETLAND;
+                    case "sand" -> elementType = ElementTypes.NATURAL_SAND;
                 }
             }
             case "railway" -> {
                 switch (value) {
-                    case "rail" -> elementType = ElementTypes.RAIL;
-                    case "light_rail" -> elementType = ElementTypes.LIGHT_RAIL;
-                    case "platform" -> elementType = ElementTypes.PLATFORM;
+                    case "rail" -> elementType = ElementTypes.RAILWAY_RAIL;
+                    case "light_rail" -> elementType = ElementTypes.RAILWAY_LIGHT_RAIL;
+                    case "platform" -> elementType = ElementTypes.RAILWAY_PLATFORM;
                 }
             }
             case "man_made" -> {
                 switch (value) {
-                    case "pier" -> elementType = ElementTypes.PIER;
-                    case "bridge", "breakwater" -> elementType = ElementTypes.BRIDGE;
-                    case "embankment" -> elementType = ElementTypes.EMBANKMENT;
+                    case "pier" -> elementType = ElementTypes.MAN_MADE_PIER;
+                    case "bridge", "breakwater" -> elementType = ElementTypes.MAN_MADE_BRIDGE;
+                    case "embankment" -> elementType = ElementTypes.MAN_MADE_EMBANKMENT;
                 }
             }
 
             case "waterway" -> {
                 switch (value) {
-                    case "stream" -> elementType = ElementTypes.WATER_STREAM;
-                    case "river" -> elementType = ElementTypes.WATER_RIVER;
+                    case "stream" -> elementType = ElementTypes.WATERWAY_WATER_STREAM;
+                    case "river" -> elementType = ElementTypes.WATERWAY_WATER_RIVER;
                 }
             }
 
             case "leisure" -> {
                 switch (value) {
-                    case "stadium" -> elementType = ElementTypes.STADIUM;
-                    case "common" -> elementType = ElementTypes.MEADOW;
-                    case "park", "garden" -> elementType = ElementTypes.PARK;
-                    case "playground" -> elementType = ElementTypes.PLAYGROUND;
-                    case "golf_course", "pitch", "track" -> elementType = ElementTypes.SPORT;
+                    case "stadium" -> elementType = ElementTypes.LEISURE_STADIUM;
+                    case "common" -> elementType = ElementTypes.LANDUSE_MEADOW;
+                    case "park", "garden" -> elementType = ElementTypes.LEISURE_PARK;
+                    case "playground" -> elementType = ElementTypes.LEISURE_PLAYGROUND;
+                    case "golf_course", "pitch", "track" -> elementType = ElementTypes.LEISURE_SPORT;
                 }
             }
             case "amenity" -> {
                 switch (value) {
-                    case "parking" -> elementType = ElementTypes.PARKING;
+                    case "parking" -> elementType = ElementTypes.AMENITY_PARKING;
                 }
             }
             case "oneway" -> {
