@@ -2,8 +2,8 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 
 import com.mapofdenmark.Model.Parsing.Way;
 
-public class Road extends Way {
-    private final Road v, w;
+public class Road extends Way implements Comparable<Road> {
+    private Road v, w;
     private final double weight;
 
     public Road(Long id, Road v, Road w, double weight) {
@@ -23,5 +23,10 @@ public class Road extends Way {
 
     public double getWeight() {
         return weight;
+    }
+
+    @Override
+    public int compareTo(Road o) {
+        return 0;
     }
 }
