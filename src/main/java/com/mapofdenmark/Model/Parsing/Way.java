@@ -170,17 +170,35 @@ public class Way implements KDItem {
 
     //(lon - bound.getMinLon()) / (bound.getMaxLon() - bound.getMinLon()) * 600
     public void draw(GraphicsContext gc, Bound bound, Color color) {
+        double canvasWidth = gc.getCanvas().getWidth();
+        double canvasHeight = gc.getCanvas().getHeight();
+
+        // Calculate scale factors for both axes.
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        // Choose the smaller scale to maintain the original aspect ratio.
+        double scale = Math.min(scaleX, scaleY);
+
+        // (Optional) Calculate offsets to center the drawing.
+        double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
+        double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
         gc.beginPath();
         gc.setStroke(color);
-        gc.moveTo(((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)gc.getCanvas().getWidth()
-                , (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)gc.getCanvas().getHeight());
 
+        // Compute the first node's coordinates with uniform scaling and offsets.
+        float xOnMap = ((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+        float yOnMap = (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+        gc.moveTo(xOnMap, yOnMap);
+
+        // Draw the rest of the nodes.
         for (int i = 1; i < nodes.length; i++) {
-            float xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)gc.getCanvas().getWidth();
-            float yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)gc.getCanvas().getHeight();
+            xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+            yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
             gc.lineTo(xOnMap, yOnMap);
         }
         gc.stroke();
     }
+
 }
