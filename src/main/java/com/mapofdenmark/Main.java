@@ -6,12 +6,15 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.OSMReader;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.EnumMap;
 
 public class Main extends Application {
@@ -19,17 +22,23 @@ public class Main extends Application {
 
     public static void main(String[] args) throws Exception {
 
-        String filePath = "./src/main/resources/denmark-latest.osm";
+        String filePath = "./src/main/resources/bornholm.osm";
         OSMReader reader = new OSMReader();
         reader.loadOSM(filePath);
         EnumMap<ElementTypes, KDTree<Way>> MapkdTree = reader.getContent().getEnumMap();
         Bound bound = new Bound();
 
-        while(!reader.isFinished()) {
-
+        for (Way way : MapkdTree.get(ElementTypes.HIGHWAY_PRIMARY).getItems()) {
+            for (Point2D.Float floatNode : way.getNodes()) {
+                Node node = (Node) floatNode;
+                System.out.println("Node ID: " + node.getId() + " Link counter: " + node.getLinkCounter());
+            }
         }
 
-        launch(args);
+
+
+
+//        launch(args);
 //        bound.setMaxLat(-55.1872420F);
 //        bound.setMinLon(-(0.56F)*14.9183120F);
 //        bound.setMaxLon(-(0.56F)*14.7837930F);
