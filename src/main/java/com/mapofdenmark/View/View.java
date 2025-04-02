@@ -21,8 +21,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 
-import java.util.List;
-
 public class View {
 
     Affine trans = new Affine();
@@ -34,12 +32,12 @@ public class View {
     private double totalZoomFactor = 1.0;
     Bound bound;
 
-    public View(Stage stage, Model model){
+    public View(Stage stage, Model model) {
         this.model = model;
         setupApplication(stage);
     }
 
-    void setupApplication(Stage stage){
+    void setupApplication(Stage stage) {
         //bound-based zoom level from left to right of map
         bound = ContentWrapper.getBound();
         initialZoomLevel = DistanceUtil.distance(bound.getMinLat(), bound.getMinLon(), bound.getMaxLat(), bound.getMinLon());
@@ -66,7 +64,6 @@ public class View {
 
         //draw once
         gc.setFill(Color.WHITE);
-        gc.setStroke(Color.BLACK);
         redraw();
 
         //stage setup
@@ -76,12 +73,12 @@ public class View {
         stage.show();
     }
 
-    public void redraw(){
+    public void redraw() {
         //setup graphic context
         gc.setTransform(new Affine());
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gc.setTransform(trans);
-        gc.setLineWidth(1/Math.sqrt(trans.determinant()));
+        gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
 
 //        Point2D upperLeft = null;
 //        Point2D bottomRight = null;
@@ -92,23 +89,23 @@ public class View {
 //            System.out.printf(e.getLocalizedMessage());
 //        }
 
-
-        for(ElementTypes elementType : ContentWrapper.getEnumMap().keySet()){
+        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
 
             Color color = ElementTypeColorMap.getColorForElementType(elementType);
 
-            for(Way way : kdTree.getItems()){
+            for (Way way : kdTree.getItems()) {
 
-                if(way instanceof Relation r) {
-                    r.draw(gc,bound, color);
+                if (way instanceof Relation r) {
+                    r.draw(gc, bound, color);
                 } else {
-                    way.draw(gc,bound, color);
+                    way.draw(gc, bound, color, elementType);
                 }
 
             }
 
         }
+        gc.setFill(Color.WHITE);
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }

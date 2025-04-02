@@ -22,6 +22,8 @@ public class ElementTypeColorMap {
             case INDUSTRIAL -> Color.DIMGRAY;
             case RETAIL -> Color.LIGHTSALMON;
             case CEMETERY -> Color.DARKOLIVEGREEN;
+            case FARMLAND -> Color.DARKGREEN;
+
 
             // Leisure
             case PARK -> Color.MEDIUMSEAGREEN;
