@@ -3,48 +3,37 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import java.util.HashMap;
 
 public class Graph{
-/*    private final int V;
+    private final int V;
     private int E;
-    private Bag<Object>[] adj;
+    private Bag<Road>[] adj;
 
     public Graph(int V){
         this.V = V; this.E = 0;
-        adj = (Bag<Object>[]) new Bag[V];
+        adj = (Bag<Road>[]) new Bag[V];
         for(int v=0; v<V; v++){
-            adj[v] = new Bag<Object>();
+            adj[v] = new Bag<Road>();
         }
     }
 
-    public int V(){ return V; }
-    public int E(){ return E; }
-
-    public void addEdge(Object r1, Object r2){
-        //int v = idToSubId(r1.getId());
-
-        //Add check for oneWayRoad
-
-        adj[v].add(r2);
-        E++;
+    public void addEdge(Road r){
+        Road v = r.from();
+        adj[V].add(r);
     }
 
-    public Iterable<Object> roads (){
-        Bag<Object> bag = new Bag<Object>();
+    public Iterable<Road> roads (){
+        Bag<Road> bag = new Bag<Road>();
         for(int v = 0; v < V; v++){
-            for(Object r : adj[v]){
+            for(Road r : adj[v]){
                 bag.add(r);
             }
         }
         return bag;
     }
 
-    public Bag<Object> adj(int v){
+    public Bag<Road> adj(int v){
         return adj[v];
     }
 
-    public int idToSubId(long l) {
-
-        //ram long through HashMap, and return that.
-
-        return 0;
-    }*/
+    public int V(){ return V; }
+    public int E(){ return E; }
 }

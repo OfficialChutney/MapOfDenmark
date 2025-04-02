@@ -1,48 +1,43 @@
 package com.mapofdenmark.Model.Graph;
 
-import com.mapofdenmark.Model.Graph.GraphADT.Bag;
+import com.mapofdenmark.Model.ADT.OurPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
 
 import java.util.PriorityQueue;
 
 public class Pathfinder {
-/*    private Road[] roads;
+    private Road[] roads;
     private double[] distTo;
-    private PriorityQueue<Node> pq;
+    private OurPQ<Road> pq;
 
-    public Pathfinder(Graph graph, Node n) {
-        int s = graph.idToSubId(n.getId()); //Needs to be fixed, currently always returns 0
+    public Pathfinder(Graph graph, Road road) {
         roads = new Road[graph.V()];
         distTo = new double[graph.V()];
-        pq = new PriorityQueue<Node>(graph.V());
+        pq = new OurPQ<Road>(graph.V());
 
-        for (int j = 0; j < graph.V(); j++) {
-            distTo[j] = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < graph.V(); i++) {
+            distTo[i] = Double.POSITIVE_INFINITY;
         }
-        distTo[s] = 0.0;
 
-        pq.add(n);
+        distTo[road] = 0.0;
 
+        pq.add(road, 0.0);
         while (!pq.isEmpty()) {
-            relax(graph, pq.poll());
+            int v = pq.poll();
+            for (Road road : graph.adj(v)) {
+                relax(road);
+            }
         }
     }
 
-    private void relax(Graph graph, Node n) {
-        int s = graph.idToSubId(n.getId());
+    private void relax(Road road) {
+        int v = road.from(), w = road.to();
+        if (distTo[v] > distTo[w] + road.weight()) {
+            distTo[w] = distTo[v] + road.weight();
+            if (pq.contains(w)) {
 
-        for (Road road : graph.adj(s)) {
-            int v = graph.idToSubId(road.getId());
-            if (distTo[v] > distTo[s] + road.getWeight()) {
-                distTo[v] = distTo[s] + road.getWeight();
-                roads[v] = road;
-                if (pq.contains(n)) {
-
-                    //need to fix some stuff regarding pq and nodes (specifically the distTo)
-
-                }
-                pq.add(n);
             }
         }
-    }*/
+    }
 }
