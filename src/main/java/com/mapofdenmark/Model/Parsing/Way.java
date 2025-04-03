@@ -173,12 +173,7 @@ public class Way implements KDItem {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        // Calculate scale factors for both axes.
-        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
-        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
-
-        // Choose the smaller scale to maintain the original aspect ratio.
-        double scale = Math.min(scaleX, scaleY);
+        double scale = 640;
 
         // (Optional) Calculate offsets to center the drawing.
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
@@ -200,7 +195,6 @@ public class Way implements KDItem {
                 gc.lineTo(xOnMap, yOnMap);
             }
             gc.stroke();
-
 
             //fill
         } else {

@@ -164,21 +164,13 @@ public class Relation extends Way implements KDItem {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        // Calculate scale factors for both axes.
-        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
-        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+        double scale = 640;
 
-        // Choose the smaller scale to maintain the original aspect ratio.
-        double scale = Math.min(scaleX, scaleY);
-
-        // (Optional) Calculate offsets to center the drawing.
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
         gc.setFillRule(FillRule.EVEN_ODD);
         gc.beginPath();  // Start a single path for all shapes
-
-// First draw all outer paths
 
         for (Way way : outer) {
             // Compute the first node's coordinates with uniform scaling and offsets.

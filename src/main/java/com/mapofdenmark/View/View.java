@@ -28,9 +28,14 @@ public class View {
     GraphicsContext gc = canvas.getGraphicsContext2D();
     Model model;
     UserInterface ui;
-    private double initialZoomLevel;
+    final Bound bound = ContentWrapper.getBound();
+    private final double initialZoomLevel = DistanceUtil.distance(
+            -bound.getMinLat(),
+            bound.getMinLon() / 0.56,
+            -bound.getMinLat(),
+            bound.getMaxLon() / 0.56
+    );
     private double totalZoomFactor = 1.0;
-    Bound bound;
 
     public View(Stage stage, Model model) {
         this.model = model;
@@ -39,13 +44,11 @@ public class View {
 
 
     void setupApplication(Stage stage) {
-        //bound-based zoom level from left to right of map
-        bound = ContentWrapper.getBound();
-        initialZoomLevel = DistanceUtil.distance(bound.getMinLat(), bound.getMinLon(), bound.getMaxLat(), bound.getMinLon());
-
         //make containers
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
+        System.out.println(initialZoomLevel);
+        System.out.println((bound.getMinLat()+ " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
@@ -164,6 +167,10 @@ public class View {
 
     public double getZoomLevel(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
+    }
+
+    public double calculateKmPerPixel(){
+        return initialZoomLevel / canvas.getWidth();
     }
 
 }
