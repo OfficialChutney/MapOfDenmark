@@ -106,31 +106,39 @@ public class View {
 //        }
 
 
-        Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.COASTLINE);
+        for (ElementTypes type : ElementTypes.values()) {
 
-        if (ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE) != null) {
+            if (type.name().startsWith("BOUNDARY_")) {
 
-            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE).getItems()) {
+                if (ContentWrapper.getBoundaryMap().get(type) != null) {
 
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color);
+                    for (Way way : ContentWrapper.getBoundaryMap().get(type).getItems()) {
+
+                        if (way instanceof Relation r) {
+                            r.draw(gc, bound, type.color);
+                        } else {
+                            way.draw(gc, bound, type.color);
+                        }
+                    }
                 }
             }
         }
 
 
-        color = ElementTypeColorMap.getColorForElementType(ElementTypes.HIGHWAY_MOTORWAY);
+        for (ElementTypes type : ElementTypes.values()) {
 
-        if (ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY) != null) {
+            if (!(type.name().startsWith("BOUNDARY_"))) {
 
-            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY).getItems()) {
+                if (ContentWrapper.getBoundaryMap().get(type) != null) {
 
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color);
+                    for (Way way : ContentWrapper.getEnumMap().get(type).getItems()) {
+
+                        if (way instanceof Relation r) {
+                            r.draw(gc, bound, type.color);
+                        } else {
+                            way.draw(gc, bound, type.color);
+                        }
+                    }
                 }
             }
         }

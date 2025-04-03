@@ -20,7 +20,7 @@ public class SearchBar {
 
 
     public SearchBar(){
-        this.sortedAddresses = ContentWrapper.addresses;
+        this.sortedAddresses = ContentWrapper.getAddresses();
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");

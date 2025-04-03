@@ -75,7 +75,10 @@ public enum ElementTypes {
     PLACE_CITY(Color.web("DCDCDC"),1),				// En storby
     PLACE_TOWN(Color.web("DCDCDC"),1),				// En by
     PLACE_SUBURB(Color.web("DCDCDC"),1),			// En forstad,
-    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),1);	// Et nabolag
+    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),1),	// Et nabolag
+    BOUNDARY_ISLAND(Color.web("FFF1BA"),1),
+    BOUNDARY_ISLET(Color.web("FFF1BA"),1),
+    BOUNDARY_PENINSULA(Color.web("FFF1BA"),1);
 
     // Ikke i brug lige nu, af forskellige grunde
     //ROUTE_FERRY,		// Færgeroute.
