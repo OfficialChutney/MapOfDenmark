@@ -19,7 +19,8 @@ public class OSMParser extends OSMContentHandler {
     private ArrayList<Address> addressList = new ArrayList<>(3500000);
 
     private ArrayList<Point2D.Float> currentNodes;
-
+    private Set<Long> southDenmarkIDs;
+    private Set<Long> southSlesvigIDs;
 
     private final float lonFactor = -0.56F;
     private boolean isHighway;
@@ -51,7 +52,8 @@ public class OSMParser extends OSMContentHandler {
         relations = new HashMap<>();
         currentNodes = new ArrayList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
-
+        southDenmarkIDs = new HashSet<>(Set.of(29411790L, 429676089L, 98996463L, 98996462L, 1052245273L, 98996430L, 83742472L, 142502646L, 98890407L, 98890322L, 153438570L, 71556426L, 71536305L, 71536303L, 464340787L, 71744725L, 71054714L));
+        southSlesvigIDs = new HashSet<>();
         for (ElementTypes values : ElementTypes.values()) {
             enumMap.put(values, new ArrayList<>());
         }
@@ -65,6 +67,9 @@ public class OSMParser extends OSMContentHandler {
         clearValues();
         clean();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
+
+        fixCoastlines();
+
         for (ElementTypes values : ElementTypes.values()) {
             List<Way> items = enumMap.get(values);
             enumMap.remove(values);
@@ -148,12 +153,17 @@ public class OSMParser extends OSMContentHandler {
                             Way way = ways.get(id);
                             currentRelation.addMember(way, role);
                             updateBound(way);
+
+                            if(currentRelation.getID() == 17268051L) {
+                                southSlesvigIDs.add(way.getID());
+                            }
+
                         }
                     }
                     case "relation" -> {
                         if (relations.containsKey(id)) {
                             Relation relation = relations.get(id);
-                            currentRelation.addMember(relation);
+                            currentRelation.addMember(relation, role);
                             updateBound(relation);
                         }
                     }
@@ -225,21 +235,22 @@ public class OSMParser extends OSMContentHandler {
 
     }
 
+
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
-        if (currentWay != null && node != null) {
+        if(currentWay != null && node != null) {
             currentWay.updateBound(node);
         }
 
-        if (currentRelation != null) {
+        if(currentRelation != null) {
 
-            if (node != null) {
+            if(node != null) {
                 currentRelation.updateBound(node);
             }
 
-            if (way != null) {
+            if(way != null) {
                 currentRelation.updateBound(way);
             }
-            if (relation != null) {
+            if(relation != null) {
                 currentRelation.updateBound(relation);
             }
 
@@ -259,7 +270,160 @@ public class OSMParser extends OSMContentHandler {
         updateBound(null, null, relation);
     }
 
+
+    public void fixCoastlines() {
+        ArrayList<Way> connected = new ArrayList<>();
+        ArrayList<Way> unconnected = new ArrayList<>();
+
+        for (Way way : enumMap.get(ElementTypes.NATURAL_COASTLINE)) {
+            if (way.getFirstNode() == way.getLastNode()) {
+                connected.add(way);
+            } else {
+                if(!southSlesvigIDs.contains(way.getID()) || southDenmarkIDs.contains(way.getID())) {
+                    unconnected.add(way);
+                }
+
+
+            }
+        }
+
+        ArrayList<Way> frontSorted = new ArrayList<>(unconnected);
+        ArrayList<Way> backSorted = new ArrayList<>(unconnected);
+
+        FrontSortComparator fsc = new FrontSortComparator();
+        BackSortComparator bsc = new BackSortComparator();
+        System.out.println("Starting sorting of coastlines");
+        long timeBefore = System.currentTimeMillis();
+
+
+        frontSorted.sort(fsc);
+        backSorted.sort(bsc);
+
+        System.out.println("Sort complete. Took " + (System.currentTimeMillis() - timeBefore) + " ms");
+
+
+        while (!(frontSorted.isEmpty() && backSorted.isEmpty())) {
+
+            Way prevWay = frontSorted.getFirst();
+            frontSorted.removeFirst();
+            timeBefore = System.currentTimeMillis();
+            int frontIndex;
+            int backIndex = Collections.binarySearch(backSorted, prevWay, bsc);
+            System.out.println(prevWay.getID());
+            System.out.println(backSorted.get(backIndex).getID());
+            //System.out.println("Binary search complete. Took: " + (System.currentTimeMillis() - timeBefore) + " ms");
+            if (backSorted.get(backIndex) != prevWay) {
+                for (int i = 0; i < backSorted.size(); i++) {
+                    if(backSorted.get(i).getID() == prevWay.getID()) {
+                        backSorted.remove(i);
+                        break;
+                    }
+                }
+            } else {
+                backSorted.remove(backIndex);
+            }
+
+            ArrayList<Point2D.Float> nodes = new ArrayList<>(List.of(prevWay.getNodes()));
+
+
+            while (nodes.getFirst() != nodes.getLast()) {
+
+                frontIndex = Collections.binarySearch(frontSorted, prevWay.getLastNode(), fsc);
+                backIndex = Collections.binarySearch(backSorted, prevWay.getLastNode(), bsc);
+
+                if (frontIndex >= 0) {
+                    prevWay = checkFrontWay(prevWay, frontIndex, frontSorted, backSorted, nodes, bsc);
+                } else if (backIndex >= 0) {
+                    prevWay = checkBackWay(prevWay, backIndex, frontSorted, backSorted, nodes, fsc);
+                } else {
+                    throw new RuntimeException("Could not find node which starts or ends with node: " + prevWay.getLastNode().toString());
+
+                }
+            }
+
+            Way connectedWay = new Way(prevWay.getID());
+            connectedWay.addNodes(nodes);
+            connected.add(connectedWay);
+            nodes = null;
+            connectedWay = null;
+            prevWay = null;
+
+        }
+
+
+        enumMap.remove(ElementTypes.NATURAL_COASTLINE);
+        enumMap.put(ElementTypes.NATURAL_COASTLINE, connected);
+
+
+        frontSorted = null;
+        backSorted = null;
+        connected = null;
+
+
+    }
+
+
+    public Way checkFrontWay(Way prevWay, int index, ArrayList<Way> frontSorted, ArrayList<Way> backSorted, ArrayList<Point2D.Float> nodes, BackSortComparator bsc) {
+        Way checkingWay = frontSorted.get(index);
+
+        if (checkingWay.getFirstNode() == prevWay.getLastNode()) {
+
+            for (int i = 1; i < checkingWay.getNodes().length; i++) {
+                nodes.add(checkingWay.getNodes()[i]);
+            }
+
+
+            frontSorted.remove(index);
+
+            index = Collections.binarySearch(backSorted, checkingWay, bsc);
+            if (index < 0) {
+                throw new RuntimeException("Could not find the way specified!");
+            }
+
+            backSorted.remove(index);
+
+            return checkingWay;
+        }
+
+        throw new RuntimeException("Could not find the way specified!");
+    }
+
+
+    public Way checkBackWay(Way prevWay, int index, ArrayList<
+            Way> frontSorted, ArrayList<Way> backSorted, ArrayList<Point2D.Float> nodes, FrontSortComparator fsc) {
+        Way checkingWay = backSorted.get(index);
+
+        if (checkingWay.getLastNode() == prevWay.getLastNode()) {
+            System.out.println("Backsorted");
+
+            for (int i = checkingWay.getNodes().length - 1; i > 0; i--) {
+                nodes.add(checkingWay.getNodes()[i]);
+            }
+
+            backSorted.remove(index);
+            index = Collections.binarySearch(frontSorted, checkingWay, fsc);
+            if (index < 0) {
+                throw new RuntimeException("Could not find the way specified!");
+            }
+
+            frontSorted.remove(index);
+
+            return checkingWay;
+
+        }
+        throw new RuntimeException("Could not find the way specified!");
+    }
+
+
     public void setTagInfo(String key, String value) {
+
+        if(currentWay != null) {
+            if(southDenmarkIDs.contains(currentWay.getID())) {
+                elementType = ElementTypes.NATURAL_COASTLINE;
+                return;
+            }
+        }
+
         if (currentNode != null) {
             switch (key) {
                 case "addr:city" -> {

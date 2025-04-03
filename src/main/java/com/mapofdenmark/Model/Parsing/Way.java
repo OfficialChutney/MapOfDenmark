@@ -4,8 +4,12 @@ import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
+import java.awt.*;
 import java.awt.geom.Point2D;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -38,9 +42,13 @@ public class Way implements KDItem {
     public void addNodes(Point2D.Float[] nodeArray) {
         if(nodeArray == null) return;
 
-        if(nodes == null) {
+        if(nodes == null || nodeArray.length > nodes.length) {
             nodes = nodeArray;
         }
+    }
+
+    public void setNodes(List<Point2D.Float> newNodes) {
+        nodes = newNodes.toArray(new Point2D.Float[0]);
     }
 
     @Override
@@ -70,6 +78,13 @@ public class Way implements KDItem {
     public Point2D.Float getFirstNode() {
         if(nodes != null) {
             return nodes[0];
+        }
+        return null;
+    }
+    @Override
+    public Point2D.Float getLastNode() {
+        if(nodes != null) {
+            return nodes[nodes.length - 1];
         }
         return null;
     }
@@ -152,6 +167,59 @@ public class Way implements KDItem {
     public String getType() {
         return "WAY";
     }
+
+
+
+    public void draw(GraphicsContext gc, Bound bound, Color color) {
+        double canvasWidth = gc.getCanvas().getWidth();
+        double canvasHeight = gc.getCanvas().getHeight();
+
+        // Calculate scale factors for both axes.
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        // Choose the smaller scale to maintain the original aspect ratio.
+        double scale = Math.min(scaleX, scaleY);
+
+        // (Optional) Calculate offsets to center the drawing.
+        double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
+        double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
+
+        gc.beginPath();
+
+        // Compute the first node's coordinates with uniform scaling and offsets.
+        float xOnMap = ((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+        float yOnMap = (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+
+        if(getFirstNode() != getLastNode() ){
+            gc.setStroke(color);
+            gc.moveTo(xOnMap, yOnMap);
+            // Draw the rest of the nodes.
+            for (int i = 1; i < nodes.length; i++) {
+                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+                gc.lineTo(xOnMap, yOnMap);
+            }
+            gc.stroke();
+
+
+            //fill
+        } else {
+            gc.setFill(color);
+            gc.moveTo(xOnMap, yOnMap);
+            for (int i = 1; i < nodes.length; i++) {
+                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+                gc.lineTo(xOnMap, yOnMap);
+            }
+
+            gc.closePath();
+            gc.fill();
+
+        }
+
+    }
+
 
     public Road wayToRoad() {
         return new Road(id, getFirstNode(), getLastNode());

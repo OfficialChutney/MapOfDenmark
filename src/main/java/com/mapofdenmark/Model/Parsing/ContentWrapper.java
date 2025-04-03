@@ -9,8 +9,8 @@ import java.util.EnumMap;
 
 public class ContentWrapper {
 
-    public static EnumMap<ElementTypes, KDTree<Way>> enumMap;
-    public static Bound bound;
+    private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
+    private static Bound bound;
     public static ArrayList<Address> addresses;
 
     public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, ArrayList<Address> addresses) {
@@ -19,11 +19,11 @@ public class ContentWrapper {
         this.addresses = addresses;
     }
 
-    public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
+    public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
     }
 
-    public Bound getBound() {
+    public static Bound getBound() {
         return bound;
     }
 
