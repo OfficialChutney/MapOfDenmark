@@ -108,12 +108,30 @@ public class View {
 
         Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.COASTLINE);
 
-        for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE).getItems()) {
+        if (ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE) != null) {
 
-            if(way instanceof Relation r) {
-                r.draw(gc, bound, color);
-            } else {
-                way.draw(gc, bound, color);
+            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE).getItems()) {
+
+                if (way instanceof Relation r) {
+                    r.draw(gc, bound, color);
+                } else {
+                    way.draw(gc, bound, color);
+                }
+            }
+        }
+
+
+        color = ElementTypeColorMap.getColorForElementType(ElementTypes.HIGHWAY_MOTORWAY);
+
+        if (ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY) != null) {
+
+            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY).getItems()) {
+
+                if (way instanceof Relation r) {
+                    r.draw(gc, bound, color);
+                } else {
+                    way.draw(gc, bound, color);
+                }
             }
         }
 
