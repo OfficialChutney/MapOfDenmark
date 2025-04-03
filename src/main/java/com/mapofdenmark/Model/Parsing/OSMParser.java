@@ -208,9 +208,6 @@ public class OSMParser extends OSMContentHandler {
     public void formatItem() {
         if (currentWay != null) {
             currentWay.addNodes(currentNodes);
-            if (elementType == ElementTypes.COASTLINE) {
-                coastline.addMember(currentWay, "outer");
-            }
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
         }
@@ -273,7 +270,7 @@ public class OSMParser extends OSMContentHandler {
         ArrayList<Way> connected = new ArrayList<>();
         ArrayList<Way> unconnected = new ArrayList<>();
 
-        for (Way way : enumMap.get(ElementTypes.COASTLINE)) {
+        for (Way way : enumMap.get(ElementTypes.NATURAL_COASTLINE)) {
             if (way.getFirstNode() == way.getLastNode()) {
                 connected.add(way);
             } else {
@@ -349,8 +346,8 @@ public class OSMParser extends OSMContentHandler {
         }
 
 
-        enumMap.remove(ElementTypes.COASTLINE);
-        enumMap.put(ElementTypes.COASTLINE, connected);
+        enumMap.remove(ElementTypes.NATURAL_COASTLINE);
+        enumMap.put(ElementTypes.NATURAL_COASTLINE, connected);
 
 
         frontSorted = null;
@@ -417,7 +414,7 @@ public class OSMParser extends OSMContentHandler {
 
         if(currentWay != null) {
             if(southDenmarkIDs.contains(currentWay.getID())) {
-                elementType = ElementTypes.COASTLINE;
+                elementType = ElementTypes.NATURAL_COASTLINE;
                 return;
             }
         }
