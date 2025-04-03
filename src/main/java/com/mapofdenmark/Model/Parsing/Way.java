@@ -2,6 +2,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDItem;
 
 import java.awt.geom.Point2D;
@@ -150,5 +151,9 @@ public class Way implements KDItem {
     @Override
     public String getType() {
         return "WAY";
+    }
+
+    public Road wayToRoad() {
+        return new Road(id, getFirstNode(), getLastNode());
     }
 }

@@ -118,6 +118,7 @@ public class OSMParser extends OSMContentHandler {
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
+
                 ways.put(currentWay.getID(), currentWay);
             }
             case "relation" -> {
@@ -215,12 +216,14 @@ public class OSMParser extends OSMContentHandler {
             addressList.add(currentAddress);
         }
 
+        if (isHighway) {
+            computeHighway();
+        }
 
         clearValues();
 
 
     }
-
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
         if (currentWay != null && node != null) {
@@ -255,7 +258,6 @@ public class OSMParser extends OSMContentHandler {
     public void updateBound(Relation relation) {
         updateBound(null, null, relation);
     }
-
 
     public void setTagInfo(String key, String value) {
         if (currentNode != null) {
@@ -446,6 +448,10 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
         }
+    }
+
+    private void computeHighway() {
+
     }
 }
 
