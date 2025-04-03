@@ -16,41 +16,41 @@ public class ElementTypeColorMap {
             case HIGHWAY_SERVICE -> Color.GRAY;
 
             // Landuse
-            case RESIDENTIAL -> Color.BEIGE;
-            case FOREST, WOOD -> Color.FORESTGREEN;
-            case MEADOW, GRASS -> Color.LIGHTGREEN;
-            case INDUSTRIAL -> Color.DIMGRAY;
-            case RETAIL -> Color.LIGHTSALMON;
-            case CEMETERY -> Color.DARKOLIVEGREEN;
-            case FARMLAND -> Color.DARKGREEN;
+            case LANDUSE_RESIDENTIAL -> Color.BEIGE;
+            case LANDUSE_FOREST, NATURAL_WOOD -> Color.FORESTGREEN;
+            case LANDUSE_MEADOW, LANDUSE_GRASS -> Color.LIGHTGREEN;
+            case LANDUSE_INDUSTRIAL -> Color.DIMGRAY;
+            case LANDUSE_RETAIL -> Color.LIGHTSALMON;
+            case LANDUSE_CEMETERY -> Color.DARKOLIVEGREEN;
+            case LANDUSE_FARMLAND -> Color.DARKGREEN;
 
 
             // Leisure
-            case PARK -> Color.MEDIUMSEAGREEN;
-            case PLAYGROUND -> Color.HOTPINK;
-            case STADIUM -> Color.INDIANRED;
+            case LEISURE_PARK -> Color.MEDIUMSEAGREEN;
+            case LEISURE_PLAYGROUND -> Color.HOTPINK;
+            case LEISURE_STADIUM -> Color.INDIANRED;
 
             // Building
-            case BUILDING -> Color.DARKRED;
+            case BUILDING_BUILDING -> Color.DARKRED;
             case BUILDING_SCHOOL -> Color.ROYALBLUE;
-            case TRAIN_STATION -> Color.SLATEGRAY;
+            case BUILDING_TRAIN_STATION -> Color.SLATEGRAY;
 
             // Natural
-            case WATER, WATER_STREAM, WATER_RIVER -> Color.DODGERBLUE;
-            case COASTLINE -> Color.CADETBLUE;
-            case SAND -> Color.KHAKI;
-            case SCRUB -> Color.YELLOWGREEN;
-            case WETLAND -> Color.TEAL;
+            case NATURAL_WATER, WATERWAY_WATER_STREAM , WATERWAY_WATER_RIVER -> Color.DODGERBLUE;
+            case NATURAL_COASTLINE -> Color.CADETBLUE;
+            case NATURAL_SAND -> Color.KHAKI;
+            case NATURAL_SCRUB -> Color.YELLOWGREEN;
+            case NATURAL_WETLAND -> Color.TEAL;
 
             // Amenity
-            case PARKING -> Color.LIGHTSTEELBLUE;
+            case AMENITY_PARKING -> Color.LIGHTSTEELBLUE;
 
             // Man-made
-            case PIER, EMBANKMENT -> Color.BURLYWOOD;
+            case MAN_MADE_PIER, MAN_MADE_EMBANKMENT -> Color.BURLYWOOD;
 
             // Railway
-            case RAIL, LIGHT_RAIL -> Color.BLACK;
-            case PLATFORM -> Color.DARKSLATEGRAY;
+            case RAILWAY_RAIL, RAILWAY_LIGHT_RAIL -> Color.BLACK;
+            case RAILWAY_PLATFORM -> Color.DARKSLATEGRAY;
 
             // Places
             case PLACE_CITY -> Color.MAROON;

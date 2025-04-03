@@ -37,6 +37,7 @@ public class View {
         setupApplication(stage);
     }
 
+
     void setupApplication(Stage stage) {
         //bound-based zoom level from left to right of map
         bound = ContentWrapper.getBound();
@@ -106,11 +107,11 @@ public class View {
 //        }
 
 
-        Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.COASTLINE);
+        Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.NATURAL_COASTLINE);
 
-        if (ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE) != null) {
+        if (ContentWrapper.getEnumMap().get(ElementTypes.NATURAL_COASTLINE) != null) {
 
-            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.COASTLINE).getItems()) {
+            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.NATURAL_COASTLINE).getItems()) {
 
                 if (way instanceof Relation r) {
                     r.draw(gc, bound, color);
