@@ -18,7 +18,8 @@ public class OSMParser extends OSMContentHandler {
     private Relation coastline;
 
     private ArrayList<Point2D.Float> currentNodes;
-
+    private Set<Long> southDenmarkIDs;
+    private Set<Long> southSlesvigIDs;
 
     private final float lonFactor = -0.56F;
     private boolean isHighway;
@@ -51,7 +52,8 @@ public class OSMParser extends OSMContentHandler {
         currentNodes = new ArrayList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
         coastline = new Relation(Long.MAX_VALUE);
-
+        southDenmarkIDs = new HashSet<>(Set.of(29411790L, 429676089L, 98996463L, 98996462L, 1052245273L, 98996430L, 83742472L, 142502646L, 98890407L, 98890322L, 153438570L, 71556426L, 71536305L, 71536303L, 464340787L, 71744725L, 71054714L));
+        southSlesvigIDs = new HashSet<>();
         for (ElementTypes values : ElementTypes.values()) {
             enumMap.put(values, new ArrayList<>());
         }
@@ -138,6 +140,11 @@ public class OSMParser extends OSMContentHandler {
                             Way way = ways.get(id);
                             currentRelation.addMember(way, role);
                             updateBound(way);
+
+                            if(currentRelation.getID() == 17268051L) {
+                                southSlesvigIDs.add(way.getID());
+                            }
+
                         }
                     }
                     case "relation" -> {
@@ -252,7 +259,11 @@ public class OSMParser extends OSMContentHandler {
             if (way.getFirstNode() == way.getLastNode()) {
                 connected.add(way);
             } else {
-                unconnected.add(way);
+                if(!southSlesvigIDs.contains(way.getID()) || southDenmarkIDs.contains(way.getID())) {
+                    unconnected.add(way);
+                }
+
+
             }
         }
 
@@ -276,13 +287,21 @@ public class OSMParser extends OSMContentHandler {
             Way prevWay = frontSorted.getFirst();
             frontSorted.removeFirst();
             timeBefore = System.currentTimeMillis();
-            int frontIndex = Collections.binarySearch(backSorted, prevWay, fsc);
-            int backIndex;
+            int frontIndex;
+            int backIndex = Collections.binarySearch(backSorted, prevWay, bsc);
+            System.out.println(prevWay.getID());
+            System.out.println(backSorted.get(backIndex).getID());
             //System.out.println("Binary search complete. Took: " + (System.currentTimeMillis() - timeBefore) + " ms");
-            if (backSorted.get(frontIndex) != prevWay) {
-                throw new RuntimeException("Could not find the way specified!");
+            if (backSorted.get(backIndex) != prevWay) {
+                for (int i = 0; i < backSorted.size(); i++) {
+                    if(backSorted.get(i).getID() == prevWay.getID()) {
+                        backSorted.remove(i);
+                        break;
+                    }
+                }
+            } else {
+                backSorted.remove(backIndex);
             }
-            backSorted.remove(frontIndex);
 
             ArrayList<Point2D.Float> nodes = new ArrayList<>(List.of(prevWay.getNodes()));
 
@@ -297,7 +316,7 @@ public class OSMParser extends OSMContentHandler {
                 } else if (backIndex >= 0) {
                     prevWay = checkBackWay(prevWay, backIndex, frontSorted, backSorted, nodes, fsc);
                 } else {
-                    //throw new RuntimeException("Could not find node which starts or ends with node: " + prevWay.getLastNode().toString());
+                    throw new RuntimeException("Could not find node which starts or ends with node: " + prevWay.getLastNode().toString());
 
                 }
             }
@@ -377,6 +396,14 @@ public class OSMParser extends OSMContentHandler {
 
 
     public void setTagInfo(String key, String value) {
+
+        if(currentWay != null) {
+            if(southDenmarkIDs.contains(currentWay.getID())) {
+                elementType = ElementTypes.COASTLINE;
+                return;
+            }
+        }
+
         if (currentNode != null) {
             switch (key) {
                 case "addr:city" -> {
