@@ -7,6 +7,7 @@ import com.mapofdenmark.Model.Parsing.Way;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
@@ -36,14 +37,20 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean checkPoint) {
         T candidate = null;
         float currentShorts = Float.POSITIVE_INFINITY;
         for (T item : array) {
-            float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint);
-            if (calcShort < currentShorts) {
-                currentShorts = calcShort;
-                candidate = item;
+            boolean skipThisItem = (ignoreDuplicate != null);
+            if (skipThisItem) {
+                skipThisItem = ignoreDuplicate.contains(item);
+            }
+            if (!skipThisItem) {
+                float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint, checkPoint);
+                if (calcShort < currentShorts) {
+                    currentShorts = calcShort;
+                    candidate = item;
+                }
             }
         }
 
@@ -54,22 +61,22 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
     @Override
     public List<T> rangeSearch(Bound bound, boolean removeNodesOutside) {
-        if(DistanceUtil.isInsideBox(this.bound, bound)) {
+        if (DistanceUtil.isInsideBox(this.bound, bound)) {
             return new ArrayList<>(List.of(array));
-        } else if(!DistanceUtil.isOverlapping(this.bound, bound)) {
-            System.out.println("Reached null " + array[0].getType() + " ID: " + array[0].getID() +" Bound: " + bound.toString());
+        } else if (!DistanceUtil.isOverlapping(this.bound, bound)) {
+            System.out.println("Reached null " + array[0].getType() + " ID: " + array[0].getID() + " Bound: " + bound.toString());
             return null;
         }
 
-        System.out.println("Reached outside box. " + array[0].getType() +" ID: " + array[0].getID() +" Bound: " + bound.toString());
+        System.out.println("Reached outside box. " + array[0].getType() + " ID: " + array[0].getID() + " Bound: " + bound.toString());
         List<T> overlapping = new ArrayList<>();
 
         for (T item : array) {
-            if(DistanceUtil.isOverlapping(item.getBound(), bound)) {
-                if(!removeNodesOutside || DistanceUtil.isInsideBox(item.getBound(), bound)) {
+            if (DistanceUtil.isOverlapping(item.getBound(), bound)) {
+                if (!removeNodesOutside || DistanceUtil.isInsideBox(item.getBound(), bound)) {
                     overlapping.add(item);
                 } else {
-                    overlapping.add((T)item.restructureItem(bound));
+                    overlapping.add((T) item.restructureItem(bound));
                 }
             }
         }

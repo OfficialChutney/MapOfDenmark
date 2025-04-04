@@ -70,10 +70,17 @@ public class Relation extends Way implements KDItem {
 
     @Override
     public int numOfNodes() {
+        return numOfNodes(false);
+    }
+
+
+    public int numOfNodes(boolean ignoreInner) {
         int numOfNodes = 0;
-        if (inner != null) {
-            for (Way way : inner) {
-                numOfNodes += way.numOfNodes();
+        if (!ignoreInner) {
+            if (inner != null) {
+                for (Way way : inner) {
+                    numOfNodes += way.numOfNodes();
+                }
             }
         }
 

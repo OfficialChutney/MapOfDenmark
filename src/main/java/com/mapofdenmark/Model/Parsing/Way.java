@@ -101,6 +101,13 @@ public class Way implements KDItem {
         bound.setLat(node.y);
     }
 
+    public void updateBound() {
+        for (Point2D.Float node : nodes) {
+            bound.setLon(node.x);
+            bound.setLat(node.y);
+        }
+    }
+
     @Override
     public Bound getBound() {
         return bound;
@@ -201,9 +208,9 @@ public class Way implements KDItem {
             }
             gc.stroke();
 
-
             //fill
         } else {
+
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < nodes.length; i++) {
