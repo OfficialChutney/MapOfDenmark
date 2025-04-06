@@ -261,7 +261,6 @@ public class OSMParser extends OSMContentHandler {
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            addressList.add(currentAddress);
         }
 
 
@@ -403,6 +402,14 @@ public class OSMParser extends OSMContentHandler {
                         currentAddress = new Address();
                     }
                     currentAddress.setStreet(value);
+                }
+                case "addr:municipality" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    if(currentAddress.getCity() == null) {
+                        currentAddress.setCity(value);
+                    }
                 }
                 case "name" -> name = value;
                 case "place" -> {

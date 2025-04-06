@@ -39,16 +39,17 @@ public class InvertedIndexWithTST {
      * @return a set of tokens.
      */
     private Set<String> tokenize(Address address) {
-        Set<String> tokens = new HashSet<>();
-        if (address.getCity() != null) {
-            tokens.addAll(Arrays.asList(address.getCity().split("\\s+")));
-        }
-        if (address.getStreet() != null) {
-            tokens.addAll(Arrays.asList(address.getStreet().split("\\s+")));
-        }
-        if (address.getHouseNumber() != null) {
-            tokens.add(address.getHouseNumber());
-        }
+           Set<String> tokens = new HashSet<>();
+           if (address.getCity() != null) {
+               tokens.addAll(Arrays.asList(address.getCity().split("\\s+")));
+           }
+           if (address.getStreet() != null) {
+               tokens.addAll(Arrays.asList(address.getStreet().split("\\s+")));
+           }
+           if (address.getHouseNumber() != null) {
+               tokens.add(address.getHouseNumber());
+           }
+
         return tokens;
     }
 
