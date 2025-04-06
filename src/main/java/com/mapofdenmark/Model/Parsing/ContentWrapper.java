@@ -2,6 +2,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.KDTree.KDTree;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ public class ContentWrapper {
     private static Bound bound;
     public static ArrayList<Address> addresses;
 
-    public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, ArrayList<Address> addresses) {
+    public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, ArrayList<Address> addresses, Graph graph) {
         this.enumMap = enumMap;
         this.bound = bound;
         this.addresses = addresses;

@@ -1,36 +1,26 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
+import java.awt.geom.Point2D;
 import java.util.HashMap;
 
 public class Graph{
     private final int V;
     private int E;
-    private Bag<Road>[] adj;
+    private Bag<Point2D.Float>[] adj;
 
     public Graph(int V){
         this.V = V; this.E = 0;
-        adj = (Bag<Road>[]) new Bag[V];
+        adj = (Bag<Point2D.Float>[]) new Bag[V];
         for(int v=0; v<V; v++){
-            adj[v] = new Bag<Road>();
+            adj[v] = new Bag<Point2D.Float>();
         }
     }
 
     public void addEdge(Road r){
-        Road v = r.from();
-        adj[V].add(r);
+
     }
 
-    public Iterable<Road> roads (){
-        Bag<Road> bag = new Bag<Road>();
-        for(int v = 0; v < V; v++){
-            for(Road r : adj[v]){
-                bag.add(r);
-            }
-        }
-        return bag;
-    }
-
-    public Bag<Road> adj(int v){
+    public Bag<Point2D.Float> adj(int v){
         return adj[v];
     }
 

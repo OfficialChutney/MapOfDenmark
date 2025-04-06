@@ -221,7 +221,7 @@ public class Way implements KDItem {
     }
 
 
-    public Road wayToRoad() {
-        return new Road(id, getFirstNode(), getLastNode());
+    public Road wayToRoad(double weight) {
+        return new Road(id, getFirstNode(), getLastNode(), weight);
     }
 }

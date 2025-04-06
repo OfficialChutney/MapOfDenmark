@@ -3,6 +3,8 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import org.xml.sax.Attributes;
@@ -17,6 +19,7 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
     private ArrayList<Address> addressList = new ArrayList<>(3500000);
+    private Graph graph;
 
     private ArrayList<Point2D.Float> currentNodes;
     private Set<Long> southDenmarkIDs;
@@ -39,6 +42,7 @@ public class OSMParser extends OSMContentHandler {
     private final OSMReader reader;
     private Bound mapBound;
     private Address currentAddress;
+    private int intersectionCount;
 
     public OSMParser(OSMReader reader) {
         this.reader = reader;
@@ -86,7 +90,7 @@ public class OSMParser extends OSMContentHandler {
         long time = System.currentTimeMillis() - before;
         System.out.println("Time for sort is: " + time);
 
-        reader.setContent(new ContentWrapper(KDtreemap, mapBound, addressList));
+        reader.setContent(new ContentWrapper(KDtreemap, mapBound, addressList, graph));
         reader.setFinished(true);
     }
 
@@ -214,7 +218,15 @@ public class OSMParser extends OSMContentHandler {
         }
         if (elementType != null) {
             if (currentWay != null) {
-                enumMap.get(elementType).add(currentWay);
+
+                if (isHighway) {
+                    Road road = currentWay.wayToRoad(maxSpeed);
+                    enumMap.get(elementType).add(road);
+                } else {
+                    enumMap.get(elementType).add(currentWay);
+                }
+
+
             } else if (currentRelation != null) {
                 enumMap.get(elementType).add(currentRelation);
             }
@@ -226,15 +238,8 @@ public class OSMParser extends OSMContentHandler {
             addressList.add(currentAddress);
         }
 
-        if (isHighway) {
-            computeHighway();
-        }
-
         clearValues();
-
-
     }
-
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
         if(currentWay != null && node != null) {
@@ -269,7 +274,6 @@ public class OSMParser extends OSMContentHandler {
     public void updateBound(Relation relation) {
         updateBound(null, null, relation);
     }
-
 
     public void fixCoastlines() {
         ArrayList<Way> connected = new ArrayList<>();
@@ -362,7 +366,6 @@ public class OSMParser extends OSMContentHandler {
 
     }
 
-
     public Way checkFrontWay(Way prevWay, int index, ArrayList<Way> frontSorted, ArrayList<Way> backSorted, ArrayList<Point2D.Float> nodes, BackSortComparator bsc) {
         Way checkingWay = frontSorted.get(index);
 
@@ -388,7 +391,6 @@ public class OSMParser extends OSMContentHandler {
         throw new RuntimeException("Could not find the way specified!");
     }
 
-
     public Way checkBackWay(Way prevWay, int index, ArrayList<
             Way> frontSorted, ArrayList<Way> backSorted, ArrayList<Point2D.Float> nodes, FrontSortComparator fsc) {
         Way checkingWay = backSorted.get(index);
@@ -413,7 +415,6 @@ public class OSMParser extends OSMContentHandler {
         }
         throw new RuntimeException("Could not find the way specified!");
     }
-
 
     public void setTagInfo(String key, String value) {
 
@@ -612,10 +613,6 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
         }
-    }
-
-    private void computeHighway() {
-
     }
 }
 

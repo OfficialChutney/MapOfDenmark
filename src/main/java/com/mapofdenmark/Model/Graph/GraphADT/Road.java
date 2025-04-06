@@ -3,22 +3,24 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.Model.Parsing.Node;
 
+import java.awt.geom.Point2D;
+
 public class Road extends Way implements Comparable<Road> {
-    private Node v, w;
+    private Point2D.Float v, w;
     private final double weight;
 
-    public Road(Long id, Node v, Node w, double weight) {
+    public Road(Long id, Point2D.Float v, Point2D.Float w, double weight) {
         super(id);
         this.v = v;
         this.w = w;
         this.weight = weight;
     }
 
-    public Node from() {
+    public Point2D.Float from() {
         return v;
     }
 
-    public Node to() {
+    public Point2D.Float to() {
         return w;
     }
 
