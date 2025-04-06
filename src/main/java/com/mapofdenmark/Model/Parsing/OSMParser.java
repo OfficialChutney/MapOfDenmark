@@ -209,7 +209,6 @@ public class OSMParser extends OSMContentHandler {
         switch (qName) {
             case "node", "relation", "way" -> formatItem();
         }
-
         InvertedIndexMap.addAddress(currentAddress);
     }
 
