@@ -58,7 +58,7 @@ public class InvertedIndexWithTST {
      * @param query the query string (tokens separated by whitespace).
      * @return a set of addresses that match all tokens.
      */
-    public Set<Address> search(String query) {
+    public Set<Address> get(String query) {
         String[] queryTokens = query.split("\\s+");
         Set<Address> result = null;
 

@@ -12,14 +12,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class SearchBar {
-    public ArrayList<Address> sortedAddresses;
     public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
 
 
     public SearchBar(){
-        this.sortedAddresses = ContentWrapper.getAddresses();
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");
@@ -36,6 +34,7 @@ public class SearchBar {
     }
 
     private void updateSearchResults(String input){
+        /*
         if (input.isEmpty()) {
             listView.getItems().clear();
             selectedAddress = null;
@@ -69,7 +68,7 @@ public class SearchBar {
             }
         });
 
-
+    */
     }
 
 
@@ -80,3 +79,4 @@ public class SearchBar {
 
 
 }
+

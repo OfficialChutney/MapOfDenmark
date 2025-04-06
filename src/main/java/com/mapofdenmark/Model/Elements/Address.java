@@ -3,11 +3,10 @@ package com.mapofdenmark.Model.Elements;
 import java.awt.geom.Point2D;
 import java.util.Objects;
 
-public class Address {
+public class Address extends Point2D.Float {
     private String city;
     private String street;
     private String houseNumber;
-    private Point2D location;
 
     public Address(){
 
@@ -17,7 +16,7 @@ public class Address {
         this.city = city;
         this.street = street;
         this.houseNumber = houseNumber;
-        this.location = location;
+        super.setLocation(location);
     }
 
     public String getCity() {
@@ -35,15 +34,6 @@ public class Address {
     @Override
     public String toString() {
         return houseNumber + " " + street + ", " + city;
-    }
-
-    public Point2D getLocation() {
-        return location;
-    }
-
-
-    public void setLocation(Point2D location) {
-        this.location = location;
     }
 
     public void setHouseNumber(String houseNumber) {

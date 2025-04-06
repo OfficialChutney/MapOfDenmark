@@ -10,7 +10,7 @@ public class SearchComparator implements Comparator<Object> {
 
     @Override
     public int compare(Object o1, Object o2) {
-
+        /*
         String o1String;
         String o2String;
         if(o1 instanceof Address a) {
@@ -30,6 +30,8 @@ public class SearchComparator implements Comparator<Object> {
         }
 
         return o1String.compareTo(o2String);
+        */
+        return 0;
 
 
 
