@@ -1,56 +1,52 @@
 package com.mapofdenmark.Model.searchEngine;
 
-import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-class TernarySearchTree {
+public class TernarySearchTree {
     private BaseTSTNode root;
 
-
-    public void insert(String word, Point2D.Float location) {
+    public void insert(String word) {
         if (word == null || word.isEmpty()) return;
-        root = insert(root, word, 0, location);
+        root = insert(root, word, 0);
     }
 
-
-    private BaseTSTNode insert(BaseTSTNode node, String word, int index, Point2D.Float location) {
+    private BaseTSTNode insert(BaseTSTNode node, String word, int index) {
         char ch = word.charAt(index);
         if (node == null) {
             node = new StandardTSTNode(ch);
         }
 
         if (ch < node.data) {
-            node.left = insert(node.left, word, index, location);
+            node.left = insert(node.left, word, index);
         } else if (ch > node.data) {
-            node.right = insert(node.right, word, index, location);
+            node.right = insert(node.right, word, index);
         } else {
             if (index + 1 < word.length()) {
-                node.equal = insert(node.equal, word, index + 1, location);
+                node.equal = insert(node.equal, word, index + 1);
             } else {
-
                 if (!(node instanceof TerminalTSTNode)) {
-                    node = replaceWithTerminal(node, location);
+                    node = replaceWithTerminal(node, word);
                 } else {
-                    ((TerminalTSTNode) node).location = location;
+                    ((TerminalTSTNode) node).token = word;
                 }
             }
         }
         return node;
     }
 
-    private BaseTSTNode replaceWithTerminal(BaseTSTNode node, Point2D.Float location) {
-        TerminalTSTNode terminalNode = new TerminalTSTNode(node.data, location);
+    private BaseTSTNode replaceWithTerminal(BaseTSTNode node, String token) {
+        TerminalTSTNode terminalNode = new TerminalTSTNode(node.data, token);
         terminalNode.left = node.left;
         terminalNode.equal = node.equal;
         terminalNode.right = node.right;
         return terminalNode;
     }
 
-    public Point2D.Float get(String word) {
+    public String get(String word) {
         BaseTSTNode node = searchNode(root, word, 0);
-        if (node != null && node instanceof TerminalTSTNode) {
-            return ((TerminalTSTNode) node).location;
+        if (node instanceof TerminalTSTNode) {
+            return ((TerminalTSTNode) node).token;
         }
         return null;
     }
@@ -70,7 +66,6 @@ class TernarySearchTree {
         }
     }
 
-
     public List<String> autocomplete(String prefix, int limit) {
         List<String> suggestions = new ArrayList<>();
         if (prefix == null || prefix.isEmpty()) {
@@ -81,7 +76,7 @@ class TernarySearchTree {
             return suggestions;
         }
         if (prefixNode instanceof TerminalTSTNode) {
-            suggestions.add(prefix);
+            suggestions.add(((TerminalTSTNode) prefixNode).token);
             if (suggestions.size() >= limit) {
                 return suggestions;
             }
@@ -110,17 +105,14 @@ class TernarySearchTree {
         collect(node.left, prefix, suggestions, limit);
         prefix.append(node.data);
         if (node instanceof TerminalTSTNode) {
-            suggestions.add(prefix.toString());
+            suggestions.add(((TerminalTSTNode) node).token);
             if (suggestions.size() >= limit) {
                 prefix.deleteCharAt(prefix.length() - 1);
                 return;
             }
         }
-
         collect(node.equal, prefix, suggestions, limit);
-
         prefix.deleteCharAt(prefix.length() - 1);
-
         collect(node.right, prefix, suggestions, limit);
     }
 }

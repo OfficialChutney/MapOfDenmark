@@ -392,10 +392,7 @@ public class OSMParser extends OSMContentHandler {
 
                 }
                 case "addr:postcode" -> {
-                    if (currentAddress == null) {
-                        currentAddress = new Address();
-                    }
-                    currentAddress.setPostcode(Integer.parseInt(value));
+
                 }
                 case "addr:housenumber" -> {
                     if (currentAddress == null) {

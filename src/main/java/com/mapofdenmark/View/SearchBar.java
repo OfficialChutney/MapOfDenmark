@@ -1,6 +1,5 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.searchEngine.SearchComparator;
 import javafx.scene.control.ListView;
