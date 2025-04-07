@@ -13,11 +13,13 @@ public class ContentWrapper {
     private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
     private static Bound bound;
     public static ArrayList<Address> addresses;
+    private static Graph graph;
 
     public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, ArrayList<Address> addresses, Graph graph) {
         this.enumMap = enumMap;
         this.bound = bound;
         this.addresses = addresses;
+        this.graph = graph;
     }
 
     public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
@@ -30,5 +32,9 @@ public class ContentWrapper {
 
     public ArrayList<Address> getAddresses() {
         return addresses;
+    }
+
+    public Graph getGraph() {
+        return graph;
     }
 }

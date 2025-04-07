@@ -238,7 +238,7 @@ public class OSMParser extends OSMContentHandler {
                             intersections.add(new Intersection(node));
 
                             if (intersectionCounter > 0) {
-                                double weight = 0; //currentWay.getWeight();
+                                double weight = 0; //currentWay.maxSpeed;
                                 graph.addEdge(new Road(intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight));
                             }
                             intersectionCounter++;
