@@ -28,7 +28,7 @@ public class UserInterface {
         toolbar = getToolbar();
         zoomText = getZoomText();
 
-        zoomBarCanvas = new Canvas(300, 28); //x max bar width
+        zoomBarCanvas = new Canvas(300, 26); //x max bar width
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
 
         root.setRight(getZoomContainer(zoomText));
@@ -122,8 +122,8 @@ public class UserInterface {
     public Text getZoomText() {
         Text zoomText = new Text();
         zoomText.setText("HEJ");
-        zoomText.setFill(Color.GRAY);
-        zoomText.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        zoomText.setFill(Color.DARKBLUE);
+        zoomText.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;");
         return zoomText;
     }
 
@@ -159,7 +159,7 @@ public class UserInterface {
         double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
         double y = zoomGC.getCanvas().getHeight() - margin;
 
-        zoomGC.setStroke(Color.GRAY);
+        zoomGC.setStroke(Color.DARKBLUE);
         zoomGC.setLineWidth(3);
         zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
 

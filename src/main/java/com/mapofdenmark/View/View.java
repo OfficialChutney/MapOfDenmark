@@ -29,12 +29,9 @@ public class View {
     Model model;
     UserInterface ui;
     final Bound bound = ContentWrapper.getBound();
-    private final double initialZoomLevel = DistanceUtil.distance(
-            -bound.getMinLat(),
-            bound.getMinLon() / 0.56,
-            -bound.getMinLat(),
-            bound.getMaxLon() / 0.56
-    );
+
+    private final double initialZoomLevel = DistanceUtil.distance
+            (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
     private double totalZoomFactor = 1.0;
 
     public View(Stage stage, Model model) {
@@ -48,7 +45,7 @@ public class View {
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
         System.out.println(initialZoomLevel);
-        System.out.println((bound.getMinLat()+ " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
+        System.out.println((bound.getMinLat() + " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
@@ -93,57 +90,28 @@ public class View {
 //            System.out.printf(e.getLocalizedMessage());
 //        }
 
-//        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
-//            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
-//
-//            Color color = ElementTypeColorMap.getColorForElementType(elementType);
-//
-//            for (Way way : kdTree.getItems()) {
-//                if (way instanceof Relation r) {
-//                    r.draw(gc, bound, color, elementType);
-//                } else {
-//                    way.draw(gc, bound, color, elementType);
-//                }
-//
-//            }
-//
-//        }
+        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
+            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
+
+            Color color = ElementTypeColorMap.getColorForElementType(elementType);
 
 
-        Color color = ElementTypeColorMap.getColorForElementType(ElementTypes.NATURAL_COASTLINE);
-
-        if (ContentWrapper.getEnumMap().get(ElementTypes.NATURAL_COASTLINE) != null) {
-
-            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.NATURAL_COASTLINE).getItems()) {
-
+            for (Way way : kdTree.getItems()) {
                 if (way instanceof Relation r) {
                     r.draw(gc, bound, color);
                 } else {
                     way.draw(gc, bound, color);
                 }
+
             }
+
         }
-
-
-        color = ElementTypeColorMap.getColorForElementType(ElementTypes.HIGHWAY_MOTORWAY);
-
-        if (ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY) != null) {
-
-            for (Way way : ContentWrapper.getEnumMap().get(ElementTypes.HIGHWAY_MOTORWAY).getItems()) {
-
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color);
-                }
-            }
-        }
-
 
         gc.setFill(Color.WHITE);
         ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
 
     }
+
 
     public void pan(double dx, double dy) {
         trans.prependTranslation(dx, dy);
@@ -169,8 +137,6 @@ public class View {
         return initialZoomLevel / totalZoomFactor;
     }
 
-    public double calculateKmPerPixel(){
-        return initialZoomLevel / canvas.getWidth();
-    }
+
 
 }

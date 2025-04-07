@@ -175,7 +175,6 @@ public class Way implements KDItem {
 
         double scale = 640;
 
-        // (Optional) Calculate offsets to center the drawing.
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
