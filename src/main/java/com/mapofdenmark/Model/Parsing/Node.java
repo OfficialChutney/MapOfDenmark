@@ -6,12 +6,15 @@ public class Node extends Point2D.Float {
     private Node next;
     private long id;
     private int linkCounter;
+    private float lon, lat;
 
     public Node(long id, float lon, float lat, Node next) {
         super(lon, lat);
         this.id = id;
         this.next = next;
         linkCounter = 0;
+        this.lon = lon;
+        this.lat = lat;
     }
 
     public Node getNext() {
@@ -34,5 +37,13 @@ public class Node extends Point2D.Float {
 
     public void incrementCounter() {
         this.linkCounter++;
+    }
+
+    public float getLon() {
+        return lon;
+    }
+
+    public float getLat() {
+        return lat;
     }
 }

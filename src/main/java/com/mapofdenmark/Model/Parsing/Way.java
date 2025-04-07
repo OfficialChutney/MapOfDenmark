@@ -152,8 +152,4 @@ public class Way implements KDItem {
     public String getType() {
         return "WAY";
     }
-
-    public Road wayToRoad() {
-        return new Road(id, getFirstNode(), getLastNode());
-    }
 }

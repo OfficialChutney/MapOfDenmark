@@ -3,6 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Intersection;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import org.xml.sax.Attributes;
@@ -217,7 +218,15 @@ public class OSMParser extends OSMContentHandler {
         }
 
         if (isHighway) {
-            computeHighway();
+            /*
+            Intersection i;
+            for (Node node : way.getNodes()) {
+                if (node.getLinkCounter() > 1) {
+                    i = new Intersection(node);
+                    //add the intersection to the graph
+                }
+            }
+            */
         }
 
         clearValues();
@@ -448,10 +457,6 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
         }
-    }
-
-    private void computeHighway() {
-
     }
 }
 

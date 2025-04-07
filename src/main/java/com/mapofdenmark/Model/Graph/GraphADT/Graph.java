@@ -16,7 +16,6 @@ public class Graph{
     }
 
     public void addEdge(Road r){
-        Road v = r.from();
         adj[V].add(r);
     }
 
@@ -35,5 +34,6 @@ public class Graph{
     }
 
     public int V(){ return V; }
+
     public int E(){ return E; }
 }

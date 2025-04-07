@@ -1,7 +1,6 @@
 package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.ADT.OurMinPQ;
-import com.mapofdenmark.Model.ADT.OurMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 
@@ -35,13 +34,6 @@ public class Pathfinder {
     }
 
     private void relax(Road road) {
-        Road v = road.from(), w = road.to();
-        int vID = (int) v.getID();
-        int wID = (int) w.getID();
-        if (distTo[vID] > distTo[wID] + road.getWeight()) {
-            distTo[wID] = distTo[vID] + road.getWeight();
-            if (pq.contains(vID)) pq.decreaseKey(wID, w);
-            else pq.insert(wID, w);
-        }
+
     }
 }
