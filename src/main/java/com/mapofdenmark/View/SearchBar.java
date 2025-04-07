@@ -61,7 +61,7 @@ public class SearchBar {
         listView.setVisible(true);
         listView.setManaged(true);
 
-        // Håndter valg af et søgeresultat
+        // Hï¿½ndter valg af et sï¿½geresultat
         listView.setOnMouseClicked(event -> {
             selectedAddress = listView.getSelectionModel().getSelectedItem();
             if (selectedAddress != null) {

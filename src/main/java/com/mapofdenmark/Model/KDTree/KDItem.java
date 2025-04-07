@@ -13,6 +13,8 @@ public interface KDItem {
 
     Point2D.Float[] getNodes();
 
+    Point2D.Float getLastNode();
+
     int numOfNodes();
 
     long getID();

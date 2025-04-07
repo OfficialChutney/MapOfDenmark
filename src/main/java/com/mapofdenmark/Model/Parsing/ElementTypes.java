@@ -1,74 +1,83 @@
 package com.mapofdenmark.Model.Parsing;
 
+import javafx.scene.paint.Color;
+
 public enum ElementTypes {
     // Highway:
-    HIGHWAY_MOTORWAY,	// Motorvej
-    HIGHWAY_TRUNK, 		// Motor-trafikvej.
-    HIGHWAY_PRIMARY,
-    HIGHWAY_SECONDARY,
-    HIGHWAY_TERTIARY,
-    HIGHWAY_RESIDENTIAL, // Vej i beboerområde.
-    HIGHWAY_CYCLEWAY,	// Cykelsti.
-    HIGHWAY_FOOTWAY,	// Gangsti.
-    HIGHWAY_SERVICE,	// serviceveje
-    HIGHWAY_UNDEFINED,	// udefineret vej
-    HIGHWAY_UNCLASSIFIED, // mindre veje, ikke det samme som undefined
-    PEDESTRIAN_AREA,	// gå-gade-område
-    HIGHWAY_PEDESTRIAN,	// gå-gade
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),1),    // Motorvej
+    HIGHWAY_TRUNK(Color.web("FBC0AC"),1),       // Motor-trafikvej.
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),1),
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),1),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),1),
+    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),1), // Vej i beboerområde.
+    HIGHWAY_CYCLEWAY(Color.web("5352FA"),1),	// Cykelsti.
+    HIGHWAY_FOOTWAY(Color.web("F99A8F"),1),	// Gangsti.
+    HIGHWAY_SERVICE(Color.web("FEFEFE"),1),	// Serviceveje
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),1),	// Udefineret vej
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),1), // Mindre veje, ikke det samme som undefined
+    PEDESTRIAN_AREA(Color.web("DDDDE9"),1),	// Gå-gade-område
+    HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),1),	// Gå-gade
 
     // Landuse:
-    RESIDENTIAL,		// beboelsesområde
-    FOREST, 			// Skov.
-    MEADOW,				// Græs-eng.
-    INDUSTRIAL,			// Industriområde.
-    GRASS,				// Græs.
-    RETAIL,				// Købe-ting-sted.
-    MILITARY,			// Militærområde.
-    CEMETERY,			// Kirkegård.
-    ORCHARD,			// Plantage.
-    ALLOTMENTS,			// Kolonihaver
-    CONSTRUCTION,		// Byggeplads.
-    RAILWAY,			// tog-område
+    LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),1),		// Beboelsesområde
+    LANDUSE_FOREST(Color.web("ADD19E"),1), 			// Skov.
+    LANDUSE_MEADOW(Color.web("C8D7AB"),1),			// Græs-eng.
+    LANDUSE_INDUSTRIAL(Color.web("EBDBE8"),1),		// Industriområde.
+    LANDUSE_GRASS(Color.web("DEF6C0"),1),			// Græs.
+    LANDUSE_RETAIL(Color.web("FFD5D0"),1),			// Købe-ting-sted.
+    LANDUSE_MILITARY(Color.web("F3E3DD",0.5),1),			// Militærområde.
+    LANDUSE_CEMETERY(Color.web("AACBAF"),1),			// Kirkegård.
+    LANDUSE_ORCHARD(Color.web("8FC584"),1),			// Plantage.
+    LANDUSE_ALLOTMENTS(Color.web("C9E1BF"),1),		// Kolonihaver
+    LANDUSE_CONSTRUCTION(Color.web("C7C7B4"),1),		// Byggeplads.
+    LANDUSE_RAILWAY(Color.web("EBDBE8"),1),    		// Tog-område
+    LANDUSE_FARMLAND(Color.web("EEF0D5"),1),			// Landbrug.
 
     // Leisure:
-    STADIUM,			// stadion
-    PARK,				// Park.
-    PLAYGROUND,			// Legeplads.
-    SPORT,				// Torturområde.
+    LEISURE_STADIUM(Color.web("85DBBA"),1),			// Stadion
+    LEISURE_PARK(Color.web("ADD19E"),1),				// Park.
+    LEISURE_PLAYGROUND(Color.web("ADD19E"),1),			// Legeplads.
+    LEISURE_SPORT(Color.web("DBF7DE"),1),				// Sportsareal.
 
     // Building:
-    BUILDING, 			// Bygning.
-    BUILDING_SCHOOL,	// skole
-    TRAIN_STATION,		// Togstation.
-    ROOF,				// tag
+    BUILDING_BUILDING(Color.web("D8CFC8"),1), 			// Bygning.
+    BUILDING_SCHOOL(Color.web("D9D0C9"),1),	        // Skole
+    BUILDING_TRAIN_STATION(Color.web("DDDDE8"),1),		// Togstation.
+    BUILDING_ROOF(Color.web("D8CFC8"),1),				// Tag
 
     // Natural:
-    WATER,				// Almindeligt vand.
-    COASTLINE, 			// Kystlinje.
-    SCRUB,				// Krat.
-    WOOD,				// træer
-    WETLAND,			// Vådområde.
-    SAND,				// Sand.
+    NATURAL_WATER(Color.web("AAD3DF"),1),				// Almindeligt vand.
+    NATURAL_COASTLINE(Color.web("FFF1BA"),1), 			// Kystlinje.
+    NATURAL_SCRUB(Color.web("ADD19E"),1),				// Krat.
+    NATURAL_WOOD(Color.web("ADD19E"),1),				// Træer
+    NATURAL_WETLAND(Color.web("B3C6C9"),1),			// Vådområde.
+    NATURAL_SAND(Color.web("FFF1BA"),1),				// Sand.
 
     // Amenity:
-    PARKING,			// parkering
+    AMENITY_PARKING(Color.web("ECECEC"),1),			// Parkering
 
     // Man_made:
-    BREAKWATER,			// bølgebryder
-    PIER,				// mole
-    EMBANKMENT,			// dæmning
+    MAN_MADE_BREAKWATER(Color.web("B8B8B8"),1),		// Bølgebryder
+    MAN_MADE_PIER(Color.web("B8B8B8"),1),			    // Mole
+    MAN_MADE_EMBANKMENT(Color.web("B8B8B8"),1),   		// Dæmning
+    MAN_MADE_BRIDGE(Color.web("B8B8B8"),1),            // Bro
 
     // Waterway:
-    WATER_STREAM,		// Bæk.
-    WATER_RIVER,		// Flod.
+    WATERWAY_WATER_STREAM(Color.web("AAD3DF"),1),		// Bæk.
+    WATERWAY_WATER_RIVER(Color.web("AAD3DF"),1),		// Flod.
 
     // Railway:
-    RAIL,				// intercity tog (vidst nok).
-    LIGHT_RAIL,			// s-tog, og lignende tog
-    PLATFORM,			// tog-perron
+    RAILWAY_RAIL(Color.web("999794"),1),				// Intercity tog (vidst nok).
+    RAILWAY_LIGHT_RAIL(Color.web("999794"),1),			// S-tog, og lignende tog
+    RAILWAY_PLATFORM(Color.web("999794"),1),			// Tog-perron
+
+    // Place:
+    PLACE_CITY(Color.web("DCDCDC"),1),				// En storby
+    PLACE_TOWN(Color.web("DCDCDC"),1),				// En by
+    PLACE_SUBURB(Color.web("DCDCDC"),1),			// En forstad,
+    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),1);	// Et nabolag
 
     // Ikke i brug lige nu, af forskellige grunde
-    FARMLAND,			// Landbrug.
     //ROUTE_FERRY,		// Færgeroute.
     //HEDGE,				// Hæk.
     //HIGHWAY_PATH,		// gangsti
@@ -76,13 +85,18 @@ public enum ElementTypes {
     //HIGHWAY_STEPS,		// Trappe.
     //WATER_DITCH,		// Grøft.
     //WATER_DITCH_TUNNEL, // Grøft-tunnel.
-    PITCH,
-    HIGHWAY_TRACK,
-    HIGHWAY_PATH,
+    //PITCH,
+    //HIGHWAY_TRACK,
+    //HIGHWAY_PATH,
     //UNDEFINED 			// Udefinerbar.
 
-    PLACE_CITY,				// En storby
-    PLACE_TOWN,				// En by
-    PLACE_SUBURB,			// En forstad
-    BRIDGE, PLACE_NEIGHBOURHOOD		// Et nabolag
+
+    public final Color color;
+    public final int layer;
+
+    ElementTypes(Color color, int layer) {
+        this.color = color;
+        this.layer = layer;
+    }
+
 }

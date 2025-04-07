@@ -3,6 +3,8 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.Model.Parsing.Node;
 
+import java.awt.geom.Point2D;
+
 public class Road extends Way implements Comparable<Road> {
     private Intersection v, w;
     private final double weight;
