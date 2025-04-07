@@ -23,7 +23,7 @@ public class DistanceUtil {
     public static float pointToLineDistSquared(Point2D.Float point, Point2D.Float a, Point2D.Float b) {
 
         float lineDistSquared = getEuclideanDistSquared(a, b); //Get distance of the line segment.
-        if(lineDistSquared == 0) { // Check if the line segment has the same a and b point. If so, it is not a line but a point. Then get the distance between the two points.
+        if (lineDistSquared == 0) { // Check if the line segment has the same a and b point. If so, it is not a line but a point. Then get the distance between the two points.
             return getEuclideanDistSquared(point, a);
         }
         float projection = ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / lineDistSquared;
@@ -35,17 +35,28 @@ public class DistanceUtil {
     }
 
     public static float pointToLineDist(Point2D.Float point, Point2D.Float a, Point2D.Float b) {
-        return (float)Math.sqrt(pointToLineDistSquared(point, a, b));
+        return (float) Math.sqrt(pointToLineDistSquared(point, a, b));
     }
 
-    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point) {
+    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point, boolean checkPoint) {
+
         float currentShorts = Float.MAX_VALUE;
+
+        if (!checkPoint) {
             for (int i = 0; i < nodes.length - 1; i++) {
-                float calcDist = pointToLineDist(point, nodes[i], nodes[i+1]);
-                if(calcDist < currentShorts) {
+                float calcDist = pointToLineDist(point, nodes[i], nodes[i + 1]);
+                if (calcDist < currentShorts) {
                     currentShorts = calcDist;
                 }
             }
+        } else {
+            for (Point2D.Float node : nodes) {
+                float calcDist = (float) Math.sqrt(getEuclideanDistSquared(node, point));
+                if (calcDist < currentShorts) {
+                    currentShorts = calcDist;
+                }
+            }
+        }
         return currentShorts;
     }
 
@@ -73,14 +84,14 @@ public class DistanceUtil {
     //Source: https://paulbourke.net/geometry/pointlineplane/
     public static Point2D.Float intersectionOfLineSegments(Point2D.Float a1, Point2D.Float a2, Point2D.Float b1, Point2D.Float b2) {
 
-        if(!doLinesIntersect(a1, a2, b1, b2)) {
+        if (!doLinesIntersect(a1, a2, b1, b2)) {
             return null;
         }
 
         float u_nominator = (b2.x - b1.x) * (a1.y - b1.y) - (b2.y - b1.y) * (a1.x - b1.x);
         float u_denominator = (b2.y - b1.y) * (a2.x - a1.x) - (b2.x - b1.x) * (a2.y - a1.y);
 
-        float u = u_nominator/u_denominator;
+        float u = u_nominator / u_denominator;
 
         float x = a1.x + (u * (a2.x - a1.x));
         float y = a1.y + (u * (a2.y - a1.y));
@@ -95,14 +106,14 @@ public class DistanceUtil {
         float b_nominator = (a2.x - a1.x) * (a1.y - b1.y) - (a2.y - a1.y) * (a1.x - b1.x);
         float u_denominator = (b2.y - b1.y) * (a2.x - a1.x) - (b2.x - b1.x) * (a2.y - a1.y);
 
-        if(u_denominator == 0) {
+        if (u_denominator == 0) {
             return false;
         }
 
-        float a = a_nominator/u_denominator;
-        float b = b_nominator/u_denominator;
+        float a = a_nominator / u_denominator;
+        float b = b_nominator / u_denominator;
 
-        if(a < 1 && a > 0 && b < 1 && b > 0) {
+        if (a < 1 && a > 0 && b < 1 && b > 0) {
             return true;
         } else {
             return false;

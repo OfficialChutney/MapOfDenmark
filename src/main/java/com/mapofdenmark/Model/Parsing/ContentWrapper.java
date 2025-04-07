@@ -11,13 +11,8 @@ public class ContentWrapper {
 
     private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
     private static Bound bound;
-    public static ArrayList<Address> addresses;
-
-    public ContentWrapper(EnumMap<ElementTypes, KDTree<Way>> enumMap, Bound bound, ArrayList<Address> addresses) {
-        this.enumMap = enumMap;
-        this.bound = bound;
-        this.addresses = addresses;
-    }
+    private static ArrayList<Address> addresses;
+    private static EnumMap<ElementTypes, KDTree<Way>> boundaryMap;
 
     public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -27,7 +22,27 @@ public class ContentWrapper {
         return bound;
     }
 
-    public ArrayList<Address> getAddresses() {
+    public static ArrayList<Address> getAddresses() {
         return addresses;
+    }
+
+    public static void setEnumMap(EnumMap<ElementTypes, KDTree<Way>> enumMap) {
+        ContentWrapper.enumMap = enumMap;
+    }
+
+    public static void setBound(Bound bound) {
+        ContentWrapper.bound = bound;
+    }
+
+    public static void setAddresses(ArrayList<Address> addresses) {
+        ContentWrapper.addresses = addresses;
+    }
+
+    public static void setBoundaryMap(EnumMap<ElementTypes, KDTree<Way>> boundaryMap) {
+        ContentWrapper.boundaryMap = boundaryMap;
+    }
+
+    public static EnumMap<ElementTypes, KDTree<Way>> getBoundaryMap() {
+        return boundaryMap;
     }
 }
