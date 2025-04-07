@@ -8,11 +8,17 @@ import java.awt.geom.Point2D;
 public class Road implements Comparable<Road> {
     private Intersection v, w;
     private final double weight;
+    private boolean car, bike, walk;
 
     public Road(Intersection v, Intersection w, double weight) {
         this.v = v;
         this.w = w;
         this.weight = weight;
+
+        //Add method to see if road is walkable/driveable
+        car = true;
+        bike = true;
+        walk = true;
     }
 
     public Intersection from() {
