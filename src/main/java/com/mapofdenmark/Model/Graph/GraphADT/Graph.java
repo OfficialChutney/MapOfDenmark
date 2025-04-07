@@ -16,7 +16,10 @@ public class Graph{
     }
 
     public void addEdge(Road r){
-        adj[V].add(r);
+        String temp = r.from().getId() + "";
+        int i = Integer.parseInt(temp);
+        adj[i].add(r);
+        E++;
     }
 
     public Iterable<Road> roads (){

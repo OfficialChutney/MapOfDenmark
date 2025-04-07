@@ -30,6 +30,8 @@ public class Road extends Way implements Comparable<Road> {
 
     @Override
     public int compareTo(Road o) {
+        if (weight < o.weight) return -1;
+        if (weight > o.weight) return 1;
         return 0;
     }
 }

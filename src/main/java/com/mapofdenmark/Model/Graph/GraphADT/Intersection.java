@@ -11,4 +11,10 @@ public class Intersection {
         lon = node.getLon();
         lat = node.getLat();
     }
+
+    public int getId() {
+        String temp = "" + node.getId();
+        int i = Integer.parseInt(temp);
+        return i;
+    }
 }
