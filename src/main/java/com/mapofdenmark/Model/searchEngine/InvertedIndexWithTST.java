@@ -66,7 +66,7 @@ public class InvertedIndexWithTST {
         Set<Address> resultSet = null;
 
         for (String token : queryTokens) {
-            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), maxSuggestions);
+            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 1000);
 
             Set<Address> addressesForToken = new HashSet<>();
             for (String completedToken : completedTokens) {
@@ -92,6 +92,7 @@ public class InvertedIndexWithTST {
         }
 
         List<Address> resultList = new ArrayList<>(resultSet != null ? resultSet : Collections.emptySet());
+        resultList.sort(Comparator.naturalOrder());
         if (maxSuggestions > 0 && resultList.size() > maxSuggestions) {
             resultList = resultList.subList(0, maxSuggestions);
         }
