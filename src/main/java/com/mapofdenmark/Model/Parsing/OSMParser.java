@@ -115,6 +115,7 @@ public class OSMParser extends OSMContentHandler {
         ContentWrapper.setBound(mapBound);
         ContentWrapper.setEnumMap(KDtreemap);
         ContentWrapper.setBoundaryMap(boundaryKDTreeMap);
+        ContentWrapper.setInvertedIndexMap(InvertedIndexMap);
         reader.setFinished(true);
     }
 
@@ -387,7 +388,10 @@ public class OSMParser extends OSMContentHandler {
 
                 }
                 case "addr:postcode" -> {
-
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    currentAddress.setPostalCode(value);
                 }
                 case "addr:housenumber" -> {
                     if (currentAddress == null) {

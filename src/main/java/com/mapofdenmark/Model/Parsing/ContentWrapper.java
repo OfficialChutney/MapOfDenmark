@@ -3,6 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -13,6 +14,7 @@ public class ContentWrapper {
     private static Bound bound;
     private static ArrayList<Address> addresses;
     private static EnumMap<ElementTypes, KDTree<Way>> boundaryMap;
+    private static InvertedIndexWithTST invertedIndexWithTST;
 
     public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -22,8 +24,8 @@ public class ContentWrapper {
         return bound;
     }
 
-    public static ArrayList<Address> getAddresses() {
-        return addresses;
+    public static InvertedIndexWithTST getInvertedIndexMap() {
+        return invertedIndexWithTST;
     }
 
     public static void setEnumMap(EnumMap<ElementTypes, KDTree<Way>> enumMap) {
@@ -34,8 +36,8 @@ public class ContentWrapper {
         ContentWrapper.bound = bound;
     }
 
-    public static void setAddresses(ArrayList<Address> addresses) {
-        ContentWrapper.addresses = addresses;
+    public static void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
+        ContentWrapper.invertedIndexWithTST = invertedIndexWithTST;
     }
 
     public static void setBoundaryMap(EnumMap<ElementTypes, KDTree<Way>> boundaryMap) {

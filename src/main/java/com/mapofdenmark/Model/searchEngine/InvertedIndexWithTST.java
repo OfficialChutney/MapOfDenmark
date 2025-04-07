@@ -33,6 +33,9 @@ public class InvertedIndexWithTST {
            if (address.getHouseNumber() != null) {
                tokens.add(address.getHouseNumber());
            }
+           if (address.getPostalCode() != null) {
+               tokens.add(address.getPostalCode());
+           }
 
         return tokens;
     }

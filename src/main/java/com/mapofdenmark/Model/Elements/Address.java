@@ -7,12 +7,13 @@ public class Address extends Point2D.Float {
     private String city;
     private String street;
     private String houseNumber;
+    private String postalCode;
 
     public Address(){
 
     }
 
-    public Address(String city, String street, String houseNumber, Point2D location) {
+    public Address(String city, String street, String houseNumber, String postalCode , Point2D location) {
         this.city = city;
         this.street = street;
         this.houseNumber = houseNumber;
@@ -33,7 +34,7 @@ public class Address extends Point2D.Float {
 
     @Override
     public String toString() {
-        return houseNumber + " " + street + ", " + city;
+        return street + " " + houseNumber + ", " + city + " " + postalCode;
     }
 
     public void setHouseNumber(String houseNumber) {
@@ -46,6 +47,14 @@ public class Address extends Point2D.Float {
 
     public void setCity(String city) {
         this.city = city;
+    }
+
+    public void setPostalCode(String postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public String getPostalCode() {
+        return postalCode;
     }
 
     @Override
@@ -62,4 +71,6 @@ public class Address extends Point2D.Float {
     public int hashCode() {
         return Objects.hash(city, street, houseNumber);
     }
+
+
 }

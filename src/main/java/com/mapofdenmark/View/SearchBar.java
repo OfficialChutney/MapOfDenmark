@@ -1,5 +1,6 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.searchEngine.SearchComparator;
 import javafx.scene.control.ListView;
@@ -34,27 +35,22 @@ public class SearchBar {
     }
 
     private void updateSearchResults(String input){
-        /*
+        listView.getItems().clear();
         if (input.isEmpty()) {
-            listView.getItems().clear();
             selectedAddress = null;
             listView.setVisible(false);
             listView.setManaged(false);
             return;
         }
 
-        int index = Collections.binarySearch(sortedAddresses, input, new SearchComparator());
-        if (index < 0) index = -(index + 1); // Convert negative index to insertion point
+
 
         // Collect first 10 matching results
-        List<String> results = sortedAddresses.stream()
-                .skip(index)
-                .map(Address::getAddress)
-                .filter(address -> address.toLowerCase().startsWith(input.toLowerCase()))
-                .limit(5)
-                .collect(Collectors.toList());
+        List<Address> results = ContentWrapper.getInvertedIndexMap().autoCompleteSearch(input, 5);
 
-        listView.getItems().setAll(results);
+        for (Address address : results) {
+            listView.getItems().add(address.toString());
+        }
 
         listView.setVisible(true);
         listView.setManaged(true);
@@ -68,7 +64,6 @@ public class SearchBar {
             }
         });
 
-    */
     }
 
 
