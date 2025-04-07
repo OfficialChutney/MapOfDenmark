@@ -222,9 +222,11 @@ public class OSMParser extends OSMContentHandler {
 
                 if (isHighway) {
 
+                    /*
                     Intersection i;
                     int intersectionCounter = 0;
                     ArrayList<Intersection> intersections = new ArrayList<>();
+
 
                     for (Node node : currentWay.getNodes()) {
                         if (node.getLinkCounter() > 1) {
@@ -233,13 +235,15 @@ public class OSMParser extends OSMContentHandler {
                             if (intersectionCounter > 0) {
                                 long rgetSomeID = 0; //I dont really know which id to use currently
                                 double weight = 0; // where does the weight come from?=
-                                graph.addEdge(new Road(rgetSomeID, intersections.get(intersectionCounter-1), intersections.get(intersectionCounter), weight));
+                                graph.addEdge(new Road(rgetSomeID, intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight));
                             }
                             intersectionCounter++;
-                }
-            }
 
 
+                        }
+                    }
+
+                     */
                 } else {
                     enumMap.get(elementType).add(currentWay);
                 }
