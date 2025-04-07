@@ -19,12 +19,14 @@ public class Way implements KDItem {
     protected long id;
     protected String name;
     protected Bound bound;
+    protected ArrayList<Long> nodeList;
 
     public Way(long id) {
         this.id = id;
         nodes = null;
         name = null;
         this.bound = new Bound();
+        nodeList = new ArrayList<>();
     }
 
 
@@ -100,6 +102,14 @@ public class Way implements KDItem {
     public void updateBound(Point2D.Float node) {
         bound.setLon(node.x);
         bound.setLat(node.y);
+    }
+
+    public void addIDs (long id) {
+        nodeList.add(id);
+    }
+
+    public ArrayList<Long> getIDs() {
+        return nodeList;
     }
 
     @Override

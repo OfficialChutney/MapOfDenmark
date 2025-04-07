@@ -5,12 +5,11 @@ import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
 
-public class Road extends Way implements Comparable<Road> {
+public class Road implements Comparable<Road> {
     private Intersection v, w;
     private final double weight;
 
-    public Road(Long id, Intersection v, Intersection w, double weight) {
-        super(id);
+    public Road(Intersection v, Intersection w, double weight) {
         this.v = v;
         this.w = w;
         this.weight = weight;

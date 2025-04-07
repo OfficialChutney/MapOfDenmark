@@ -35,7 +35,7 @@ public class Pathfinder {
                 distTo[w] = distTo[i] + road.getWeight();
                 roadTo[w] = road;
                 if (pq.contains(w)) pq.change(w, distTo[w]);
-                else               pq.insert(w, distTo[w]);
+                else                pq.insert(w, distTo[w]);
             }
         }
     }
