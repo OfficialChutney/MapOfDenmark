@@ -21,7 +21,8 @@ public enum ElementTypes {
     LANDUSE_ALLOTMENTS(Color.web("C9E1BF"),1),		// Kolonihaver
     LANDUSE_CONSTRUCTION(Color.web("C7C7B4"),1),		// Byggeplads.
     LANDUSE_RAILWAY(Color.web("EBDBE8"),1),    		// Tog-område
-    LANDUSE_FARMLAND(Color.web("EEF0D5"),1),			// Landbrug.
+    LANDUSE_FARMLAND(Color.web("EEF0D5"),1),
+    LANDUSE_FARMYARD(Color.web("#ff0026"),16),	// Landbrug.
 
     // Leisure:
     LEISURE_STADIUM(Color.web("85DBBA"),1),			// Stadion

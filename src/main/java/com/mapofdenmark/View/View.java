@@ -19,6 +19,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 
+import java.util.List;
+
 public class View {
 
     Affine trans = new Affine();
@@ -90,7 +92,16 @@ public class View {
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 
-            for (Way way : kdTree.getItems()) {
+
+            Bound testBound = new Bound();
+            testBound.setLat(-55.156802F);
+            testBound.setLon(14.826884F*(-0.56F));
+            testBound.setLat(-55.108978F);
+            testBound.setLon(14.964640F*(-0.56F));
+
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+            for (Way way : visibleWays) {
                 way.draw(gc, bound, color);
             }
 
@@ -166,11 +177,13 @@ public class View {
     public Bound getCurrentBound() {
         Bound screenBound = new Bound();
 
-        screenBound.setLon((float)canvasToLatLon(0,0).getX());
-        screenBound.setLon((float)canvasToLatLon(canvas.getWidth(),0).getX());
+        float padding = 0;
 
-        screenBound.setLon((float)canvasToLatLon(0,0).getY());
-        screenBound.setLon((float)canvasToLatLon(0,canvas.getHeight()).getY());
+        screenBound.setLon((float)canvasToLatLon(0 + (padding * 1.5),0).getX());
+        screenBound.setLon((float)canvasToLatLon(canvas.getWidth() - (padding * 1.5),0).getX());
+
+        screenBound.setLat((float)canvasToLatLon(0,0 + padding).getY());
+        screenBound.setLat((float)canvasToLatLon(0,canvas.getHeight() - padding).getY());
 
         return screenBound;
     }
@@ -186,16 +199,16 @@ public class View {
 
             // Now convert to geographic coordinates
             double scale = 640;
-            double offsetX = (canvas.getWidth() - ((bound.getMaxLon() / 0.56) - (bound.getMinLon()) / 0.56) * scale) / 2;
-            double offsetY = (canvas.getHeight() - (-bound.getMaxLat() - (-bound.getMinLat())) * scale) / 2;
+            double offsetX = (canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
+            double offsetY = (canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
             // Reverse the X conversion
             double normalizedX = (baseCoords.getX() - offsetX) / scale;
-            double longitude = -((bound.getMaxLon() / 0.56) - normalizedX * ((bound.getMaxLon() / 0.56) - (bound.getMinLon()) / 0.56));
+            double longitude = bound.getMaxLon() - normalizedX * (bound.getMaxLon() - bound.getMinLon());
 
             // Reverse the Y conversion
             double normalizedY = (baseCoords.getY() - offsetY) / scale;
-            double latitude = -bound.getMinLat() + normalizedY * (-bound.getMaxLat() - (-bound.getMinLat()));
+            double latitude = bound.getMinLat() + normalizedY * (bound.getMaxLat() - bound.getMinLat());
 
             //(-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
 

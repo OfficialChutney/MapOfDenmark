@@ -380,6 +380,7 @@ public class OSMParser extends OSMContentHandler {
                     case "allotments" -> elementType = ElementTypes.LANDUSE_ALLOTMENTS;
                     case "construction" -> elementType = ElementTypes.LANDUSE_CONSTRUCTION;
                     case "railway" -> elementType = ElementTypes.LANDUSE_RAILWAY;
+                    case "farmyard" -> elementType = ElementTypes.LANDUSE_FARMYARD;
                 }
             }
             case "natural" -> {
