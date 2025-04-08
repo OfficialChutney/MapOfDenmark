@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
@@ -16,8 +17,8 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
-    private ArrayList<Address> addressList = new ArrayList<>(3500000);
     private EnumMap<ElementTypes, List<Way>> boundaryMap;
+    private InvertedIndexWithTST InvertedIndexMap;
 
     private KDTree<Way> coastlines;
     private ArrayList<Point2D.Float> currentNodes;
@@ -54,6 +55,7 @@ public class OSMParser extends OSMContentHandler {
         currentNodes = new ArrayList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
         boundaryMap = new EnumMap<>(ElementTypes.class);
+        InvertedIndexMap = new InvertedIndexWithTST();
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
@@ -109,17 +111,11 @@ public class OSMParser extends OSMContentHandler {
         boundaryMap = null;
         enumMap = null;
 
-        long before = System.currentTimeMillis();
-
-        addressList.sort(Comparator.naturalOrder());
-        long time = System.currentTimeMillis() - before;
-        System.out.println("Time for sort is: " + time);
-
 
         ContentWrapper.setBound(mapBound);
         ContentWrapper.setEnumMap(KDtreemap);
         ContentWrapper.setBoundaryMap(boundaryKDTreeMap);
-        ContentWrapper.setAddresses(addressList);
+        ContentWrapper.setInvertedIndexMap(InvertedIndexMap);
         reader.setFinished(true);
     }
 
@@ -263,7 +259,7 @@ public class OSMParser extends OSMContentHandler {
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            addressList.add(currentAddress);
+            InvertedIndexMap.addAddress(currentAddress);
         }
 
 
@@ -395,7 +391,7 @@ public class OSMParser extends OSMContentHandler {
                     if (currentAddress == null) {
                         currentAddress = new Address();
                     }
-                    currentAddress.setPostcode(Integer.parseInt(value));
+                    currentAddress.setPostalCode(value);
                 }
                 case "addr:housenumber" -> {
                     if (currentAddress == null) {
@@ -408,6 +404,14 @@ public class OSMParser extends OSMContentHandler {
                         currentAddress = new Address();
                     }
                     currentAddress.setStreet(value);
+                }
+                case "addr:municipality" -> {
+                    if (currentAddress == null) {
+                        currentAddress = new Address();
+                    }
+                    if(currentAddress.getCity() == null) {
+                        currentAddress.setCity(value);
+                    }
                 }
                 case "name" -> name = value;
                 case "place" -> {

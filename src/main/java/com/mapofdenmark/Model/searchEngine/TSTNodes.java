@@ -1,6 +1,5 @@
 package com.mapofdenmark.Model.searchEngine;
 
-import java.awt.geom.Point2D;
 
 abstract class BaseTSTNode {
     char data;
@@ -18,10 +17,10 @@ class StandardTSTNode extends BaseTSTNode {
 }
 
 class TerminalTSTNode extends BaseTSTNode {
-    Point2D.Float location;
+    String token;
 
-    TerminalTSTNode(char data, Point2D.Float location) {
+    TerminalTSTNode(char data, String token) {
         super(data);
-        this.location = location;
+        this.token = token;
     }
 }
