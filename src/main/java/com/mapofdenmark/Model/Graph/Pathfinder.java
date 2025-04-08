@@ -4,6 +4,8 @@ import com.mapofdenmark.Model.ADT.OurMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.Intersection;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
 import java.util.PriorityQueue;

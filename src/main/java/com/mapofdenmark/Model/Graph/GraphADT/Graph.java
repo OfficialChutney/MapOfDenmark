@@ -1,13 +1,21 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
+import com.mapofdenmark.Model.KDTree.KDNode;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.Way;
+
 import java.util.HashMap;
+import java.util.List;
 
 public class Graph{
     private final int V;
     private int E;
     private Bag<Road>[] adj;
+    private KDTree<Way> highways;
 
-    public Graph(int V){
+    public Graph(int V, List<Way> highways){
+        this.highways = new KDNode<>(highways);
+
         this.V = V; this.E = 0;
         adj = (Bag<Road>[]) new Bag[V];
         for(int v=0; v<V; v++){
@@ -16,8 +24,7 @@ public class Graph{
     }
 
     public void addEdge(Road r){
-        String temp = r.from().getId() + "";
-        int i = Integer.parseInt(temp);
+        int i = r.from().getId();
         adj[i].add(r);
         E++;
     }

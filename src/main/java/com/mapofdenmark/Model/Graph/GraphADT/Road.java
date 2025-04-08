@@ -4,16 +4,19 @@ import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 
 public class Road implements Comparable<Road> {
     private Intersection v, w;
     private final double weight;
     private boolean car, bike, walk;
+    private List<Node> nodes;
 
-    public Road(Intersection v, Intersection w, double weight) {
+    public Road(Intersection v, Intersection w, double weight, List<Node> nodes) {
         this.v = v;
         this.w = w;
         this.weight = weight;
+        this.nodes = nodes;
 
         //Add method to see if road is walkable/driveable
         car = true;

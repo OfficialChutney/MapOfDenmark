@@ -13,8 +13,6 @@ public class Intersection {
     }
 
     public int getId() {
-        String temp = "" + node.getId();
-        int i = Integer.parseInt(temp);
-        return i;
+        return (int)node.getId();
     }
 }

@@ -25,6 +25,7 @@ public class OSMParser extends OSMContentHandler {
     private ArrayList<Point2D.Float> currentNodes;
     private Set<Long> southDenmarkIDs;
     private Set<Long> southSlesvigIDs;
+    private List<Way> highWays;
 
     private final float lonFactor = -0.56F;
     private boolean isHighway;
@@ -56,6 +57,7 @@ public class OSMParser extends OSMContentHandler {
         ways = new HashMap<>();
         relations = new HashMap<>();
         currentNodes = new ArrayList<>();
+        highWays = new LinkedList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
         southDenmarkIDs = new HashSet<>(Set.of(29411790L, 429676089L, 98996463L, 98996462L, 1052245273L, 98996430L, 83742472L, 142502646L, 98890407L, 98890322L, 153438570L, 71556426L, 71536305L, 71536303L, 464340787L, 71744725L, 71054714L));
         southSlesvigIDs = new HashSet<>();
@@ -82,6 +84,49 @@ public class OSMParser extends OSMContentHandler {
                 KDtreemap.put(values, new KDNode<>(items));
             }
         }
+
+        int v = 0;
+        for (Way way : highWays) {
+            v+=2;
+
+            for (int i = 1; i < way.getNodes().length -1 ; i++) {
+                Node n = (Node) way.getNodes()[i];
+                if(n.getLinkCounter() > 1) {
+                    v++;
+                }
+            }
+        }
+
+        graph = new Graph(v, highWays);
+
+        for (Way highway : highWays) {
+
+            int intersectionCounter = 0;
+            ArrayList<Intersection> intersections = new ArrayList<>();
+            ArrayList<Node> nodes = new ArrayList<>();
+
+            for (Point2D.Float node : highway.getNodes()) {
+                Node n = (Node) node;
+                nodes.add(n);
+            }
+            int start = 0;
+            int end = 0;
+            for (Node node : nodes) {
+                if (node.getLinkCounter() > 1) {
+                    intersections.add(new Intersection(node));
+
+                    if (intersectionCounter > 0) {
+                        double weight = maxSpeed; //currentWay.maxSpeed;
+                        graph.addEdge(new Road(intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight, nodes.subList(start, end+1)));
+                        start = end;
+                    }
+                    end++;
+                    intersectionCounter++;
+                }
+            }
+
+        }
+
 
         enumMap = null;
 
@@ -159,7 +204,7 @@ public class OSMParser extends OSMContentHandler {
                             currentRelation.addMember(way, role);
                             updateBound(way);
 
-                            if(currentRelation.getID() == 17268051L) {
+                            if (currentRelation.getID() == 17268051L) {
                                 southSlesvigIDs.add(way.getID());
                             }
 
@@ -221,35 +266,11 @@ public class OSMParser extends OSMContentHandler {
         if (elementType != null) {
             if (currentWay != null) {
 
+                enumMap.get(elementType).add(currentWay);
+
                 if (isHighway) {
-
-                    Intersection i;
-                    int intersectionCounter = 0;
-                    ArrayList<Intersection> intersections = new ArrayList<>();
-                    ArrayList<Node> nodes = new ArrayList<>();
-
-                    for (long l : currentWay.getIDs()) {
-                        Node n = nodeStorage.get(l);
-                        nodes.add(n);
-                    }
-
-                    for (Node node : nodes) {
-                        if (node.getLinkCounter() > 1) {
-                            intersections.add(new Intersection(node));
-
-                            if (intersectionCounter > 0) {
-                                double weight = 0; //currentWay.maxSpeed;
-                                graph.addEdge(new Road(intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight));
-                            }
-                            intersectionCounter++;
-                        }
-                    }
-
-
-                } else {
-                    enumMap.get(elementType).add(currentWay);
+                    highWays.add(currentWay);
                 }
-
 
             } else if (currentRelation != null) {
                 enumMap.get(elementType).add(currentRelation);
@@ -267,20 +288,20 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
-        if(currentWay != null && node != null) {
+        if (currentWay != null && node != null) {
             currentWay.updateBound(node);
         }
 
-        if(currentRelation != null) {
+        if (currentRelation != null) {
 
-            if(node != null) {
+            if (node != null) {
                 currentRelation.updateBound(node);
             }
 
-            if(way != null) {
+            if (way != null) {
                 currentRelation.updateBound(way);
             }
-            if(relation != null) {
+            if (relation != null) {
                 currentRelation.updateBound(relation);
             }
         }
@@ -306,7 +327,7 @@ public class OSMParser extends OSMContentHandler {
             if (way.getFirstNode() == way.getLastNode()) {
                 connected.add(way);
             } else {
-                if(!southSlesvigIDs.contains(way.getID()) || southDenmarkIDs.contains(way.getID())) {
+                if (!southSlesvigIDs.contains(way.getID()) || southDenmarkIDs.contains(way.getID())) {
                     unconnected.add(way);
                 }
             }
@@ -337,7 +358,7 @@ public class OSMParser extends OSMContentHandler {
             //System.out.println("Binary search complete. Took: " + (System.currentTimeMillis() - timeBefore) + " ms");
             if (backSorted.get(backIndex) != prevWay) {
                 for (int i = 0; i < backSorted.size(); i++) {
-                    if(backSorted.get(i).getID() == prevWay.getID()) {
+                    if (backSorted.get(i).getID() == prevWay.getID()) {
                         backSorted.remove(i);
                         break;
                     }
@@ -436,8 +457,8 @@ public class OSMParser extends OSMContentHandler {
 
     public void setTagInfo(String key, String value) {
 
-        if(currentWay != null) {
-            if(southDenmarkIDs.contains(currentWay.getID())) {
+        if (currentWay != null) {
+            if (southDenmarkIDs.contains(currentWay.getID())) {
                 elementType = ElementTypes.NATURAL_COASTLINE;
                 return;
             }
