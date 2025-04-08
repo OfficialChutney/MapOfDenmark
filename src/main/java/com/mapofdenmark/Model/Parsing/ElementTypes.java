@@ -3,20 +3,10 @@ package com.mapofdenmark.Model.Parsing;
 import javafx.scene.paint.Color;
 
 public enum ElementTypes {
-    // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),6),    // Motorvej
-    HIGHWAY_TRUNK(Color.web("FBC0AC"),  6),       // Motor-trafikvej.
-    HIGHWAY_PRIMARY(Color.web("FDD7A1"),15),
-    HIGHWAY_SECONDARY(Color.web("F6FABB"),15),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15),
-    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),15), // Vej i beboerområde.
-    HIGHWAY_CYCLEWAY(Color.web("5352FA"),15),	// Cykelsti.
-    HIGHWAY_FOOTWAY(Color.web("F99A8F"),15),	// Gangsti.
-    HIGHWAY_SERVICE(Color.web("FEFEFE"),15),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),15),	// Udefineret vej
-    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15), // Mindre veje, ikke det samme som undefined
-    PEDESTRIAN_AREA(Color.web("DDDDE9"),15),	// Gå-gade-område
-    HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15),	// Gå-gade
+    // Boundary:
+    BOUNDARY_ISLAND(Color.web("#eff6be"),1),
+    BOUNDARY_ISLET(Color.web("DE43CE"),1),
+    BOUNDARY_JYLLAND(Color.web("DE43CE"),1),
 
     // Landuse:
     LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),1),		// Beboelsesområde
@@ -39,12 +29,6 @@ public enum ElementTypes {
     LEISURE_PLAYGROUND(Color.web("ADD19E"),1),			// Legeplads.
     LEISURE_SPORT(Color.web("DBF7DE"),1),				// Sportsareal.
 
-    // Building:
-    BUILDING_BUILDING(Color.web("D8CFC8"),1), 			// Bygning.
-    BUILDING_SCHOOL(Color.web("D9D0C9"),1),	        // Skole
-    BUILDING_TRAIN_STATION(Color.web("DDDDE8"),1),		// Togstation.
-    BUILDING_ROOF(Color.web("D8CFC8"),1),				// Tag
-
     // Natural:
     NATURAL_WATER(Color.web("AAD3DF"),1),				// Almindeligt vand.
     NATURAL_COASTLINE(Color.web("FFF1BA"),0), 			// Kystlinje.
@@ -62,23 +46,43 @@ public enum ElementTypes {
     MAN_MADE_EMBANKMENT(Color.web("B8B8B8"),1),   		// Dæmning
     MAN_MADE_BRIDGE(Color.web("B8B8B8"),1),            // Bro
 
+    // Place:
+    PLACE_CITY(Color.web("DCDCDC"),1),				// En storby
+    PLACE_TOWN(Color.web("DCDCDC"),1),				// En by
+    PLACE_SUBURB(Color.web("DCDCDC"),1),			// En forstad,
+    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),1),	// Et nabolag
+
     // Waterway:
     WATERWAY_WATER_STREAM(Color.web("AAD3DF"),1),		// Bæk.
     WATERWAY_WATER_RIVER(Color.web("AAD3DF"),1),		// Flod.
+
+    // Building:
+    BUILDING_BUILDING(Color.web("D8CFC8"),15), 			// Bygning.
+    BUILDING_SCHOOL(Color.web("D9D0C9"),15),	        // Skole
+    BUILDING_TRAIN_STATION(Color.web("DDDDE8"),15),		// Togstation.
+    BUILDING_ROOF(Color.web("D8CFC8"),15),				// Tag
 
     // Railway:
     RAILWAY_RAIL(Color.web("999794"),1),				// Intercity tog (vidst nok).
     RAILWAY_LIGHT_RAIL(Color.web("999794"),1),			// S-tog, og lignende tog
     RAILWAY_PLATFORM(Color.web("999794"),1),			// Tog-perron
 
-    // Place:
-    PLACE_CITY(Color.web("DCDCDC"),1),				// En storby
-    PLACE_TOWN(Color.web("DCDCDC"),1),				// En by
-    PLACE_SUBURB(Color.web("DCDCDC"),1),			// En forstad,
-    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),1),	// Et nabolag
-    BOUNDARY_ISLAND(Color.web("#DE43CE"),1),
-    BOUNDARY_ISLET(Color.web("DE43CE"),1),
-    BOUNDARY_JYLLAND(Color.web("DE43CE"),1);
+
+    // Highway:
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),6),    // Motorvej
+    HIGHWAY_TRUNK(Color.web("FBC0AC"),  6),       // Motor-trafikvej.
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),15),
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),15),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15),
+    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16), // Vej i beboerområde.
+    HIGHWAY_CYCLEWAY(Color.web("5352FA"),15),	// Cykelsti.
+    HIGHWAY_FOOTWAY(Color.web("F99A8F"),15),	// Gangsti.
+    HIGHWAY_SERVICE(Color.web("FEFEFE"),15),	// Serviceveje
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),14),	// Udefineret vej
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15), // Mindre veje, ikke det samme som undefined
+    PEDESTRIAN_AREA(Color.web("DDDDE9"),16),	// Gå-gade-område
+    HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),16);	// Gå-gade
+
 
     // Ikke i brug lige nu, af forskellige grunde
     //ROUTE_FERRY,		// Færgeroute.

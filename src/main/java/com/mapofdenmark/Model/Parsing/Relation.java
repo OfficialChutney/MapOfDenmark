@@ -223,4 +223,5 @@ public class Relation extends Way implements KDItem {
     public ArrayList<Way> getOuter() {
         return outer;
     }
+
 }

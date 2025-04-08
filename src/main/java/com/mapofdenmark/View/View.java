@@ -62,7 +62,7 @@ public class View {
         canvas.heightProperty().addListener(e -> redraw());
 
         //draw once
-        gc.setFill(Color.WHITE);
+        gc.setFill(Color.web("#b5fbf6"));
         redraw();
 
         //stage setup
@@ -80,25 +80,29 @@ public class View {
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
+        // coastline
+        KDTree<Way> borderKDTree = ContentWrapper.getBoundaryMap().get(ElementTypes.BOUNDARY_ISLAND);
 
-            //if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor))) continue;
+        Color coastLineColor = ElementTypes.BOUNDARY_ISLAND.color;
+        for(Way way : borderKDTree.getItems()) {
+            way.draw(gc,bound, coastLineColor);
+        }
 
+        // all else based on enum rækkefølge
+        for (ElementTypes elementType : ElementTypes.values()) {
+
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
 
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 
             for (Way way : kdTree.getItems()) {
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color);
-                }
+                way.draw(gc, bound, color);
             }
 
         }
 
-        gc.setFill(Color.WHITE);
+        gc.setFill(Color.web("#b5fbf6"));
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), canvas.getWidth());
 
     }
@@ -112,7 +116,7 @@ public class View {
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
             double tempTotalZoom = totalZoomFactor * zoomFactor;
-            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 18 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 9) {
+            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 19 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 8) {
                 return;
             }
             totalZoomFactor = tempTotalZoom;
@@ -135,7 +139,9 @@ public class View {
 
     // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
     public int getZoomLevel(double currentZoomLevel) {
-        if (currentZoomLevel <= 1) {
+        if(currentZoomLevel <= 0.5){
+            return 19;
+        } else if (currentZoomLevel <= 1) {
             return 18;
         } else if (currentZoomLevel <= 2) {
             return 17;
@@ -153,8 +159,10 @@ public class View {
             return 11;
         } else if (currentZoomLevel <= 400) {
             return 10;
-        } else {
+        } else if (currentZoomLevel <= 800){
             return 9;
+        } else{
+            return 8;
         }
 
     }
