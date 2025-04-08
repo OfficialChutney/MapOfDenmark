@@ -200,8 +200,6 @@ public class OSMParser extends OSMContentHandler {
                 setTagInfo(key, value);
             }
         }
-
-
     }
 
     @Override
