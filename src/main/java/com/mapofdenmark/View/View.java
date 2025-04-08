@@ -108,7 +108,7 @@ public class View {
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
             double tempTotalZoom = totalZoomFactor * zoomFactor;
-            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 19 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 8) {
+            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 20 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 8) {
                 return;
             }
             totalZoomFactor = tempTotalZoom;
@@ -131,7 +131,9 @@ public class View {
 
     // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
     public int getZoomLevel(double currentZoomLevel) {
-        if(currentZoomLevel <= 0.5){
+        if(currentZoomLevel <= 0.25){
+            return 20;
+        } else if(currentZoomLevel <= 0.5){
             return 19;
         } else if (currentZoomLevel <= 1) {
             return 18;

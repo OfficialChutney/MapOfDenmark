@@ -215,7 +215,7 @@ public class OSMParser extends OSMContentHandler {
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
 
-            if(multipolygon || boundary != null) {
+            if (multipolygon || boundary != null) {
                 currentRelation.sort();
             }
         }
@@ -230,18 +230,13 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-
-
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             addressList.add(currentAddress);
         }
 
-
         clearValues();
-
-
     }
 
 
@@ -495,7 +490,7 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
             case "type" -> {
-                switch(value) {
+                switch (value) {
                     case "multipolygon" -> multipolygon = true;
                 }
             }
