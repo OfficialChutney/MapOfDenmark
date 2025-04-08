@@ -4,19 +4,19 @@ import javafx.scene.paint.Color;
 
 public enum ElementTypes {
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),1),    // Motorvej
-    HIGHWAY_TRUNK(Color.web("FBC0AC"),1),       // Motor-trafikvej.
-    HIGHWAY_PRIMARY(Color.web("FDD7A1"),1),
-    HIGHWAY_SECONDARY(Color.web("F6FABB"),1),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),1),
-    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),1), // Vej i beboerområde.
-    HIGHWAY_CYCLEWAY(Color.web("5352FA"),1),	// Cykelsti.
-    HIGHWAY_FOOTWAY(Color.web("F99A8F"),1),	// Gangsti.
-    HIGHWAY_SERVICE(Color.web("FEFEFE"),1),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),1),	// Udefineret vej
-    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),1), // Mindre veje, ikke det samme som undefined
-    PEDESTRIAN_AREA(Color.web("DDDDE9"),1),	// Gå-gade-område
-    HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),1),	// Gå-gade
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),6),    // Motorvej
+    HIGHWAY_TRUNK(Color.web("FBC0AC"),  6),       // Motor-trafikvej.
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),15),
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),15),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15),
+    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),15), // Vej i beboerområde.
+    HIGHWAY_CYCLEWAY(Color.web("5352FA"),15),	// Cykelsti.
+    HIGHWAY_FOOTWAY(Color.web("F99A8F"),15),	// Gangsti.
+    HIGHWAY_SERVICE(Color.web("FEFEFE"),15),	// Serviceveje
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),15),	// Udefineret vej
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15), // Mindre veje, ikke det samme som undefined
+    PEDESTRIAN_AREA(Color.web("DDDDE9"),15),	// Gå-gade-område
+    HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15),	// Gå-gade
 
     // Landuse:
     LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),1),		// Beboelsesområde
@@ -47,7 +47,7 @@ public enum ElementTypes {
 
     // Natural:
     NATURAL_WATER(Color.web("AAD3DF"),1),				// Almindeligt vand.
-    NATURAL_COASTLINE(Color.web("FFF1BA"),1), 			// Kystlinje.
+    NATURAL_COASTLINE(Color.web("FFF1BA"),0), 			// Kystlinje.
     NATURAL_SCRUB(Color.web("ADD19E"),1),				// Krat.
     NATURAL_WOOD(Color.web("ADD19E"),1),				// Træer
     NATURAL_WETLAND(Color.web("B3C6C9"),1),			// Vådområde.
