@@ -20,7 +20,6 @@ public class OSMParser extends OSMContentHandler {
     private EnumMap<ElementTypes, List<Way>> boundaryMap;
     private InvertedIndexWithTST InvertedIndexMap;
 
-    private KDTree<Way> coastlines;
     private ArrayList<Point2D.Float> currentNodes;
     private ElementTypes boundary;
     private final float lonFactor = -0.56F;
@@ -40,6 +39,7 @@ public class OSMParser extends OSMContentHandler {
     private final OSMReader reader;
     private Bound mapBound;
     private Address currentAddress;
+    private boolean multipolygon;
 
 
     public OSMParser(OSMReader reader) {
@@ -59,16 +59,7 @@ public class OSMParser extends OSMContentHandler {
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
-
-            if (values.name().startsWith("BOUNDARY_")) {
-
-                boundaryMap.put(values, new ArrayList<>());
-
-            } else {
-                enumMap.put(values, new ArrayList<>());
-
-            }
-
+            enumMap.put(values, new ArrayList<>());
         }
 
         System.out.println("Starting parsing");
@@ -80,41 +71,23 @@ public class OSMParser extends OSMContentHandler {
         clearValues();
         clean();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
-        EnumMap<ElementTypes, KDTree<Way>> boundaryKDTreeMap = new EnumMap<>(ElementTypes.class);
 
 
         for (ElementTypes values : ElementTypes.values()) {
-            if (!values.name().startsWith("BOUNDARY_")) {
 
-                List<Way> items = enumMap.get(values);
-                enumMap.remove(values);
-                if (!items.isEmpty()) {
-                    KDTree<Way> tree = new KDNode<>(items);
-                    if(values == ElementTypes.NATURAL_COASTLINE) {
-                        coastlines = tree;
-                    }
-                    KDtreemap.put(values, tree);
-                }
+            List<Way> items = enumMap.get(values);
+            enumMap.remove(values);
+            if (!items.isEmpty()) {
+                KDtreemap.put(values, new KDNode<>(items));
             }
+
         }
 
-        ElementTypes[] boundaries = {ElementTypes.BOUNDARY_ISLAND, ElementTypes.BOUNDARY_ISLET, ElementTypes.BOUNDARY_JYLLAND};
-
-        for (ElementTypes boundary : boundaries) {
-            List<Way> items = fixBoundaries(boundaryMap.get(boundary));
-            if(!items.isEmpty()) {
-                boundaryKDTreeMap.put(boundary,new KDNode<>(items));
-            }
-        }
-
-
-        boundaryMap = null;
         enumMap = null;
 
 
         ContentWrapper.setBound(mapBound);
         ContentWrapper.setEnumMap(KDtreemap);
-        ContentWrapper.setBoundaryMap(boundaryKDTreeMap);
         ContentWrapper.setInvertedIndexMap(InvertedIndexMap);
         reader.setFinished(true);
     }
@@ -228,6 +201,7 @@ public class OSMParser extends OSMContentHandler {
         backwardDirection = true;
         forwardDirection = true;
         currentAddress = null;
+        multipolygon = false;
 
     }
 
@@ -236,7 +210,14 @@ public class OSMParser extends OSMContentHandler {
             currentWay.addNodes(currentNodes);
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
+
+            if (multipolygon || boundary != null) {
+                currentRelation.sort();
+            }
         }
+
+        elementType = (boundary != null) ? boundary : elementType;
+
         if (elementType != null) {
             if (currentWay != null) {
                 enumMap.get(elementType).add(currentWay);
@@ -245,25 +226,13 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        if (boundary != null) {
-            if (currentWay != null) {
-                boundaryMap.get(boundary).add(currentWay);
-            } else if (currentRelation != null) {
-                boundaryMap.get(boundary).add(currentRelation);
-            }
-        }
-
-
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             InvertedIndexMap.addAddress(currentAddress);
         }
 
-
         clearValues();
-
-
     }
 
 
@@ -299,78 +268,6 @@ public class OSMParser extends OSMContentHandler {
 
     public void updateBound(Relation relation) {
         updateBound(null, null, relation);
-    }
-
-    public List<Way> fixBoundaries(List<Way> boundaries) {
-        List<Way> newBoundaries = new ArrayList<>(boundaries.size());
-        for (Way way : boundaries) {
-            if (way instanceof Relation r) {
-                newBoundaries.addAll(fixUnconnectedBoundaries(r));
-            } else {
-                newBoundaries.add(way);
-            }
-        }
-
-        return newBoundaries;
-
-    }
-
-    public List<Way> fixUnconnectedBoundaries(Relation relation) {
-
-        System.out.println("Trying to fix: " + relation.name);
-
-        List<Way> connected = new ArrayList<>();
-
-        Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
-
-        List<Way> boundaryWays = relation.getOuter(); //Get the ways from the boundary relation
-
-        FrontSortComparator fsc = new FrontSortComparator();
-
-        boundaryWays.sort(fsc);
-
-        while (!boundaryWays.isEmpty()) {
-            Way prevWay = boundaryWays.getFirst(); // Get the first way. The starting way.
-            boundaryWays.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
-            KDTree<Way> boundaryTree = new KDNode<>(boundaryWays); //New KD Tree of the ways of the relation.
-            ArrayList<Point2D.Float> nodes = new ArrayList<>(Arrays.asList(prevWay.getNodes())); // Add all nodes from the starting way
-
-            boolean checkLastNode = true; //Wether or not the match of the node was found on the first or last node.
-            while (nodes.getFirst() != nodes.getLast()) {
-                Point2D.Float nodeToCheck = (checkLastNode) ? prevWay.getLastNode() : prevWay.getFirstNode();
-                Way checkingWay = boundaryTree.nearestNonDuplicate(nodeToCheck, checked);
-
-                if (nodeToCheck == checkingWay.getFirstNode()) {
-                    for (int i = 1; i < checkingWay.nodes.length; i++) {
-                        nodes.add(checkingWay.getNodes()[i]);
-                    }
-                    checkLastNode = true;
-                } else if (nodeToCheck == checkingWay.getLastNode()) {
-                    for (int i = checkingWay.nodes.length - 1; i >= 0; i--) {
-                        nodes.add(checkingWay.getNodes()[i]);
-                    }
-                    checkLastNode = false;
-                } else {
-                    throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString());
-                }
-
-                int index = Collections.binarySearch(boundaryWays, checkingWay, fsc);
-                if(index >= 0) {
-                    boundaryWays.remove(checkingWay);
-                }
-
-                checked.add(checkingWay);
-                prevWay = checkingWay;
-            }
-
-            Way way = new Way(relation.getID());
-            way.addNodes(nodes);
-            way.updateBound();
-            connected.add(way);
-        }
-
-        return connected;
-
     }
 
 
@@ -492,9 +389,9 @@ public class OSMParser extends OSMContentHandler {
                     case "wetland" -> elementType = ElementTypes.NATURAL_WETLAND;
                     case "sand" -> elementType = ElementTypes.NATURAL_SAND;
                     case "peninsula" -> {
-                        if(currentRelation != null) {
-                            if(currentRelation.name != null) {
-                                if(currentRelation.name.equals("Jylland")) {
+                        if (currentRelation != null) {
+                            if (currentRelation.name != null) {
+                                if (currentRelation.name.equals("Jylland")) {
                                     boundary = ElementTypes.BOUNDARY_JYLLAND;
                                 }
                             }
@@ -527,10 +424,10 @@ public class OSMParser extends OSMContentHandler {
                 switch (value) {
                     case "islet" -> boundary = ElementTypes.BOUNDARY_ISLET;
                     case "island" -> {
-                        if(currentRelation != null) {
-                            if(currentRelation.name == null) {
+                        if (currentRelation != null) {
+                            if (currentRelation.name == null) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
-                            } else if(!currentRelation.name.equals("Vendsyssel-Thy")) {
+                            } else if (!currentRelation.name.equals("Vendsyssel-Thy")) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
                             }
                         }
@@ -562,7 +459,7 @@ public class OSMParser extends OSMContentHandler {
             case "name" -> {
                 name = value;
                 if (currentWay != null) currentWay.setName(value);
-                if(currentRelation != null) currentRelation.setName(value);
+                if (currentRelation != null) currentRelation.setName(value);
             }
             case "maxspeed" -> {
                 try {
@@ -594,6 +491,11 @@ public class OSMParser extends OSMContentHandler {
                 switch (value) {
                     case "none" -> isWalkable = false;
                     case "both", "right", "left" -> isWalkable = true;
+                }
+            }
+            case "type" -> {
+                switch (value) {
+                    case "multipolygon" -> multipolygon = true;
                 }
             }
         }

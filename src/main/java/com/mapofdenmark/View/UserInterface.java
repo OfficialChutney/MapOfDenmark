@@ -152,7 +152,6 @@ public class UserInterface {
             }
         }
 
-        // Draw the scale bar in bottom-left corner
         double margin = 20;
         double scaleLengthPixels = scaleLengthKm * pixelsPerKm;
 
