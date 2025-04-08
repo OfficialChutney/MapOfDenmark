@@ -28,7 +28,7 @@ public class SearchBar {
         listView.setPrefHeight(150);
         listView.setMaxHeight(118);
         listView.setMinHeight(50);
-        listView.setPrefWidth(100);
+        listView.setPrefWidth(120);
 
         listView.setVisible(false);
         listView.setManaged(false);
@@ -46,7 +46,7 @@ public class SearchBar {
 
 
         // Collect first 10 matching results
-        List<Address> results = ContentWrapper.getInvertedIndexMap().autoCompleteSearch(input, 5);
+        List<Address> results = ContentWrapper.getInvertedIndexMap().autoCompleteSearch(removeCommas(input), 5);
 
         for (Address address : results) {
             listView.getItems().add(address.toString());
@@ -70,6 +70,14 @@ public class SearchBar {
 
     public VBox getSearchBar() {
         return new VBox(5, searchField, listView);
+    }
+
+
+    public String removeCommas(String input) {
+        if (input == null) {
+            return null;
+        }
+        return input.replace(",", "");
     }
 
 
