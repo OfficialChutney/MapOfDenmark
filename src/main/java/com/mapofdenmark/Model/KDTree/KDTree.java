@@ -39,6 +39,8 @@ public abstract class KDTree<T extends KDItem> {
 
     public abstract List<T> rangeSearch(Bound bound, boolean removeNodesOutside);
 
+    public List<T> rangeSearch(Bound bound) { return rangeSearch(bound, false); }
+
     public List<T> rangeSearch(Way way, boolean removeNodesOutside) {
         return rangeSearch(way.getBound(), removeNodesOutside);
     }
