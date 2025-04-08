@@ -11,8 +11,8 @@ import java.awt.geom.Point2D;
 import java.util.*;
 
 public class Relation extends Way implements KDItem {
-    private ArrayList<Way> inner;
-    private ArrayList<Way> outer;
+    private List<Way> inner;
+    private List<Way> outer;
 
     public Relation(long id) {
         super(id);
@@ -215,12 +215,17 @@ public class Relation extends Way implements KDItem {
 
     }
 
+    public void sort() {
+        inner = ParserUtil.fixBoundaries(inner, this);
+        outer = ParserUtil.fixBoundaries(outer, this);
+    }
 
-    public ArrayList<Way> getInner() {
+
+    public List<Way> getInner() {
         return inner;
     }
 
-    public ArrayList<Way> getOuter() {
+    public List<Way> getOuter() {
         return outer;
     }
 

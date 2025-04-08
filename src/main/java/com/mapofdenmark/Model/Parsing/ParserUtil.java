@@ -8,38 +8,41 @@ import java.util.*;
 
 public class ParserUtil {
 
-    public static List<Way> fixBoundaries(List<Way> boundaries) {
+    public static List<Way> fixBoundaries(List<Way> boundaries, Relation relation) {
         List<Way> newBoundaries = new ArrayList<>(boundaries.size());
+        List<Way> unconnected = new ArrayList<>();
         for (Way way : boundaries) {
-            if (way instanceof Relation r) {
-                newBoundaries.addAll(fixUnconnectedBoundaries(r));
-            } else {
+            if(way.getFirstNode() == way.getLastNode()) {
                 newBoundaries.add(way);
+            } else {
+                unconnected.add(way);
             }
         }
+
+        newBoundaries.addAll(fixUnconnectedBoundaries(unconnected, relation.name));
 
         return newBoundaries;
 
     }
 
-    public static List<Way> fixUnconnectedBoundaries(Relation relation) {
+    public static List<Way> fixUnconnectedBoundaries(List<Way> ways, String name) {
 
-        System.out.println("Trying to fix: " + relation.name);
+        System.out.println("Trying to fix: " + name);
 
         List<Way> connected = new ArrayList<>();
 
         Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
 
-        List<Way> boundaryWays = relation.getOuter(); //Get the ways from the boundary relation
+        //Get the ways from the boundary relation
 
         FrontSortComparator fsc = new FrontSortComparator();
 
-        boundaryWays.sort(fsc);
+        ways.sort(fsc);
 
-        while (!boundaryWays.isEmpty()) {
-            Way prevWay = boundaryWays.getFirst(); // Get the first way. The starting way.
-            boundaryWays.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
-            KDTree<Way> boundaryTree = new KDNode<>(boundaryWays); //New KD Tree of the ways of the relation.
+        while (!ways.isEmpty()) {
+            Way prevWay = ways.getFirst(); // Get the first way. The starting way.
+            ways.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
+            KDTree<Way> boundaryTree = new KDNode<>(ways); //New KD Tree of the ways of the relation.
             ArrayList<Point2D.Float> nodes = new ArrayList<>(Arrays.asList(prevWay.getNodes())); // Add all nodes from the starting way
 
             boolean checkLastNode = true; //Wether or not the match of the node was found on the first or last node.
@@ -61,16 +64,16 @@ public class ParserUtil {
                     throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString());
                 }
 
-                int index = Collections.binarySearch(boundaryWays, checkingWay, fsc);
+                int index = Collections.binarySearch(ways, checkingWay, fsc);
                 if(index >= 0) {
-                    boundaryWays.remove(checkingWay);
+                    ways.remove(checkingWay);
                 }
 
                 checked.add(checkingWay);
                 prevWay = checkingWay;
             }
 
-            Way way = new Way(relation.getID());
+            Way way = new Way(prevWay.getID());
             way.addNodes(nodes);
             way.updateBound();
             connected.add(way);

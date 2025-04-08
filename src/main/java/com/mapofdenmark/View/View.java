@@ -80,14 +80,6 @@ public class View {
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        // coastline
-        KDTree<Way> borderKDTree = ContentWrapper.getBoundaryMap().get(ElementTypes.BOUNDARY_ISLAND);
-
-        Color coastLineColor = ElementTypes.BOUNDARY_ISLAND.color;
-        for(Way way : borderKDTree.getItems()) {
-            way.draw(gc,bound, coastLineColor);
-        }
-
         // all else based on enum rækkefølge
         for (ElementTypes elementType : ElementTypes.values()) {
 
