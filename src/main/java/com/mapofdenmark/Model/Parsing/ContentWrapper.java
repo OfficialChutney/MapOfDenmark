@@ -39,12 +39,4 @@ public class ContentWrapper {
     public static void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
         ContentWrapper.invertedIndexWithTST = invertedIndexWithTST;
     }
-
-    public static void setBoundaryMap(EnumMap<ElementTypes, KDTree<Way>> boundaryMap) {
-        ContentWrapper.boundaryMap = boundaryMap;
-    }
-
-    public static EnumMap<ElementTypes, KDTree<Way>> getBoundaryMap() {
-        return boundaryMap;
-    }
 }

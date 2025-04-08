@@ -2,8 +2,6 @@ package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.KDTree.KDItem;
-import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
@@ -64,7 +62,7 @@ public class View {
         canvas.heightProperty().addListener(e -> redraw());
 
         //draw once
-        gc.setFill(Color.WHITE);
+        gc.setFill(Color.web("#b5fbf6"));
         redraw();
 
         //stage setup
@@ -80,35 +78,24 @@ public class View {
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
+        System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-//        Point2D upperLeft = null;
-//        Point2D bottomRight = null;
-//        try {
-//            upperLeft = trans.inverseTransform(new Point2D(0, 0));
-//            bottomRight = trans.inverseTransform(new Point2D(canvas.getWidth(), canvas.getHeight()));
-//        } catch (Exception e) {
-//            System.out.printf(e.getLocalizedMessage());
-//        }
+        // all else based on enum rækkefølge
+        for (ElementTypes elementType : ElementTypes.values()) {
 
-        for (ElementTypes elementType : ContentWrapper.getEnumMap().keySet()) {
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
+
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
-
-            Color color = ElementTypeColorMap.getColorForElementType(elementType);
-
+            Color color = elementType.color;
 
             for (Way way : kdTree.getItems()) {
-                if (way instanceof Relation r) {
-                    r.draw(gc, bound, color);
-                } else {
-                    way.draw(gc, bound, color);
-                }
-
+                way.draw(gc, bound, color);
             }
 
         }
 
-        gc.setFill(Color.WHITE);
-        ui.drawZoomIndicator(getZoomLevel(totalZoomFactor), canvas.getWidth());
+        gc.setFill(Color.web("#b5fbf6"));
+        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), canvas.getWidth());
 
     }
 
@@ -120,7 +107,12 @@ public class View {
 
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
-            totalZoomFactor *= zoomFactor;
+            double tempTotalZoom = totalZoomFactor * zoomFactor;
+            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 20 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 8) {
+                return;
+            }
+            totalZoomFactor = tempTotalZoom;
+
             Point2D pivotInWorld = canvas.getLocalToParentTransform().inverseTransform(mouseX, mouseY);
 
             trans.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
@@ -133,10 +125,41 @@ public class View {
         }
     }
 
-    public double getZoomLevel(double totalZoomFactor) {
+    public double getCurrentZoom(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
     }
 
+    // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
+    public int getZoomLevel(double currentZoomLevel) {
+        if(currentZoomLevel <= 0.25){
+            return 20;
+        } else if(currentZoomLevel <= 0.5){
+            return 19;
+        } else if (currentZoomLevel <= 1) {
+            return 18;
+        } else if (currentZoomLevel <= 2) {
+            return 17;
+        } else if (currentZoomLevel <= 5) {
+            return 16;
+        } else if (currentZoomLevel <= 10) {
+            return 15;
+        } else if (currentZoomLevel <= 25) {
+            return 14;
+        } else if (currentZoomLevel <= 50) {
+            return 13;
+        } else if (currentZoomLevel <= 100) {
+            return 12;
+        } else if (currentZoomLevel <= 200) {
+            return 11;
+        } else if (currentZoomLevel <= 400) {
+            return 10;
+        } else if (currentZoomLevel <= 800){
+            return 9;
+        } else{
+            return 8;
+        }
+
+    }
 
 
 }
