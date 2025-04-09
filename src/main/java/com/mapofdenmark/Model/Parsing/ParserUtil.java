@@ -31,7 +31,6 @@ public class ParserUtil {
     }
 
     public static List<Way> reconnectBrokenWays(List<Way> inputWays) {
-        List<Way> connectedWays = new ArrayList<>();
         Map<Point2D.Float, Way> nodeToWayMap = new HashMap<>();
 
         for (Way current : inputWays) {
@@ -44,15 +43,15 @@ public class ParserUtil {
             Way combined = null;
 
             if (attachAtStart != null) {
-                if (start.equals(attachAtStart.getLastNode())) {
+                if (start == attachAtStart.getLastNode()) {
                     combined = mergeWays(attachAtStart, current, false);
-                } else if (start.equals(attachAtStart.getFirstNode())) {
+                } else if (start == attachAtStart.getFirstNode()) {
                     combined = mergeWays(attachAtStart, current, true);
                 }
             } else if (attachAtEnd != null) {
-                if (end.equals(attachAtEnd.getFirstNode())) {
+                if (end == attachAtEnd.getFirstNode()) {
                     combined = mergeWays(current, attachAtEnd, false);
-                } else if (end.equals(attachAtEnd.getLastNode())) {
+                } else if (end == attachAtEnd.getLastNode()) {
                     combined = mergeWays(attachAtEnd, current, true);
                 }
             }
@@ -64,16 +63,16 @@ public class ParserUtil {
         }
 
         // Filter out duplicate ways by checking one side of the map entries
-        Set<Way> uniqueWays = new HashSet<>();
+        ArrayList<Way> connected = new ArrayList<>();
         for (Map.Entry<Point2D.Float, Way> entry : nodeToWayMap.entrySet()) {
             Way way = entry.getValue();
-            if (entry.getKey().equals(way.getLastNode())) {
-                uniqueWays.add(way);
+            if (entry.getKey() == way.getLastNode()) {
+                connected.add(way);
             }
         }
 
-        connectedWays.addAll(uniqueWays);
-        return connectedWays;
+
+        return connected;
     }
 
 
