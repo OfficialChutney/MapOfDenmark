@@ -46,20 +46,20 @@ public class ParserUtil {
             Way merged = null;
 
             if (hasFirst != null) {
-                if (way.getFirstNode().equals(hasFirst.getLastNode())) {
+                if (way.getFirstNode() == hasFirst.getLastNode()) {
                     merged = merge(hasFirst, way, false);
 
 
-                } else if (way.getFirstNode().equals(hasFirst.getFirstNode())) {
+                } else if (way.getFirstNode() == hasFirst.getFirstNode()) {
                     merged = merge(hasFirst, way, true);
                 }
             } else if (hasLast != null) {
-                if (way.getLastNode().equals(hasLast.getFirstNode())) {
+                if (way.getLastNode() == hasLast.getFirstNode()) {
 
                     merged = merge(way, hasLast, false);
 
 
-                } else if (way.getLastNode().equals(hasLast.getLastNode())) {
+                } else if (way.getLastNode() == hasLast.getLastNode()) {
                     merged = merge(hasLast, way, true);
                 }
             }
@@ -74,7 +74,7 @@ public class ParserUtil {
         }
 
         pieces.forEach((node, way) -> {
-            if (way.getLastNode().equals(node)) {
+            if (way.getLastNode() == node) {
                 mergedWayList.add(way);
             }
         });

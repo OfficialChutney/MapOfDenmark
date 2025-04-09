@@ -196,14 +196,6 @@ public class Relation extends Way implements KDItem {
 
         for (Way way : outer) {
 
-            if(way.getNodes() == null) {
-                continue;
-            }
-
-            if(way.getNodes().length == 0) {
-                continue;
-            }
-
             // Compute the first node's coordinates with uniform scaling and offsets.
             float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
             float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
@@ -220,13 +212,6 @@ public class Relation extends Way implements KDItem {
 // Then draw all inner paths (without beginPath)
         for (Way way : inner) {
 
-            if(way.getNodes() == null) {
-                continue;
-            }
-
-            if (way.getNodes().length == 0) {
-                continue;
-            }
                 // Compute the first node's coordinates with uniform scaling and offsets.
                 float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
                 float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
@@ -248,9 +233,6 @@ public class Relation extends Way implements KDItem {
 
 // Fill everything at once
         gc.setFill(color);
-
-
-
         gc.fill();
 
     }
