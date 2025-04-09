@@ -248,4 +248,18 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
     }
+
+
+    @Override
+    public void purge() {
+        if(leftRef != null) {
+            leftRef.purge();
+            leftRef = null;
+        }
+
+        if(rightRef != null) {
+            rightRef.purge();
+            rightRef = null;
+        }
+    }
 }

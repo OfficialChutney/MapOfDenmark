@@ -9,8 +9,15 @@ import java.util.*;
 public class ParserUtil {
 
     public static List<Way> fixBoundaries(List<Way> boundaries, Relation relation) {
+
+
+        if(boundaries.getFirst().getFirstNode() == boundaries.getLast().getLastNode()) {
+            return boundaries;
+        }
+
         List<Way> newBoundaries = new ArrayList<>(boundaries.size());
         List<Way> unconnected = new ArrayList<>();
+
         for (Way way : boundaries) {
             if(way.getFirstNode() == way.getLastNode()) {
                 newBoundaries.add(way);
@@ -19,27 +26,26 @@ public class ParserUtil {
             }
         }
 
-        newBoundaries.addAll(fixUnconnectedBoundaries(unconnected, relation.name));
+        newBoundaries.addAll(fixUnconnectedBoundaries(unconnected, relation));
 
         return newBoundaries;
 
     }
 
-    public static List<Way> fixUnconnectedBoundaries(List<Way> ways, String name) {
+    public static List<Way> fixUnconnectedBoundaries(List<Way> ways, Relation relation) {
 
-        System.out.println("Trying to fix: " + name);
+        //System.out.println("Trying to fix: " + name);
 
         List<Way> connected = new ArrayList<>();
-
-        Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
 
         //Get the ways from the boundary relation
 
         FrontSortComparator fsc = new FrontSortComparator();
 
         ways.sort(fsc);
-
-        while (!ways.isEmpty()) {
+        int added = 0;
+        Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
+        while (checked.size() < ways.size()) {
             Way prevWay = ways.getFirst(); // Get the first way. The starting way.
             ways.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
             KDTree<Way> boundaryTree = new KDNode<>(ways); //New KD Tree of the ways of the relation.
@@ -49,6 +55,10 @@ public class ParserUtil {
             while (nodes.getFirst() != nodes.getLast()) {
                 Point2D.Float nodeToCheck = (checkLastNode) ? prevWay.getLastNode() : prevWay.getFirstNode();
                 Way checkingWay = boundaryTree.nearestNonDuplicate(nodeToCheck, checked);
+
+                if(checkingWay == null) {
+                    break;
+                }
 
                 if (nodeToCheck == checkingWay.getFirstNode()) {
                     for (int i = 1; i < checkingWay.nodes.length; i++) {
@@ -61,22 +71,23 @@ public class ParserUtil {
                     }
                     checkLastNode = false;
                 } else {
-                    throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString());
-                }
-
-                int index = Collections.binarySearch(ways, checkingWay, fsc);
-                if(index >= 0) {
-                    ways.remove(checkingWay);
+                    throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString() + " for relation: " + relation.name + " with ID: " + relation.getID());
                 }
 
                 checked.add(checkingWay);
                 prevWay = checkingWay;
             }
 
+
+            boundaryTree.purge();
+            boundaryTree = null;
+
+
             Way way = new Way(prevWay.getID());
             way.addNodes(nodes);
             way.updateBound();
             connected.add(way);
+            System.gc();
         }
 
         return connected;

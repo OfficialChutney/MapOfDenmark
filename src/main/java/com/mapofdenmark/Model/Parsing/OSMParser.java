@@ -229,7 +229,7 @@ public class OSMParser extends OSMContentHandler {
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            InvertedIndexMap.addAddress(currentAddress);
+            //InvertedIndexMap.addAddress(currentAddress);
         }
 
         clearValues();

@@ -238,8 +238,12 @@ public class Relation extends Way implements KDItem {
     }
 
     public void sort() {
-        inner = ParserUtil.fixBoundaries(inner, this);
-        outer = ParserUtil.fixBoundaries(outer, this);
+        if(!inner.isEmpty()) {
+            inner = ParserUtil.fixBoundaries(inner, this);
+        }
+        if(!outer.isEmpty()) {
+            outer = ParserUtil.fixBoundaries(outer, this);
+        }
     }
 
 
