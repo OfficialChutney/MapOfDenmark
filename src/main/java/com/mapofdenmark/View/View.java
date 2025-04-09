@@ -64,7 +64,7 @@ public class View {
         canvas.heightProperty().addListener(e -> redraw());
 
         //draw once
-        gc.setFill(Color.web("#b5fbf6"));
+        gc.setFill(Color.web("#aad3df"));
         redraw();
 
         //stage setup
@@ -92,13 +92,6 @@ public class View {
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 
-
-            Bound testBound = new Bound();
-            testBound.setLat(-55.156802F);
-            testBound.setLon(14.826884F*(-0.56F));
-            testBound.setLat(-55.108978F);
-            testBound.setLon(14.964640F*(-0.56F));
-
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
@@ -107,7 +100,7 @@ public class View {
 
         }
 
-        gc.setFill(Color.web("#b5fbf6"));
+        gc.setFill(Color.web("#aad3df"));
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), canvas.getWidth());
 
     }
