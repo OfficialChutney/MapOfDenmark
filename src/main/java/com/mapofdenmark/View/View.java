@@ -85,6 +85,11 @@ public class View {
 
             if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
 
+            if(!elementType.name().startsWith("BOUNDARY_")) {
+                continue;
+            }
+
+
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 

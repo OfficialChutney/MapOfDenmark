@@ -11,7 +11,7 @@ public class ParserUtil {
     public static List<Way> fixBoundaries(List<Way> boundaries, Relation relation) {
 
 
-        if(boundaries.getFirst().getFirstNode() == boundaries.getLast().getLastNode()) {
+        if (boundaries.getFirst().getFirstNode() == boundaries.getLast().getLastNode()) {
             return boundaries;
         }
 
@@ -19,7 +19,7 @@ public class ParserUtil {
         List<Way> unconnected = new ArrayList<>();
 
         for (Way way : boundaries) {
-            if(way.getFirstNode() == way.getLastNode()) {
+            if (way.getFirstNode() == way.getLastNode()) {
                 newBoundaries.add(way);
             } else {
                 unconnected.add(way);
@@ -34,63 +34,84 @@ public class ParserUtil {
 
     public static List<Way> fixUnconnectedBoundaries(List<Way> ways, Relation relation) {
 
-        //System.out.println("Trying to fix: " + name);
+        List<Way> mergedWayList = new ArrayList<>();
 
-        List<Way> connected = new ArrayList<>();
+        Map<Point2D.Float, Way> pieces = new HashMap<>();
 
-        //Get the ways from the boundary relation
+        for (Way way : ways) {
 
-        FrontSortComparator fsc = new FrontSortComparator();
+            Way hasFirst = pieces.remove(way.getFirstNode());
+            Way hasLast = pieces.remove(way.getLastNode());
 
-        ways.sort(fsc);
-        int added = 0;
-        Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
-        while (checked.size() < ways.size()) {
-            Way prevWay = ways.getFirst(); // Get the first way. The starting way.
-            ways.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
-            KDTree<Way> boundaryTree = new KDNode<>(ways); //New KD Tree of the ways of the relation.
-            ArrayList<Point2D.Float> nodes = new ArrayList<>(Arrays.asList(prevWay.getNodes())); // Add all nodes from the starting way
+            Way merged = null;
 
-            boolean checkLastNode = true; //Wether or not the match of the node was found on the first or last node.
-            while (nodes.getFirst() != nodes.getLast()) {
-                Point2D.Float nodeToCheck = (checkLastNode) ? prevWay.getLastNode() : prevWay.getFirstNode();
-                Way checkingWay = boundaryTree.nearestNonDuplicate(nodeToCheck, checked);
+            if (hasFirst != null) {
+                if (way.getFirstNode().equals(hasFirst.getLastNode())) {
+                    merged = merge(hasFirst, way, false);
 
-                if(checkingWay == null) {
-                    break;
+
+                } else if (way.getFirstNode().equals(hasFirst.getFirstNode())) {
+                    merged = merge(hasFirst, way, true);
                 }
+            } else if (hasLast != null) {
+                if (way.getLastNode().equals(hasLast.getFirstNode())) {
 
-                if (nodeToCheck == checkingWay.getFirstNode()) {
-                    for (int i = 1; i < checkingWay.nodes.length; i++) {
-                        nodes.add(checkingWay.getNodes()[i]);
-                    }
-                    checkLastNode = true;
-                } else if (nodeToCheck == checkingWay.getLastNode()) {
-                    for (int i = checkingWay.nodes.length - 1; i >= 0; i--) {
-                        nodes.add(checkingWay.getNodes()[i]);
-                    }
-                    checkLastNode = false;
-                } else {
-                    throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString() + " for relation: " + relation.name + " with ID: " + relation.getID());
+                    merged = merge(way, hasLast, false);
+
+
+                } else if (way.getLastNode().equals(hasLast.getLastNode())) {
+                    merged = merge(hasLast, way, true);
                 }
-
-                checked.add(checkingWay);
-                prevWay = checkingWay;
             }
+            if (merged != null) {
+                pieces.put(merged.getFirstNode(), merged);
+                pieces.put(merged.getLastNode(), merged);
 
-
-            boundaryTree.purge();
-            boundaryTree = null;
-
-
-            Way way = new Way(prevWay.getID());
-            way.addNodes(nodes);
-            way.updateBound();
-            connected.add(way);
-            System.gc();
+            } else {
+                pieces.put(way.getFirstNode(), way);
+                pieces.put(way.getLastNode(), way);
+            }
         }
 
-        return connected;
+        pieces.forEach((node, way) -> {
+            if (way.getLastNode().equals(node)) {
+                mergedWayList.add(way);
+            }
+        });
+        return mergedWayList;
+    }
+
+
+    public static Way merge(Way first, Way second, boolean reverseSecond) {
+
+        if (first == null && second == null) {
+            throw new RuntimeException("Both is null!");
+        } else if (first == null) {
+            return second;
+        }
+        if (second == null) {
+            return first;
+        }
+
+        int lengthOfCoords = second.numOfNodes() + first.numOfNodes() - 1;
+        Way mergedWay = new Way(first.getID());
+        Point2D.Float[] nodes = new Point2D.Float[lengthOfCoords];
+
+        if (reverseSecond) {
+            second.reverse();
+        }
+
+        for (int i = 0; i < first.numOfNodes(); i++) {
+            nodes[i] = first.getNodes()[i];
+        }
+        for (int i = 1; i < second.numOfNodes(); i++) {
+            int position = i - 1 + first.numOfNodes();
+            nodes[position] = second.getNodes()[i];
+        }
+
+        mergedWay.addNodes(nodes);
+
+        return mergedWay;
 
     }
 
