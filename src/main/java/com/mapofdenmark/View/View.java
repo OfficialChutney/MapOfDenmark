@@ -83,8 +83,6 @@ public class View {
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        // all else based on enum rækkefølge
-
         for (ElementTypes elementType : ElementTypes.values()) {
 
             if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;

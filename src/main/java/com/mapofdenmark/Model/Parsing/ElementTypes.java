@@ -3,10 +3,11 @@ package com.mapofdenmark.Model.Parsing;
 import javafx.scene.paint.Color;
 
 public enum ElementTypes {
+
     // Boundary:
-    BOUNDARY_ISLAND(Color.web("#941c20"),1),
-    BOUNDARY_ISLET(Color.web("#941c20"),1),
-    BOUNDARY_JYLLAND(Color.web("#941c20"),1),
+    BOUNDARY_ISLAND(Color.web("FFF1BA"),1),
+    BOUNDARY_ISLET(Color.web("FFF1BA"),1),
+    BOUNDARY_JYLLAND(Color.web("FFF1BA"),1),
 
     // Aeroway:
 
@@ -16,22 +17,21 @@ public enum ElementTypes {
     AEROWAY_RUNWAY(Color.web("bbbbcd"), 15),
 
     // Landuse:
-    LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),12),		// Beboelsesområde
-    LANDUSE_FOREST(Color.web("ADD19E"),1), 			// Skov.
+    LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),14),		// Beboelsesområde
+    LANDUSE_FOREST(Color.web("ADD19E"),10), 			// Skov.
     LANDUSE_MEADOW(Color.web("C8D7AB"),14),			// Græs-eng.
     LANDUSE_INDUSTRIAL(Color.web("EBDBE8"),1),		// Industriområde.
     LANDUSE_GRASS(Color.web("DEF6C0"),1),			// Græs.
-    LANDUSE_RETAIL(Color.web("FFD5D0"),12),			// Købe-ting-sted.
+    LANDUSE_RETAIL(Color.web("FFD5D0"),14),			// Købe-ting-sted.
     LANDUSE_MILITARY(Color.web("F3E3DD",0),1),			// Militærområde.
-    LANDUSE_CEMETERY(Color.web("AACBAF"),12),			// Kirkegård.
-    LANDUSE_ORCHARD(Color.web("8FC584"),12),			// Plantage.
+    LANDUSE_CEMETERY(Color.web("AACBAF"),14),			// Kirkegård.
+    LANDUSE_ORCHARD(Color.web("8FC584"),14),			// Plantage.
     LANDUSE_ALLOTMENTS(Color.web("C9E1BF"),1),		// Kolonihaver
     LANDUSE_CONSTRUCTION(Color.web("C7C7B4"),1),		// Byggeplads.
     LANDUSE_RAILWAY(Color.web("EBDBE8"),1),    		// Tog-område
     LANDUSE_FARMLAND(Color.web("EEF0D5"),1),
     LANDUSE_FARMYARD(Color.web("f5dcba"),16),	// Landbrug.
-    LANDUSE_QUARRY(Color.web("c5c3c3"), 12),
-
+    LANDUSE_QUARRY(Color.web("c5c3c3"), 14),
 
     // Leisure:
     LEISURE_STADIUM(Color.web("85DBBA"),1),			// Stadion
@@ -39,17 +39,17 @@ public enum ElementTypes {
     LEISURE_PLAYGROUND(Color.web("ADD19E"),1),			// Legeplads.
     LEISURE_SPORT(Color.web("DBF7DE"),1),				// Sportsareal.
     LEISURE_SPORT_CENTRE(Color.web("dffde2"), 11),
+    LEISURE_NATURE_RESERVE(Color.web("bbd5b3"), 15),
 
     // Natural:
     NATURAL_COASTLINE(Color.web("FFF1BA"),0), 			// Kystlinje.
-    NATURAL_SCRUB(Color.web("c8d7ab"),1),				// Krat.
+    NATURAL_SCRUB(Color.web("c8d7ab"),14),				// Krat.
     NATURAL_WOOD(Color.web("ADD19E"),1),				// Træer
-    NATURAL_WETLAND(Color.web("B3C6C9"),1),			// Vådområde.
+    NATURAL_WETLAND(Color.web("B3C6C9"),14),			// Vådområde.
     NATURAL_SAND(Color.web("FFF1BA"),1),				// Sand.
-    NATURAL_HEATH(Color.web("d5d99f"),13),
-    NATURAL_GRASSLAND(Color.web("cdebb0"), 12),
-    NATURAL_WATER(Color.web("AAD3DF"),13),				// Almindeligt vand.
-
+    NATURAL_HEATH(Color.web("d5d99f"),14),
+    NATURAL_GRASSLAND(Color.web("cdebb0"), 13),
+    NATURAL_WATER(Color.web("AAD3DF"),14),				// Almindeligt vand.
 
     // Amenity:
     AMENITY_PARKING(Color.web("ECECEC"),1),			// Parkering
@@ -74,7 +74,7 @@ public enum ElementTypes {
 
     // Waterway:
     WATERWAY_WATER_STREAM(Color.web("AAD3DF"),15),		// Bæk.
-    WATERWAY_WATER_RIVER(Color.web("AAD3DF"),13),		// Flod.
+    WATERWAY_WATER_RIVER(Color.web("AAD3DF"),14),		// Flod.
 
     // Building:
     BUILDING_BUILDING(Color.web("d9d0c9"),16), 			// Bygning.
@@ -83,14 +83,14 @@ public enum ElementTypes {
     BUILDING_ROOF(Color.web("D8CFC8"),16),				// Tag
 
     // Railway:
-    RAILWAY_RAIL(Color.web("999794"),1),				// Intercity tog (vidst nok).
-    RAILWAY_LIGHT_RAIL(Color.web("999794"),1),			// S-tog, og lignende tog
-    RAILWAY_PLATFORM(Color.web("999794"),1),			// Tog-perron
+    RAILWAY_RAIL(Color.web("999794"),10),				// Intercity tog (vidst nok).
+    RAILWAY_LIGHT_RAIL(Color.web("999794"),10),			// S-tog, og lignende tog
+    RAILWAY_PLATFORM(Color.web("999794"),10),			// Tog-perron
 
 
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),6),    // Motorvej
-    HIGHWAY_TRUNK(Color.web("FBC0AC"),  6),       // Motor-trafikvej.
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),10),    // Motorvej
+    HIGHWAY_TRUNK(Color.web("FBC0AC"),  10),       // Motor-trafikvej.
     HIGHWAY_PRIMARY(Color.web("FDD7A1"),15),
     HIGHWAY_SECONDARY(Color.web("F6FABB"),15),
     HIGHWAY_TERTIARY(Color.web("FEFEFE"),15),
