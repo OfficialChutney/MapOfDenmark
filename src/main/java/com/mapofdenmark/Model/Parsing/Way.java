@@ -83,7 +83,7 @@ public class Way implements KDItem {
         }
         return null;
     }
-
+    @Override
     public Point2D.Float getLastNode() {
         if(nodes != null) {
             return nodes[nodes.length - 1];
@@ -102,6 +102,13 @@ public class Way implements KDItem {
     public void updateBound(Point2D.Float node) {
         bound.setLon(node.x);
         bound.setLat(node.y);
+    }
+
+    public void updateBound() {
+        for (Point2D.Float node : nodes) {
+            bound.setLon(node.x);
+            bound.setLat(node.y);
+        }
     }
 
     public void addIDs (long id) {
@@ -184,14 +191,8 @@ public class Way implements KDItem {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        // Calculate scale factors for both axes.
-        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
-        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+        double scale = 640;
 
-        // Choose the smaller scale to maintain the original aspect ratio.
-        double scale = Math.min(scaleX, scaleY);
-
-        // (Optional) Calculate offsets to center the drawing.
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
@@ -212,9 +213,9 @@ public class Way implements KDItem {
             }
             gc.stroke();
 
-
             //fill
         } else {
+
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < nodes.length; i++) {
@@ -229,4 +230,5 @@ public class Way implements KDItem {
         }
 
     }
+
 }

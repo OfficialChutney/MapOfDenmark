@@ -12,7 +12,6 @@ import java.io.IOException;
 public class OSMReader {
 
     private boolean finished;
-    private ContentWrapper content;
 
     public OSMReader() {
         finished = false;
@@ -45,13 +44,5 @@ public class OSMReader {
 
     public boolean isFinished() {
         return finished;
-    }
-
-    public ContentWrapper getContent() {
-        return content;
-    }
-
-    public void setContent(ContentWrapper content) {
-        this.content = content;
     }
 }

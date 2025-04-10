@@ -28,7 +28,7 @@ public class UserInterface {
         toolbar = getToolbar();
         zoomText = getZoomText();
 
-        zoomBarCanvas = new Canvas(300, 28); //x max bar width
+        zoomBarCanvas = new Canvas(300, 26); //x max bar width
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
 
         root.setRight(getZoomContainer(zoomText));
@@ -122,8 +122,8 @@ public class UserInterface {
     public Text getZoomText() {
         Text zoomText = new Text();
         zoomText.setText("HEJ");
-        zoomText.setFill(Color.GRAY);
-        zoomText.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        zoomText.setFill(Color.DARKBLUE);
+        zoomText.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;");
         return zoomText;
     }
 
@@ -131,7 +131,7 @@ public class UserInterface {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-        double pixelsPerKm = canvasWidth / mapWidthKm;
+        double pixelsPerKm = 640 / mapWidthKm;
 
         double[] niceScales = {0.01, // 10 meters
                 0.001,// 1 meter
@@ -152,14 +152,13 @@ public class UserInterface {
             }
         }
 
-        // Draw the scale bar in bottom-left corner
         double margin = 20;
         double scaleLengthPixels = scaleLengthKm * pixelsPerKm;
 
         double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
         double y = zoomGC.getCanvas().getHeight() - margin;
 
-        zoomGC.setStroke(Color.GRAY);
+        zoomGC.setStroke(Color.DARKBLUE);
         zoomGC.setLineWidth(3);
         zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
 

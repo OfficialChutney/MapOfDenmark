@@ -11,28 +11,36 @@ import java.awt.geom.Point2D;
 import java.util.*;
 
 public class Relation extends Way implements KDItem {
-    private ArrayList<Way> inner;
-    private ArrayList<Way> outer;
+    private List<Way> inner;
+    private List<Way> outer;
+    private List<Way> other;
 
     public Relation(long id) {
         super(id);
         inner = new ArrayList<>();
         outer = new ArrayList<>();
+        other = new ArrayList<>();
     }
 
     public void addMember(Way way, String role) {
         if (role.equals("outer")) {
             outer.add(way);
-        } else {
+        } else if (role.equals("inner")) {
             inner.add(way);
+        } else {
+            other.add(way);
         }
     }
 
     public void addMember(Relation relation) {
         inner.addAll(relation.getInner());
         outer.addAll(relation.getOuter());
+        other.addAll(relation.getOther());
     }
 
+    public List<Way> getOther() {
+        return other;
+    }
 
     @Override
     public String toString() {
@@ -70,10 +78,17 @@ public class Relation extends Way implements KDItem {
 
     @Override
     public int numOfNodes() {
+        return numOfNodes(false);
+    }
+
+
+    public int numOfNodes(boolean ignoreInner) {
         int numOfNodes = 0;
-        if (inner != null) {
-            for (Way way : inner) {
-                numOfNodes += way.numOfNodes();
+        if (!ignoreInner) {
+            if (inner != null) {
+                for (Way way : inner) {
+                    numOfNodes += way.numOfNodes();
+                }
             }
         }
 
@@ -95,6 +110,8 @@ public class Relation extends Way implements KDItem {
             return outer.getFirst().getFirstNode();
         } else if (!inner.isEmpty()) {
             return inner.getFirst().getFirstNode();
+        } else if (!other.isEmpty()) {
+            return other.getFirst().getFirstNode();
         }
         System.out.println("I am empty");
         return null;
@@ -108,6 +125,8 @@ public class Relation extends Way implements KDItem {
             return outer.getLast().getLastNode();
         } else if (!inner.isEmpty()) {
             return inner.getLast().getLastNode();
+        }else if (!other.isEmpty()) {
+            return other.getLast().getLastNode();
         }
         return null;
     }
@@ -118,6 +137,8 @@ public class Relation extends Way implements KDItem {
         bound.setLat(way.getBound().getMaxLat());
         bound.setLat(way.getBound().getMinLat());
     }
+
+
 
     @Override
     public KDItem restructureItem(Bound bound) {
@@ -161,24 +182,17 @@ public class Relation extends Way implements KDItem {
 
     public void draw(GraphicsContext gc, Bound bound, Color color) {
 
+
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        // Calculate scale factors for both axes.
-        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
-        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+        double scale = 640;
 
-        // Choose the smaller scale to maintain the original aspect ratio.
-        double scale = Math.min(scaleX, scaleY);
-
-        // (Optional) Calculate offsets to center the drawing.
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
         gc.setFillRule(FillRule.EVEN_ODD);
         gc.beginPath();  // Start a single path for all shapes
-
-// First draw all outer paths
 
         for (Way way : outer) {
             // Compute the first node's coordinates with uniform scaling and offsets.
@@ -209,19 +223,32 @@ public class Relation extends Way implements KDItem {
             gc.closePath();
         }
 
+        for (Way way : other) {
+            way.draw(gc, bound, color);
+        }
+
 
 // Fill everything at once
         gc.setFill(color);
+
+
+
         gc.fill();
 
     }
 
+    public void sort() {
+        inner = ParserUtil.fixBoundaries(inner, this);
+        outer = ParserUtil.fixBoundaries(outer, this);
+    }
 
-    public ArrayList<Way> getInner() {
+
+    public List<Way> getInner() {
         return inner;
     }
 
-    public ArrayList<Way> getOuter() {
+    public List<Way> getOuter() {
         return outer;
     }
+
 }

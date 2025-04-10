@@ -13,50 +13,44 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class SearchBar {
-    public ArrayList<Address> sortedAddresses;
     public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
 
 
     public SearchBar(){
-        this.sortedAddresses = ContentWrapper.addresses;
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");
         searchField.setPrefHeight(30);
         searchField.setStyle("-fx-prompt-text-fill: gray;");
 
-        listView.setPrefHeight(150);
-        listView.setMaxHeight(118);
+        listView.setPrefHeight(130);
+        listView.setMaxHeight(130);
         listView.setMinHeight(50);
-        listView.setPrefWidth(100);
+        listView.setPrefWidth(120);
 
         listView.setVisible(false);
         listView.setManaged(false);
     }
 
     private void updateSearchResults(String input){
+        listView.getItems().clear();
         if (input.isEmpty()) {
-            listView.getItems().clear();
             selectedAddress = null;
             listView.setVisible(false);
             listView.setManaged(false);
             return;
         }
 
-        int index = Collections.binarySearch(sortedAddresses, input, new SearchComparator());
-        if (index < 0) index = -(index + 1); // Convert negative index to insertion point
+
 
         // Collect first 10 matching results
-        List<String> results = sortedAddresses.stream()
-                .skip(index)
-                .map(Address::getAddress)
-                .filter(address -> address.toLowerCase().startsWith(input.toLowerCase()))
-                .limit(5)
-                .collect(Collectors.toList());
+        List<Address> results = ContentWrapper.getInvertedIndexMap().autoCompleteSearch(removeCommas(input), 5);
 
-        listView.getItems().setAll(results);
+        for (Address address : results) {
+            listView.getItems().add(address.toString());
+        }
 
         listView.setVisible(true);
         listView.setManaged(true);
@@ -70,7 +64,6 @@ public class SearchBar {
             }
         });
 
-
     }
 
 
@@ -80,4 +73,13 @@ public class SearchBar {
     }
 
 
+    public String removeCommas(String input) {
+        if (input == null) {
+            return null;
+        }
+        return input.replace(",", "");
+    }
+
+
 }
+

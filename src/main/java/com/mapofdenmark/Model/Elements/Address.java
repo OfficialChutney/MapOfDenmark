@@ -1,29 +1,44 @@
 package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.KDTree.KDItem;
-
 import java.awt.geom.Point2D;
+import java.util.Objects;
 
 public class Address extends Point2D.Float implements Comparable<Address> {
-    String street;
-    String city;
-    String houseNumber;
-    int postcode;
+    private String city;
+    private String street;
+    private String houseNumber;
+    private String postalCode;
 
-    public String getStreet() {
-        return street;
+    public Address(){
+
+    }
+
+    public Address(String city, String street, String houseNumber, String postalCode , Point2D location) {
+        this.city = city;
+        this.street = street;
+        this.houseNumber = houseNumber;
+        super.setLocation(location);
     }
 
     public String getCity() {
         return city;
     }
 
+    public String getStreet() {
+        return street;
+    }
+
     public String getHouseNumber() {
         return houseNumber;
     }
 
-    public int getPostcode() {
-        return postcode;
+    @Override
+    public String toString() {
+        return street + " " + houseNumber + ", " + city + " " + postalCode;
+    }
+
+    public void setHouseNumber(String houseNumber) {
+        this.houseNumber = houseNumber;
     }
 
     public void setStreet(String street) {
@@ -34,42 +49,31 @@ public class Address extends Point2D.Float implements Comparable<Address> {
         this.city = city;
     }
 
-    public void setHouseNumber(String houseNumber) {
-        this.houseNumber = houseNumber;
+    public void setPostalCode(String postalCode) {
+        this.postalCode = postalCode;
     }
 
-    public void setPostcode(int postcode) {
-        this.postcode = postcode;
-    }
-
-    public String getAddress() {
-        return street + " " + houseNumber + " " + postcode + " " + city;
+    public String getPostalCode() {
+        return postalCode;
     }
 
     @Override
-    public int compareTo(Address that) {
-        //Street
-        int streetComparison = this.street.compareToIgnoreCase(that.getStreet());
-        if (streetComparison != 0) return streetComparison;
-
-        //House number
-//        int houseNumberComparison = Integer.compare(this.houseNumber, that.getHouseNumber());
-//        if (houseNumberComparison != 0) return houseNumberComparison;
-
-        //Postal code
-        int postcodeComparison = Integer.compare(this.postcode, that.getPostcode());
-        return postcodeComparison;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Address)) return false;
+        Address address = (Address) o;
+        return Objects.equals(city, address.city) &&
+                Objects.equals(street, address.street) &&
+                Objects.equals(houseNumber, address.houseNumber);
     }
 
     @Override
-    public String toString() {
-        return "Address{" +
-                "y=" + y +
-                ", x=" + x +
-                ", postcode=" + postcode +
-                ", houseNumber='" + houseNumber + '\'' +
-                ", city='" + city + '\'' +
-                ", street='" + street + '\'' +
-                '}';
+    public int hashCode() {
+        return Objects.hash(city, street, houseNumber);
+    }
+
+    @Override
+    public int compareTo(Address o) {
+        return this.toString().compareTo(o.toString());
     }
 }

@@ -14,6 +14,7 @@ public class Controller {
         view.canvas.setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
+            System.out.println(view.canvasToLatLon(lastX, lastY));
         });
 
         view.canvas.setOnMouseDragged(e -> {
