@@ -83,4 +83,13 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
         return overlapping;
 
     }
+
+    @Override
+    public void purge() {
+        for (int i = 0; i < array.length; i++) {
+            array[i] = null;
+        }
+        array = null;
+        bound = null;
+    }
 }

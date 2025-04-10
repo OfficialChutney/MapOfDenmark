@@ -211,8 +211,10 @@ public class OSMParser extends OSMContentHandler {
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
 
-            if (multipolygon || boundary != null) {
-                currentRelation.sort();
+            if (boundary != null) {
+                currentRelation.sort(true);
+            } else if(multipolygon) {
+                currentRelation.sort(false);
             }
         }
 
@@ -229,7 +231,7 @@ public class OSMParser extends OSMContentHandler {
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            InvertedIndexMap.addAddress(currentAddress);
+            //InvertedIndexMap.addAddress(currentAddress);
         }
 
         clearValues();
