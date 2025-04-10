@@ -351,7 +351,8 @@ public class OSMParser extends OSMContentHandler {
                     case "traffic_signal" -> {
                         //Ignore. Not relevant to save.
                     }
-                    case "steps", "path", "footway", "bridleway", "track" -> elementType = ElementTypes.HIGHWAY_FOOTWAY;
+                    case "track" -> elementType = ElementTypes.HIGHWAY_TRACK;
+                    case "steps", "path", "footway", "bridleway" -> elementType = ElementTypes.HIGHWAY_FOOTWAY;
                     default -> elementType = ElementTypes.HIGHWAY_UNDEFINED;
                 }
             }
@@ -361,6 +362,17 @@ public class OSMParser extends OSMContentHandler {
                     case "train_station" -> elementType = ElementTypes.BUILDING_TRAIN_STATION;
                     case "roof" -> elementType = ElementTypes.BUILDING_ROOF;
                     default -> elementType = ElementTypes.BUILDING_BUILDING;
+                }
+            }
+            case "power" ->{
+                switch (value){
+                    case "substation" -> elementType =ElementTypes.POWER_POWER;
+                    //default -> elementType = ElementTypes.POWER_POWER;
+                }
+            }
+            case "camp_site" ->{
+                switch (value){
+                    default -> elementType = ElementTypes.CAMPSITE_CAMPSITE;
                 }
             }
             case "landuse" -> {
@@ -378,6 +390,8 @@ public class OSMParser extends OSMContentHandler {
                     case "allotments" -> elementType = ElementTypes.LANDUSE_ALLOTMENTS;
                     case "construction" -> elementType = ElementTypes.LANDUSE_CONSTRUCTION;
                     case "railway" -> elementType = ElementTypes.LANDUSE_RAILWAY;
+                    case "farmyard" -> elementType = ElementTypes.LANDUSE_FARMYARD;
+                    case "quarry" -> elementType = ElementTypes.LANDUSE_QUARRY;
                 }
             }
             case "natural" -> {
@@ -388,6 +402,8 @@ public class OSMParser extends OSMContentHandler {
                     case "wood" -> elementType = ElementTypes.NATURAL_WOOD;
                     case "wetland" -> elementType = ElementTypes.NATURAL_WETLAND;
                     case "sand" -> elementType = ElementTypes.NATURAL_SAND;
+                    case "heath" -> elementType = ElementTypes.NATURAL_HEATH;
+                    case "grassland" -> elementType = ElementTypes.NATURAL_GRASSLAND;
                     case "peninsula" -> {
                         if (currentRelation != null) {
                             if (currentRelation.name != null) {
@@ -443,11 +459,22 @@ public class OSMParser extends OSMContentHandler {
                     case "park", "garden" -> elementType = ElementTypes.LEISURE_PARK;
                     case "playground" -> elementType = ElementTypes.LEISURE_PLAYGROUND;
                     case "golf_course", "pitch", "track" -> elementType = ElementTypes.LEISURE_SPORT;
+                    case "sports-centre" -> elementType = ElementTypes.LEISURE_SPORT_CENTRE;
+                    case "nature_reserve" -> elementType = ElementTypes.LEISURE_NATURE_RESERVE;
                 }
             }
             case "amenity" -> {
                 switch (value) {
                     case "parking" -> elementType = ElementTypes.AMENITY_PARKING;
+                }
+            }
+            case "aeroway" -> {
+                switch (value) {
+                    case "runway" -> elementType = ElementTypes.AEROWAY_RUNWAY;
+                    case "aerodrome" -> elementType = ElementTypes.AEROWAY_AERODROME;
+                    case "taxiway" -> elementType = ElementTypes.AEROWAY_TAXIWAY;
+                    case "apron" -> elementType = ElementTypes.AEROWAY_APRON;
+
                 }
             }
             case "oneway" -> {

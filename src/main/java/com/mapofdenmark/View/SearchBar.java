@@ -25,8 +25,8 @@ public class SearchBar {
         searchField.setPrefHeight(30);
         searchField.setStyle("-fx-prompt-text-fill: gray;");
 
-        listView.setPrefHeight(150);
-        listView.setMaxHeight(118);
+        listView.setPrefHeight(130);
+        listView.setMaxHeight(130);
         listView.setMinHeight(50);
         listView.setPrefWidth(120);
 

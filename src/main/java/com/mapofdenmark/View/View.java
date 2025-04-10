@@ -19,6 +19,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 
+import java.util.List;
+
 public class View {
 
     Affine trans = new Affine();
@@ -62,7 +64,7 @@ public class View {
         canvas.heightProperty().addListener(e -> redraw());
 
         //draw once
-        gc.setFill(Color.web("#b5fbf6"));
+        gc.setFill(Color.web("#aad3df"));
         redraw();
 
         //stage setup
@@ -76,11 +78,11 @@ public class View {
         //setup graphic context
         gc.setTransform(new Affine());
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        // all else based on enum rækkefølge
         for (ElementTypes elementType : ElementTypes.values()) {
 
             if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
@@ -88,13 +90,15 @@ public class View {
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 
-            for (Way way : kdTree.getItems()) {
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+            for (Way way : visibleWays) {
                 way.draw(gc, bound, color);
             }
 
         }
 
-        gc.setFill(Color.web("#b5fbf6"));
+        gc.setFill(Color.web("#aad3df"));
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), canvas.getWidth());
 
     }
@@ -131,7 +135,7 @@ public class View {
 
     // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
     public int getZoomLevel(double currentZoomLevel) {
-        if(currentZoomLevel <= 0.25){
+        if(currentZoomLevel <= 0.01){
             return 20;
         } else if(currentZoomLevel <= 0.5){
             return 19;
@@ -159,6 +163,51 @@ public class View {
             return 8;
         }
 
+    }
+
+    public Bound getCurrentBound() {
+        Bound screenBound = new Bound();
+
+        float padding = 0;
+
+        screenBound.setLon((float)canvasToLatLon(0 + (padding * 1.5),0).getX());
+        screenBound.setLon((float)canvasToLatLon(canvas.getWidth() - (padding * 1.5),0).getX());
+
+        screenBound.setLat((float)canvasToLatLon(0,0 + padding).getY());
+        screenBound.setLat((float)canvasToLatLon(0,canvas.getHeight() - padding).getY());
+
+        return screenBound;
+    }
+
+    public Point2D canvasToLatLon(double canvasX, double canvasY) {
+        try {
+            // Create inverse of view transform bcs of latitude and longitude are inverted of x y
+            Affine inverseView = new Affine(trans);
+            inverseView.invert();
+
+            // Convert from view coordinates to base canvas coordinates
+            Point2D baseCoords = inverseView.transform(canvasX, canvasY);
+
+            // Now convert to geographic coordinates
+            double scale = 640;
+            double offsetX = (canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
+            double offsetY = (canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
+
+            // Reverse the X conversion
+            double normalizedX = (baseCoords.getX() - offsetX) / scale;
+            double longitude = bound.getMaxLon() - normalizedX * (bound.getMaxLon() - bound.getMinLon());
+
+            // Reverse the Y conversion
+            double normalizedY = (baseCoords.getY() - offsetY) / scale;
+            double latitude = bound.getMinLat() + normalizedY * (bound.getMaxLat() - bound.getMinLat());
+
+            //(-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
+
+            return new Point2D(longitude, latitude);
+        } catch (NonInvertibleTransformException e) {
+            System.err.println("Transform is not invertible");
+            return new Point2D(0, 0);
+        }
     }
 
 

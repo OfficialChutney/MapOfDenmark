@@ -64,11 +64,10 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
         if (DistanceUtil.isInsideBox(this.bound, bound)) {
             return new ArrayList<>(List.of(array));
         } else if (!DistanceUtil.isOverlapping(this.bound, bound)) {
-            System.out.println("Reached null " + array[0].getType() + " ID: " + array[0].getID() + " Bound: " + bound.toString());
             return null;
         }
 
-        System.out.println("Reached outside box. " + array[0].getType() + " ID: " + array[0].getID() + " Bound: " + bound.toString());
+
         List<T> overlapping = new ArrayList<>();
 
         for (T item : array) {
