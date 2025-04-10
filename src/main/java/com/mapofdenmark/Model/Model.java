@@ -13,7 +13,7 @@ public class Model {
 
 
     public Model() throws Exception {
-        String filePath = "./src/main/resources/denmark-latest.osm";
+        String filePath = "C:\\Users\\noah8\\Documents\\denmark-latest.osm";
         OSMReader reader = new OSMReader();
         reader.loadOSM(filePath);
     }

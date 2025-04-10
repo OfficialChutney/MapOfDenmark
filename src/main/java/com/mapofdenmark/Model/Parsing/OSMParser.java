@@ -19,6 +19,7 @@ public class OSMParser extends OSMContentHandler {
     private EnumMap<ElementTypes, List<Way>> enumMap;
     private EnumMap<ElementTypes, List<Way>> boundaryMap;
     private InvertedIndexWithTST InvertedIndexMap;
+    private Set<Way> coastlines;
 
     private ArrayList<Point2D.Float> currentNodes;
     private ElementTypes boundary;
@@ -40,6 +41,7 @@ public class OSMParser extends OSMContentHandler {
     private Bound mapBound;
     private Address currentAddress;
     private boolean multipolygon;
+    private boolean addRelation;
 
 
     public OSMParser(OSMReader reader) {
@@ -56,6 +58,7 @@ public class OSMParser extends OSMContentHandler {
         enumMap = new EnumMap<>(ElementTypes.class);
         boundaryMap = new EnumMap<>(ElementTypes.class);
         InvertedIndexMap = new InvertedIndexWithTST();
+        coastlines = new HashSet<>();
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
@@ -69,6 +72,22 @@ public class OSMParser extends OSMContentHandler {
     public void endDocument() throws SAXException {
         System.out.println("Ending parsing");
         clearValues();
+
+
+        for (ElementTypes type : ElementTypes.values()) {
+            if(type.name().startsWith("BOUNDARY_")) {
+                for (Way way : enumMap.get(type)) {
+                    coastlines.remove(way);
+                }
+            }
+        }
+
+        for (Way way : coastlines) {
+            if(way.getFirstNode() == way.getLastNode()) {
+                enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
+            }
+        }
+
         clean();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
@@ -95,7 +114,11 @@ public class OSMParser extends OSMContentHandler {
     public void clean() {
         nodeStorage.purgeReferences();
         nodeStorage = null;
+        relations.clear();;
         relations = null;
+        coastlines.clear();
+        coastlines = null;
+        ways.clear();
         ways = null;
         System.gc();
     }
@@ -147,6 +170,8 @@ public class OSMParser extends OSMContentHandler {
                             Node node = nodeStorage.get(id);
                             currentNodes.add(node);
                             updateBound(node);
+                        } else {
+                            addRelation = false;
                         }
                     }
                     case "way" -> {
@@ -156,6 +181,8 @@ public class OSMParser extends OSMContentHandler {
                             updateBound(way);
 
 
+                        } else {
+                            addRelation = false;
                         }
                     }
                     case "relation" -> {
@@ -163,6 +190,8 @@ public class OSMParser extends OSMContentHandler {
                             Relation relation = relations.get(id);
                             currentRelation.addMember(relation, role);
                             updateBound(relation);
+                        } else {
+                            addRelation = false;
                         }
                     }
                 }
@@ -202,13 +231,14 @@ public class OSMParser extends OSMContentHandler {
         forwardDirection = true;
         currentAddress = null;
         multipolygon = false;
+        addRelation = true;
 
     }
 
     public void formatItem() {
         if (currentWay != null) {
             currentWay.addNodes(currentNodes);
-        } else if (currentRelation != null) {
+        } else if (currentRelation != null && addRelation) {
             currentRelation.addNodes(currentNodes);
 
             if (boundary != null) {
@@ -222,8 +252,13 @@ public class OSMParser extends OSMContentHandler {
 
         if (elementType != null) {
             if (currentWay != null) {
-                enumMap.get(elementType).add(currentWay);
-            } else if (currentRelation != null) {
+                if(elementType == ElementTypes.NATURAL_COASTLINE) {
+                    coastlines.add(currentWay);
+                } else {
+                    enumMap.get(elementType).add(currentWay);
+                }
+
+            } else if (currentRelation != null && addRelation) {
                 enumMap.get(elementType).add(currentRelation);
             }
         }
