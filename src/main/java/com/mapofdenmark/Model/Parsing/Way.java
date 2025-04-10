@@ -12,6 +12,7 @@ import java.awt.geom.Point2D;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class Way implements KDItem {
@@ -229,6 +230,14 @@ public class Way implements KDItem {
 
         }
 
+    }
+
+    public void reverse() {
+        for (int i = 0, j = nodes.length - 1; i < j; i++, j--) {
+            Point2D.Float tmp = nodes[i];
+            nodes[i] = nodes[j];
+            nodes[j] = tmp;
+        }
     }
 
 }

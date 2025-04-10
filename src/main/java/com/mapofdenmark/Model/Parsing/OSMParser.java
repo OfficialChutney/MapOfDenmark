@@ -211,13 +211,11 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
             case "tag" -> {
-                String key = atts.getValue("k").trim();
-                String value = atts.getValue("v").trim();
+                String key = atts.getValue("k").trim().intern();
+                String value = atts.getValue("v").trim().intern();
                 setTagInfo(key, value);
             }
         }
-
-
     }
 
     @Override
@@ -257,8 +255,10 @@ public class OSMParser extends OSMContentHandler {
         } else if (currentRelation != null) {
             currentRelation.addNodes(currentNodes);
 
-            if (multipolygon || boundary != null) {
-                currentRelation.sort();
+            if (boundary != null) {
+                currentRelation.sort(true);
+            } else if(multipolygon) {
+                currentRelation.sort(false);
             }
         }
 
@@ -419,7 +419,8 @@ public class OSMParser extends OSMContentHandler {
             }
             case "power" ->{
                 switch (value){
-                    default -> elementType = ElementTypes.POWER_POWER;
+                    case "substation" -> elementType =ElementTypes.POWER_POWER;
+                    //default -> elementType = ElementTypes.POWER_POWER;
                 }
             }
             case "camp_site" ->{

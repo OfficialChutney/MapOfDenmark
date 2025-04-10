@@ -45,6 +45,8 @@ public abstract class KDTree<T extends KDItem> {
         return rangeSearch(way.getBound(), removeNodesOutside);
     }
 
+    public abstract void purge();
+
 
 
 

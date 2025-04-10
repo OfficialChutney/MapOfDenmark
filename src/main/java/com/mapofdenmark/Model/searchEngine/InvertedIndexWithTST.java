@@ -66,7 +66,7 @@ public class InvertedIndexWithTST {
         Set<Address> resultSet = null;
 
         for (String token : queryTokens) {
-            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 1000);
+            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 10000);
 
             Set<Address> addressesForToken = new HashSet<>();
             for (String completedToken : completedTokens) {

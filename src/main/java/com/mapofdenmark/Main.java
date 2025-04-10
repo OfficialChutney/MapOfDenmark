@@ -1,11 +1,6 @@
 package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.DistanceUtil;
-import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.KDTree.KDItem;
-import com.mapofdenmark.Model.KDTree.KDNode;
-import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 
 import com.mapofdenmark.View.View;

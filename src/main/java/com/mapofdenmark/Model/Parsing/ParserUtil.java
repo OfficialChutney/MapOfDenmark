@@ -8,28 +8,79 @@ import java.util.*;
 
 public class ParserUtil {
 
-    public static List<Way> fixBoundaries(List<Way> boundaries, Relation relation) {
+    public static List<Way> fixBoundaries(List<Way> boundaries, boolean isBoundary) {
+
         List<Way> newBoundaries = new ArrayList<>(boundaries.size());
         List<Way> unconnected = new ArrayList<>();
+
         for (Way way : boundaries) {
-            if(way.getFirstNode() == way.getLastNode()) {
+            if (way.getFirstNode() == way.getLastNode()) {
                 newBoundaries.add(way);
             } else {
                 unconnected.add(way);
             }
         }
 
-        newBoundaries.addAll(fixUnconnectedBoundaries(unconnected, relation.name));
+        try {
+            newBoundaries.addAll(fixUnconnectedBoundaries(unconnected));
+        } catch(Exception e) {
+            newBoundaries.addAll(reconnectBrokenWays(unconnected));
+        }
 
         return newBoundaries;
-
     }
 
-    public static List<Way> fixUnconnectedBoundaries(List<Way> ways, String name) {
+    public static List<Way> reconnectBrokenWays(List<Way> inputWays) {
+        Map<Point2D.Float, Way> nodeToWayMap = new HashMap<>();
 
-        System.out.println("Trying to fix: " + name);
+        for (Way current : inputWays) {
+            Point2D.Float start = current.getFirstNode();
+            Point2D.Float end = current.getLastNode();
+
+            Way attachAtStart = nodeToWayMap.remove(start);
+            Way attachAtEnd = nodeToWayMap.remove(end);
+
+            Way combined = null;
+
+            if (attachAtStart != null) {
+                if (start == attachAtStart.getLastNode()) {
+                    combined = mergeWays(attachAtStart, current, false);
+                } else if (start == attachAtStart.getFirstNode()) {
+                    combined = mergeWays(attachAtStart, current, true);
+                }
+            } else if (attachAtEnd != null) {
+                if (end == attachAtEnd.getFirstNode()) {
+                    combined = mergeWays(current, attachAtEnd, false);
+                } else if (end == attachAtEnd.getLastNode()) {
+                    combined = mergeWays(attachAtEnd, current, true);
+                }
+            }
+
+            Way toStore = (combined != null) ? combined : current;
+
+            nodeToWayMap.put(toStore.getFirstNode(), toStore);
+            nodeToWayMap.put(toStore.getLastNode(), toStore);
+        }
+
+        // Filter out duplicate ways by checking one side of the map entries
+        ArrayList<Way> connected = new ArrayList<>();
+        for (Map.Entry<Point2D.Float, Way> entry : nodeToWayMap.entrySet()) {
+            Way way = entry.getValue();
+            if (entry.getKey() == way.getLastNode()) {
+                connected.add(way);
+            }
+        }
+
+
+        return connected;
+    }
+
+
+    public static List<Way> fixUnconnectedBoundaries(List<Way> ways) {
 
         List<Way> connected = new ArrayList<>();
+
+        List<Way> boundaries = new ArrayList<>(ways);
 
         Set<Way> checked = new HashSet<>(); //Set to keep track og ways already fixed.
 
@@ -37,13 +88,17 @@ public class ParserUtil {
 
         FrontSortComparator fsc = new FrontSortComparator();
 
-        ways.sort(fsc);
+        boundaries.sort(fsc);
 
-        while (!ways.isEmpty()) {
-            Way prevWay = ways.getFirst(); // Get the first way. The starting way.
-            ways.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
-            KDTree<Way> boundaryTree = new KDNode<>(ways); //New KD Tree of the ways of the relation.
+        while (!boundaries.isEmpty()) {
+            Way prevWay = boundaries.getFirst(); // Get the first way. The starting way.
+            boundaries.removeFirst(); //Remove it from the list so we dont add it to the KDTree. Same reason why we dont need to add it to the set of checked ways.
+            KDTree<Way> boundaryTree = new KDNode<>(boundaries); //New KD Tree of the ways of the relation.
             ArrayList<Point2D.Float> nodes = new ArrayList<>(Arrays.asList(prevWay.getNodes())); // Add all nodes from the starting way
+
+            try {
+
+
 
             boolean checkLastNode = true; //Wether or not the match of the node was found on the first or last node.
             while (nodes.getFirst() != nodes.getLast()) {
@@ -64,24 +119,63 @@ public class ParserUtil {
                     throw new RuntimeException("Couldnt find node matching" + nodeToCheck.toString());
                 }
 
-                int index = Collections.binarySearch(ways, checkingWay, fsc);
-                if(index >= 0) {
-                    ways.remove(checkingWay);
+                int index = Collections.binarySearch(boundaries, checkingWay, fsc);
+                if (index >= 0) {
+                    boundaries.remove(checkingWay);
                 }
 
                 checked.add(checkingWay);
                 prevWay = checkingWay;
             }
 
+            } catch(Exception e) {
+                boundaries.clear();
+                boundaryTree.purge();
+                throw new RuntimeException("Didn't work. Cleared first");
+            }
+
             Way way = new Way(prevWay.getID());
             way.addNodes(nodes);
             way.updateBound();
             connected.add(way);
+            boundaryTree.purge();
+        }
+        ways.clear();
+        ways = null;
+        return connected;
+    }
+
+
+    public static Way mergeWays(Way primary, Way secondary, boolean shouldReverseSecondary) {
+        if (primary == null && secondary == null) {
+            throw new IllegalArgumentException("Cannot merge null Ways.");
+        } else if (primary == null) {
+            return secondary;
+        } else if (secondary == null) {
+            return primary;
         }
 
-        return connected;
+        if (shouldReverseSecondary) {
+            secondary.reverse();
+        }
 
+        int combinedSize = primary.numOfNodes() + secondary.numOfNodes() - 1;
+        List<Point2D.Float> combinedNodes = new ArrayList<>(combinedSize);
+
+        // Add all nodes from the primary way
+        Collections.addAll(combinedNodes, primary.getNodes());
+
+        // Add all nodes from the secondary way except the first to avoid duplication
+        Point2D.Float[] secondaryNodes = secondary.getNodes();
+        for (int i = 1; i < secondaryNodes.length; i++) {
+            combinedNodes.add(secondaryNodes[i]);
+        }
+
+        Way result = new Way(primary.getID());
+        result.addNodes(combinedNodes.toArray(new Point2D.Float[0]));
+        return result;
     }
+
 
 
 }
