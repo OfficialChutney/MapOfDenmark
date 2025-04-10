@@ -45,6 +45,7 @@ public class OSMParser extends OSMContentHandler {
     private Bound mapBound;
     private Address currentAddress;
     private int intersectionCount;
+    private Set<Long> intersectingNodes;
 
     public OSMParser(OSMReader reader) {
         this.reader = reader;
@@ -61,6 +62,7 @@ public class OSMParser extends OSMContentHandler {
         enumMap = new EnumMap<>(ElementTypes.class);
         southDenmarkIDs = new HashSet<>(Set.of(29411790L, 429676089L, 98996463L, 98996462L, 1052245273L, 98996430L, 83742472L, 142502646L, 98890407L, 98890322L, 153438570L, 71556426L, 71536305L, 71536303L, 464340787L, 71744725L, 71054714L));
         southSlesvigIDs = new HashSet<>();
+        intersectingNodes = new HashSet<>();
         for (ElementTypes values : ElementTypes.values()) {
             enumMap.put(values, new ArrayList<>());
         }
@@ -85,19 +87,7 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        int v = 0;
-        for (Way way : highWays) {
-            v+=2;
-
-            for (int i = 1; i < way.getNodes().length -1 ; i++) {
-                Node n = (Node) way.getNodes()[i];
-                if(n.getLinkCounter() > 1) {
-                    v++;
-                }
-            }
-        }
-
-        graph = new Graph(v, highWays);
+        graph = new Graph(intersectingNodes.size(), highWays);
 
         for (Way highway : highWays) {
 
@@ -117,7 +107,7 @@ public class OSMParser extends OSMContentHandler {
 
                     if (intersectionCounter > 0) {
                         double weight = maxSpeed; //currentWay.maxSpeed;
-                        graph.addEdge(new Road(intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight, nodes.subList(start, end+1)));
+                        graph.addEdge(new Road(intersections.get(intersectionCounter - 1), intersections.get(intersectionCounter), weight, new ArrayList<>(nodes.subList(start, end+1))));
                         start = end;
                     }
                     end++;
@@ -183,6 +173,9 @@ public class OSMParser extends OSMContentHandler {
             case "nd" -> {
                 Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
                 node.incrementCounter();
+                if(node.getLinkCounter() > 1) {
+                    intersectingNodes.add(node.getId());
+                }
                 currentNodes.add(node);
                 updateBound(node);
             }

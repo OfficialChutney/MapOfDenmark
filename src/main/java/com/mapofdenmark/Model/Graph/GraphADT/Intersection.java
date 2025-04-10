@@ -13,6 +13,6 @@ public class Intersection {
     }
 
     public int getId() {
-        return (int)node.getId();
+        return (int) node.getId();
     }
 }
