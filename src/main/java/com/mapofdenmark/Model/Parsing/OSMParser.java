@@ -64,7 +64,6 @@ public class OSMParser extends OSMContentHandler {
         enumMap = new EnumMap<>(ElementTypes.class);
         boundaryMap = new EnumMap<>(ElementTypes.class);
         InvertedIndexMap = new InvertedIndexWithTST();
-        private List<Way> highWays;
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
