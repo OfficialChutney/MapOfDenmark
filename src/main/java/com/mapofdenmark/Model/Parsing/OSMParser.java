@@ -168,8 +168,8 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
             case "tag" -> {
-                String key = atts.getValue("k").trim();
-                String value = atts.getValue("v").trim();
+                String key = atts.getValue("k").trim().intern();
+                String value = atts.getValue("v").trim().intern();
                 setTagInfo(key, value);
             }
         }
@@ -231,7 +231,7 @@ public class OSMParser extends OSMContentHandler {
         if (currentAddress != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
-            //InvertedIndexMap.addAddress(currentAddress);
+            InvertedIndexMap.addAddress(currentAddress);
         }
 
         clearValues();
