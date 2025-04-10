@@ -122,7 +122,7 @@ public class UserInterface {
     public Text getZoomText() {
         Text zoomText = new Text();
         zoomText.setText("HEJ");
-        zoomText.setFill(Color.DARKBLUE);
+        zoomText.setFill(Color.web("2c3e50"));
         zoomText.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;");
         return zoomText;
     }
@@ -158,7 +158,7 @@ public class UserInterface {
         double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
         double y = zoomGC.getCanvas().getHeight() - margin;
 
-        zoomGC.setStroke(Color.DARKBLUE);
+        zoomGC.setStroke(Color.web("2c3e50"));
         zoomGC.setLineWidth(3);
         zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
 

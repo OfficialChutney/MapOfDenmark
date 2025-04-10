@@ -368,7 +368,8 @@ public class OSMParser extends OSMContentHandler {
             }
             case "power" ->{
                 switch (value){
-                    default -> elementType = ElementTypes.POWER_POWER;
+                    case "substation" -> elementType =ElementTypes.POWER_POWER;
+                    //default -> elementType = ElementTypes.POWER_POWER;
                 }
             }
             case "camp_site" ->{
