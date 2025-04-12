@@ -6,7 +6,6 @@ import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.Relation;
 import com.mapofdenmark.Model.Parsing.Way;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -28,10 +27,10 @@ public class View {
     GraphicsContext gc = canvas.getGraphicsContext2D();
     Model model;
     UserInterface ui;
-    final Bound bound = ContentWrapper.getBound();
+    final Bound mapBound = ContentWrapper.getBound();
 
     private final double initialZoomLevel = DistanceUtil.distance
-            (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
+            (-mapBound.getMinLat(), mapBound.getMinLon() / 0.56, -mapBound.getMinLat(), mapBound.getMaxLon() / 0.56);
     private double totalZoomFactor = 1.0;
 
     public View(Stage stage, Model model) {
@@ -45,7 +44,7 @@ public class View {
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
         System.out.println(initialZoomLevel);
-        System.out.println((bound.getMinLat() + " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
+        System.out.println((mapBound.getMinLat() + " " + mapBound.getMinLon() + " " + mapBound.getMaxLat() + " " + mapBound.getMinLon()));
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
@@ -87,9 +86,6 @@ public class View {
 
             if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
 
-            if(!elementType.name().startsWith("BOUNDARY_")) {
-                continue;
-            }
 
             KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
@@ -97,7 +93,7 @@ public class View {
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
-                way.draw(gc, bound, color);
+                way.draw(gc, mapBound, color);
             }
 
         }
@@ -172,11 +168,13 @@ public class View {
     public Bound getCurrentBound() {
         Bound screenBound = new Bound();
 
-        float padding = 0;
+        float padding = 100;
 
+        //sets both minimum and maximum longitude using the same method
         screenBound.setLon((float)canvasToLatLon(0 + (padding * 1.5),0).getX());
         screenBound.setLon((float)canvasToLatLon(canvas.getWidth() - (padding * 1.5),0).getX());
 
+        //sets both minimum and maximum latitude using the same method
         screenBound.setLat((float)canvasToLatLon(0,0 + padding).getY());
         screenBound.setLat((float)canvasToLatLon(0,canvas.getHeight() - padding).getY());
 
@@ -185,30 +183,30 @@ public class View {
 
     public Point2D canvasToLatLon(double canvasX, double canvasY) {
         try {
-            // Create inverse of view transform bcs of latitude and longitude are inverted of x y
+            // Create inverse of view transform
             Affine inverseView = new Affine(trans);
-            inverseView.invert();
+            //inverseView.invert();
 
             // Convert from view coordinates to base canvas coordinates
             Point2D baseCoords = inverseView.transform(canvasX, canvasY);
 
-            // Now convert to geographic coordinates
-            double scale = 640;
-            double offsetX = (canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
-            double offsetY = (canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
+            // Calculate scale factors based on canvas and map dimensions
+            double scaleX = canvas.getWidth() / (mapBound.getMaxLon() - mapBound.getMinLon());
+            double scaleY = canvas.getHeight() / (mapBound.getMaxLat() - mapBound.getMinLat());
 
-            // Reverse the X conversion
-            double normalizedX = (baseCoords.getX() - offsetX) / scale;
-            double longitude = bound.getMaxLon() - normalizedX * (bound.getMaxLon() - bound.getMinLon());
+            // Use the more constrained scale to maintain aspect ratio
+            double scale = Math.min(scaleX, scaleY);
 
-            // Reverse the Y conversion
-            double normalizedY = (baseCoords.getY() - offsetY) / scale;
-            double latitude = bound.getMinLat() + normalizedY * (bound.getMaxLat() - bound.getMinLat());
+            // Calculate offsets if needed (assuming map is centered)
+            double offsetX = (canvas.getWidth() - (mapBound.getMaxLon() - mapBound.getMinLon()) * scale) / 2;
+            double offsetY = (canvas.getHeight() - (mapBound.getMaxLat() - mapBound.getMinLat()) * scale) / 2;
 
-            //(-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
+            // Convert to geographic coordinates
+            double longitude = mapBound.getMinLon() + (baseCoords.getX() - offsetX) / scale;
+            double latitude = mapBound.getMaxLat() - (baseCoords.getY() - offsetY) / scale;
 
             return new Point2D(longitude, latitude);
-        } catch (NonInvertibleTransformException e) {
+        } catch (Exception e) {
             System.err.println("Transform is not invertible");
             return new Point2D(0, 0);
         }

@@ -182,11 +182,13 @@ public class Relation extends Way implements KDItem {
 
     public void draw(GraphicsContext gc, Bound bound, Color color) {
 
-
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        double scale = 640;
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
 
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
@@ -197,13 +199,13 @@ public class Relation extends Way implements KDItem {
         for (Way way : outer) {
 
             // Compute the first node's coordinates with uniform scaling and offsets.
-            float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-            float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+            float xOnMap = (float)((bound.getMaxLon() - way.getNodes()[0].x) * scale + offsetX);
+            float yOnMap = (float)((way.getNodes()[0].y - bound.getMinLat()) * scale + offsetY);
 
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < way.getNodes().length; i++) {
-                xOnMap = ((bound.getMaxLon() - way.getNodes()[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                yOnMap = (way.getNodes()[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+                xOnMap = (float)((bound.getMaxLon() - way.getNodes()[i].x) * scale + offsetX);
+                yOnMap = (float)((way.getNodes()[i].y - bound.getMinLat()) * scale + offsetY);
                 gc.lineTo(xOnMap, yOnMap);
             }
             gc.closePath();
@@ -213,13 +215,13 @@ public class Relation extends Way implements KDItem {
         for (Way way : inner) {
 
                 // Compute the first node's coordinates with uniform scaling and offsets.
-                float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+                float xOnMap = (float)((bound.getMaxLon() - way.getNodes()[0].x) * scale + offsetX);
+                float yOnMap = (float)((way.getNodes()[0].y - bound.getMinLat()) * scale + offsetY);
 
                 gc.moveTo(xOnMap, yOnMap);
                 for (int i = 1; i < way.getNodes().length; i++) {
-                    xOnMap = ((bound.getMaxLon() - way.getNodes()[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                    yOnMap = (way.getNodes()[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+                    xOnMap = (float)((bound.getMaxLon() - way.getNodes()[i].x) * scale + offsetX);
+                    yOnMap = (float)((way.getNodes()[i].y - bound.getMinLat()) * scale + offsetY);
                     gc.lineTo(xOnMap, yOnMap);
                 }
                 gc.closePath();

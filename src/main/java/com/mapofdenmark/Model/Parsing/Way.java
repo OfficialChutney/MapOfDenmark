@@ -181,7 +181,10 @@ public class Way implements KDItem {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        double scale = 640;
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
 
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
@@ -189,16 +192,16 @@ public class Way implements KDItem {
         gc.beginPath();
 
         // Compute the first node's coordinates with uniform scaling and offsets.
-        float xOnMap = ((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-        float yOnMap = (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+        float xOnMap = (float)((bound.getMaxLon() - getNodes()[0].x) * scale + offsetX);
+        float yOnMap = (float)((getNodes()[0].y - bound.getMinLat()) * scale + offsetY);
 
         if(getFirstNode() != getLastNode() ){
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
             // Draw the rest of the nodes.
-            for (int i = 1; i < nodes.length; i++) {
-                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+            for (int i = 1; i < getNodes().length; i++) {
+                xOnMap = (float)((bound.getMaxLon() - getNodes()[i].x) * scale + offsetX);
+                yOnMap = (float)((getNodes()[i].y - bound.getMinLat()) * scale + offsetY);
                 gc.lineTo(xOnMap, yOnMap);
             }
             gc.stroke();
@@ -208,9 +211,9 @@ public class Way implements KDItem {
 
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
-            for (int i = 1; i < nodes.length; i++) {
-                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+            for (int i = 1; i < getNodes().length; i++) {
+                xOnMap = (float)((bound.getMaxLon() - getNodes()[i].x) * scale + offsetX);
+                yOnMap = (float)((getNodes()[i].y - bound.getMinLat()) * scale + offsetY);
                 gc.lineTo(xOnMap, yOnMap);
             }
 
