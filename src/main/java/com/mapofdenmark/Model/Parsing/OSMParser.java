@@ -20,6 +20,7 @@ public class OSMParser extends OSMContentHandler {
     private EnumMap<ElementTypes, List<Way>> boundaryMap;
     private InvertedIndexWithTST InvertedIndexMap;
     private Set<Way> coastlines;
+    private boolean containsMoreThanRelation;
 
     private ArrayList<Point2D.Float> currentNodes;
     private ElementTypes boundary;
@@ -155,7 +156,11 @@ public class OSMParser extends OSMContentHandler {
                 relations.put(currentRelation.getID(), currentRelation);
             }
             case "nd" -> {
-                Node node = nodeStorage.get(Long.parseLong(atts.getValue("ref")));
+                long idOfNode = Long.parseLong(atts.getValue("ref"));
+                Node node = nodeStorage.get(idOfNode);
+                if(idOfNode != node.getId()) {
+                    System.out.println("NOT EQUAL");
+                }
                 node.incrementCounter();
                 currentNodes.add(node);
                 updateBound(node);
@@ -170,6 +175,7 @@ public class OSMParser extends OSMContentHandler {
                             Node node = nodeStorage.get(id);
                             currentNodes.add(node);
                             updateBound(node);
+                            containsMoreThanRelation = true;
                         } else {
                             addRelation = false;
                         }
@@ -179,8 +185,7 @@ public class OSMParser extends OSMContentHandler {
                             Way way = ways.get(id);
                             currentRelation.addMember(way, role);
                             updateBound(way);
-
-
+                            containsMoreThanRelation = true;
                         } else {
                             addRelation = false;
                         }
@@ -232,45 +237,65 @@ public class OSMParser extends OSMContentHandler {
         currentAddress = null;
         multipolygon = false;
         addRelation = true;
+        containsMoreThanRelation = false;
 
     }
 
     public void formatItem() {
+        addNodesToCurrentElement();
+        sortRelationIfNecessary();
+        assignElementType();
+        addElementToEnumMap();
+        updateAndIndexAddress();
+        clearValues();
+    }
+
+    private void addNodesToCurrentElement() {
         if (currentWay != null) {
             currentWay.addNodes(currentNodes);
-        } else if (currentRelation != null && addRelation) {
+        } else if (currentRelation != null && addRelation && containsMoreThanRelation) {
             currentRelation.addNodes(currentNodes);
+        }
+    }
 
+    private void sortRelationIfNecessary() {
+        if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null) {
                 currentRelation.sort(true);
-            } else if(multipolygon) {
+            } else if (multipolygon) {
                 currentRelation.sort(false);
             }
         }
+    }
 
-        elementType = (boundary != null) ? boundary : elementType;
-
-        if (elementType != null) {
-            if (currentWay != null) {
-                if(elementType == ElementTypes.NATURAL_COASTLINE) {
-                    coastlines.add(currentWay);
-                } else {
-                    enumMap.get(elementType).add(currentWay);
-                }
-
-            } else if (currentRelation != null && addRelation) {
-                enumMap.get(elementType).add(currentRelation);
-            }
+    private void assignElementType() {
+        if (boundary != null) {
+            elementType = boundary;
         }
+    }
 
-        if (currentAddress != null) {
+    private void addElementToEnumMap() {
+        if (elementType == null) return;
+
+        if (currentWay != null) {
+            if (elementType == ElementTypes.NATURAL_COASTLINE) {
+                coastlines.add(currentWay);
+            } else {
+                enumMap.get(elementType).add(currentWay);
+            }
+        } else if (currentRelation != null && addRelation && containsMoreThanRelation) {
+            enumMap.get(elementType).add(currentRelation);
+        }
+    }
+
+    private void updateAndIndexAddress() {
+        if (currentAddress != null && currentNode != null) {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             InvertedIndexMap.addAddress(currentAddress);
         }
-
-        clearValues();
     }
+
 
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {

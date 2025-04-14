@@ -23,12 +23,22 @@ public class Relation extends Way implements KDItem {
     }
 
     public void addMember(Way way, String role) {
-        if (role.equals("outer")) {
-            outer.add(way);
-        } else if (role.equals("inner")) {
-            inner.add(way);
+
+        if (way instanceof Relation r) {
+            addMember(r);
         } else {
-            other.add(way);
+            if (role.equals("outer")) {
+                outer.add(way);
+            } else if (role.equals("inner")) {
+                if (way.getFirstNode() == way.getLastNode()) {
+                    inner.add(way);
+                } else {
+                    outer.add(way);
+                }
+
+            } else {
+                other.add(way);
+            }
         }
     }
 
@@ -239,10 +249,10 @@ public class Relation extends Way implements KDItem {
 
     public void sort(boolean isBoundary) {
         if(!inner.isEmpty()) {
-            inner = ParserUtil.fixBoundaries(inner, isBoundary);
+            inner = ParserUtil.fixBoundaries(inner, this);
         }
         if(!outer.isEmpty()) {
-            outer = ParserUtil.fixBoundaries(outer, isBoundary);
+            outer = ParserUtil.fixBoundaries(outer, this);
         }
     }
 
