@@ -38,25 +38,17 @@ public class DistanceUtil {
         return (float) Math.sqrt(pointToLineDistSquared(point, a, b));
     }
 
-    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point, boolean checkPoint) {
+    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point) {
 
         float currentShorts = Float.MAX_VALUE;
 
-        if (!checkPoint) {
-            for (int i = 0; i < nodes.length - 1; i++) {
-                float calcDist = pointToLineDist(point, nodes[i], nodes[i + 1]);
-                if (calcDist < currentShorts) {
-                    currentShorts = calcDist;
-                }
-            }
-        } else {
-            for (Point2D.Float node : nodes) {
-                float calcDist = (float) Math.sqrt(getEuclideanDistSquared(node, point));
-                if (calcDist < currentShorts) {
-                    currentShorts = calcDist;
-                }
+        for (int i = 0; i < nodes.length - 1; i++) {
+            float calcDist = pointToLineDist(point, nodes[i], nodes[i + 1]);
+            if (calcDist < currentShorts) {
+                currentShorts = calcDist;
             }
         }
+
         return currentShorts;
     }
 

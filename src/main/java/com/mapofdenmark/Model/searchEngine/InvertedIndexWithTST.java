@@ -2,9 +2,10 @@ package com.mapofdenmark.Model.searchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class InvertedIndexWithTST {
+public class InvertedIndexWithTST implements Serializable {
     private Map<String, Set<Address>> tokenMap;
     private TernarySearchTree tst;
 

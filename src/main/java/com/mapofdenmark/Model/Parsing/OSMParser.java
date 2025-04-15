@@ -9,8 +9,14 @@ import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
+import javax.swing.text.AbstractDocument;
 import java.awt.geom.Point2D;
+import java.io.*;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class OSMParser extends OSMContentHandler {
     private NodeStorage nodeStorage;
@@ -43,16 +49,31 @@ public class OSMParser extends OSMContentHandler {
     private Address currentAddress;
     private boolean multipolygon;
     private boolean addRelation;
+    private boolean doneWithNodes = false;
+    private boolean doneWithWays = false;
+    private long timeStart;
+    private long nodeTime = 0;
+    private long wayTime = 0;
+    private long relationTime = 0;
+    private long coastlineFixTime = 0;
+    private long averageSortTime = 0;
+    private long kdTreeCreationTime = 0;
+    private long parseStart;
+    private ProgressInputStream prog;
+    private long lastUpdateTime;
 
 
-    public OSMParser(OSMReader reader) {
+    public OSMParser(OSMReader reader, ProgressInputStream progress) {
         this.reader = reader;
+        prog = progress;
     }
 
 
     @Override
     public void startDocument() throws SAXException {
         nodeStorage = new NodeStorage();
+        timeStart = System.currentTimeMillis();
+        parseStart = timeStart;
         ways = new HashMap<>();
         relations = new HashMap<>();
         currentNodes = new ArrayList<>();
@@ -71,10 +92,12 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void endDocument() throws SAXException {
+        relationTime = System.currentTimeMillis() - timeStart;
         System.out.println("Ending parsing");
+        System.out.println("Parsing time: " + (System.currentTimeMillis() - parseStart)/1000 + " sec");
         clearValues();
 
-
+        timeStart = System.currentTimeMillis();
         for (ElementTypes type : ElementTypes.values()) {
             if(type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -88,28 +111,59 @@ public class OSMParser extends OSMContentHandler {
                 enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
             }
         }
+        coastlineFixTime = System.currentTimeMillis() - timeStart;
 
         clean();
+
+        timeStart = System.currentTimeMillis();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
+
+        ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        List<Future<?>> kdTreeFutures = new ArrayList<>();
 
 
         for (ElementTypes values : ElementTypes.values()) {
 
-            List<Way> items = enumMap.get(values);
-            enumMap.remove(values);
-            if (!items.isEmpty()) {
-                KDtreemap.put(values, new KDNode<>(items));
-            }
-
+            Future<?> future = kdTreeExecutor.submit(() -> {
+                List<Way> items = enumMap.get(values);
+                enumMap.remove(values);
+                if (!items.isEmpty()) {
+                    KDtreemap.put(values, new KDNode<>(items));
+                }
+            });
+            kdTreeFutures.add(future);
         }
+
+        for (Future<?> future : kdTreeFutures) {
+            try {
+                future.get();
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+            }
+        }
+
+        kdTreeExecutor.shutdown(); // Clean up the thread pool
+
+        kdTreeCreationTime = System.currentTimeMillis() - timeStart;
 
         enumMap = null;
 
+        ContentWrapper contentWrapper = new ContentWrapper();
+        contentWrapper.setBound(mapBound);
+        contentWrapper.setEnumMap(KDtreemap);
+        contentWrapper.setInvertedIndexMap(InvertedIndexMap);
+        reader.setContentWrapper(contentWrapper);
 
-        ContentWrapper.setBound(mapBound);
-        ContentWrapper.setEnumMap(KDtreemap);
-        ContentWrapper.setInvertedIndexMap(InvertedIndexMap);
+        try {
+            makeObjectFile(contentWrapper);
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to make object file");
+        }
+
+
         reader.setFinished(true);
+
+
     }
 
     public void clean() {
@@ -124,8 +178,17 @@ public class OSMParser extends OSMContentHandler {
         System.gc();
     }
 
+    public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
+        FileOutputStream fis = new FileOutputStream("./src/main/resources/data.obj");
+        BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
+        ObjectOutputStream oos = new ObjectOutputStream(bos);
+        oos.writeObject(contentWrapper);
+        oos.close();
+    }
+
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
+
         switch (qName) {
             case "bounds" -> {
                 float minLonBound = Float.parseFloat(atts.getValue("minlon"));
@@ -148,10 +211,23 @@ public class OSMParser extends OSMContentHandler {
                 currentNode = nodeStorage.get(id);
             }
             case "way" -> {
+                if(!doneWithNodes) {
+                    doneWithNodes = true;
+                    nodeTime = System.currentTimeMillis() - timeStart;
+                    timeStart = System.currentTimeMillis();
+                }
+
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
                 ways.put(currentWay.getID(), currentWay);
+
+
             }
             case "relation" -> {
+                if(!doneWithWays) {
+                    doneWithWays = true;
+                    wayTime = System.currentTimeMillis() - timeStart;
+                    timeStart = System.currentTimeMillis();
+                }
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
             }
@@ -260,10 +336,10 @@ public class OSMParser extends OSMContentHandler {
 
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
-            if (boundary != null) {
-                currentRelation.sort(true);
-            } else if (multipolygon) {
-                currentRelation.sort(false);
+            if (boundary != null || multipolygon) {
+                long start = System.currentTimeMillis();
+                currentRelation.sort();
+                averageSortTime += (System.currentTimeMillis() - start);
             }
         }
     }

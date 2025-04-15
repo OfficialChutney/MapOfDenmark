@@ -62,3 +62,10 @@ jlinkZip {
 jar {
     zip64 = true
 }
+
+processResources {
+    exclude '**/*.obj'    // exclude all .obj files
+    exclude '**/*.osm'    // exclude all .obj files
+    exclude '**/*.zip'    // exclude all .obj files
+
+}

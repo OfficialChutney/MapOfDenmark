@@ -5,25 +5,22 @@ import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 
 public class OSMReader {
 
     private boolean finished;
+    private ContentWrapper contentWrapper;
 
     public OSMReader() {
         finished = false;
     }
 
-    public void loadOSM(String fileName) {
+    private void loadOSM(ProgressInputStream progressStream) {
         try {
-            FileInputStream file = new FileInputStream(fileName);
-            InputSource source = new InputSource(file);
             XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setContentHandler(new OSMParser(this));
-            reader.parse(source);
+            reader.setContentHandler(new OSMParser(this, progressStream));
+            reader.parse(progressStream.getSource());
 
         } catch (FileNotFoundException e) {
             System.out.println("File not found!");
@@ -33,6 +30,35 @@ public class OSMReader {
             System.out.println("IOException thrown!");
         }
 
+    }
+
+    public void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
+        ObjectInputStream oos = new ObjectInputStream(progressStream);
+        contentWrapper = (ContentWrapper) oos.readObject();
+
+
+    }
+
+    public void readFile(String fileName) {
+
+        try {
+
+            String fileNameLower = fileName.toLowerCase();
+            ProgressInputStream file = new ProgressInputStream(new FileInputStream(fileName));
+
+            if (fileNameLower.endsWith(".osm")) {
+                loadOSM(file);
+            } else if (fileNameLower.endsWith(".obj")) {
+                loadOBJ(file);
+            } else if(fileNameLower.endsWith(".zip")) {
+                //load ZIP
+            } else {
+                throw new RuntimeException("The file type is not supported!");
+            }
+
+        } catch (IOException | ClassNotFoundException e) {
+            throw new RuntimeException("The file type is not found!");
+        }
 
 
     }
@@ -44,5 +70,13 @@ public class OSMReader {
 
     public boolean isFinished() {
         return finished;
+    }
+
+    public void setContentWrapper(ContentWrapper contentWrapper) {
+        this.contentWrapper = contentWrapper;
+    }
+
+    public ContentWrapper getContentWrapper() {
+        return contentWrapper;
     }
 }

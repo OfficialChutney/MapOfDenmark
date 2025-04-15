@@ -1,8 +1,9 @@
 package com.mapofdenmark.Model.Elements;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 
-public class Bound {
+public class Bound implements Serializable {
 
     private float minLat;
     private float minLon;

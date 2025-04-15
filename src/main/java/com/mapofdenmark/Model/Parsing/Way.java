@@ -8,14 +8,16 @@ import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class Way implements KDItem {
+public class Way implements KDItem, Serializable {
     protected Point2D.Float[] nodes;
+    protected float[] coords;
     protected long id;
     protected String name;
     protected Bound bound;

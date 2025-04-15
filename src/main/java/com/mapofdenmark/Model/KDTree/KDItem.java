@@ -4,8 +4,9 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 
-public interface KDItem {
+public interface KDItem extends Serializable {
 
 
 
@@ -24,5 +25,4 @@ public interface KDItem {
     KDItem restructureItem(Bound bound);
 
     String getType();
-
 }

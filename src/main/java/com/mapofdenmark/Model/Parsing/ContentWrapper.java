@@ -5,38 +5,38 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 
-public class ContentWrapper {
+public class ContentWrapper implements Serializable {
 
-    private static EnumMap<ElementTypes, KDTree<Way>> enumMap;
-    private static Bound bound;
-    private static ArrayList<Address> addresses;
-    private static EnumMap<ElementTypes, KDTree<Way>> boundaryMap;
-    private static InvertedIndexWithTST invertedIndexWithTST;
+    private EnumMap<ElementTypes, KDTree<Way>> enumMap;
+    private Bound bound;
+    private EnumMap<ElementTypes, KDTree<Way>> boundaryMap;
+    private InvertedIndexWithTST invertedIndexWithTST;
 
-    public static EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
+    public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
     }
 
-    public static Bound getBound() {
+    public Bound getBound() {
         return bound;
     }
 
-    public static InvertedIndexWithTST getInvertedIndexMap() {
+    public InvertedIndexWithTST getInvertedIndexMap() {
         return invertedIndexWithTST;
     }
 
-    public static void setEnumMap(EnumMap<ElementTypes, KDTree<Way>> enumMap) {
-        ContentWrapper.enumMap = enumMap;
+    public void setEnumMap(EnumMap<ElementTypes, KDTree<Way>> enumMap) {
+        this.enumMap = enumMap;
     }
 
-    public static void setBound(Bound bound) {
-        ContentWrapper.bound = bound;
+    public void setBound(Bound bound) {
+        this.bound = bound;
     }
 
-    public static void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
-        ContentWrapper.invertedIndexWithTST = invertedIndexWithTST;
+    public void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
+        this.invertedIndexWithTST = invertedIndexWithTST;
     }
 }

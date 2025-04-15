@@ -1,8 +1,9 @@
 package com.mapofdenmark.Model.Parsing;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 
-public class Node extends Point2D.Float {
+public class Node extends Point2D.Float implements Serializable {
     private Node next;
     private long id;
     private int linkCounter;

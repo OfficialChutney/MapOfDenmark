@@ -2,6 +2,7 @@ package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
+import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.Model.searchEngine.SearchComparator;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -16,9 +17,10 @@ public class SearchBar {
     public String selectedAddress;
     private ListView<String> listView = new ListView<>();
     private TextField searchField = new TextField();
+    private InvertedIndexWithTST invertedIndexMap;
 
-
-    public SearchBar(){
+    public SearchBar(InvertedIndexWithTST invertedIndexMap){
+        this.invertedIndexMap = invertedIndexMap;
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");
@@ -46,7 +48,7 @@ public class SearchBar {
 
 
         // Collect first 10 matching results
-        List<Address> results = ContentWrapper.getInvertedIndexMap().autoCompleteSearch(removeCommas(input), 5);
+        List<Address> results = invertedIndexMap.autoCompleteSearch(removeCommas(input), 5);
 
         for (Address address : results) {
             listView.getItems().add(address.toString());

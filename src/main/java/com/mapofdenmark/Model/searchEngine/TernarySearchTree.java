@@ -1,9 +1,10 @@
 package com.mapofdenmark.Model.searchEngine;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TernarySearchTree {
+public class TernarySearchTree implements Serializable {
     private BaseTSTNode root;
 
     public void insert(String word) {

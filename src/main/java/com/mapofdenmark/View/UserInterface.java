@@ -1,6 +1,7 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -21,10 +22,12 @@ public class UserInterface {
     Canvas zoomBarCanvas;
     GraphicsContext zoomGC;
     Button collapseButton;
+    ContentWrapper contentWrapper;
 
 
-    public UserInterface(BorderPane root) {
+    public UserInterface(BorderPane root, ContentWrapper contentWrapper) {
         this.root = root;
+        this.contentWrapper = contentWrapper;
         toolbar = getToolbar();
         zoomText = getZoomText();
 
@@ -62,7 +65,7 @@ public class UserInterface {
 
         // SeachBar
         ArrayList<Address> testList = new ArrayList<>();
-        SearchBar searchBar = new SearchBar();
+        SearchBar searchBar = new SearchBar(contentWrapper.getInvertedIndexMap());
 
         toolbar.getChildren().addAll(searchBar.getSearchBar());
 

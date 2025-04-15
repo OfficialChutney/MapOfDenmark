@@ -23,19 +23,23 @@ import java.util.List;
 
 public class View {
 
+    private ContentWrapper contentWrapper;
     Affine trans = new Affine();
     public Canvas canvas = new Canvas(640, 480);
     GraphicsContext gc = canvas.getGraphicsContext2D();
     Model model;
     UserInterface ui;
-    final Bound bound = ContentWrapper.getBound();
+    Bound bound;
 
-    private final double initialZoomLevel = DistanceUtil.distance
-            (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
+    private final double initialZoomLevel;
     private double totalZoomFactor = 1.0;
 
     public View(Stage stage, Model model) {
         this.model = model;
+        contentWrapper = model.getContentWrapper();
+        bound = contentWrapper.getBound();
+        initialZoomLevel = DistanceUtil.distance
+                (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
         setupApplication(stage);
     }
 
@@ -48,7 +52,7 @@ public class View {
         System.out.println((bound.getMinLat() + " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
 
         //make UI Elements
-        ui = new UserInterface(UIRoot);
+        ui = new UserInterface(UIRoot, contentWrapper);
 
         //allow resizing
         canvas.widthProperty().bind(pane.widthProperty());
@@ -85,9 +89,9 @@ public class View {
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || ContentWrapper.getEnumMap().get(elementType) == null) continue;
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || contentWrapper.getEnumMap().get(elementType) == null) continue;
 
-            KDTree<Way> kdTree = ContentWrapper.getEnumMap().get(elementType);
+            KDTree<Way> kdTree = contentWrapper.getEnumMap().get(elementType);
             Color color = elementType.color;
 
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
@@ -190,8 +194,8 @@ public class View {
 
             // Now convert to geographic coordinates
             double scale = 640;
-            double offsetX = (canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
-            double offsetY = (canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
+            double offsetX = ((canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2);
+            double offsetY = ((canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2);
 
             // Reverse the X conversion
             double normalizedX = (baseCoords.getX() - offsetX) / scale;

@@ -1,9 +1,10 @@
 package com.mapofdenmark.Model.Elements;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Address extends Point2D.Float implements Comparable<Address> {
+public class Address extends Point2D.Float implements Comparable<Address>, Serializable {
     private String city;
     private String street;
     private String houseNumber;

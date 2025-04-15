@@ -8,9 +8,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.util.*;
 
-public class Relation extends Way implements KDItem {
+public class Relation extends Way implements KDItem, Serializable {
     private List<Way> inner;
     private List<Way> outer;
     private List<Way> other;
@@ -247,7 +248,7 @@ public class Relation extends Way implements KDItem {
 
     }
 
-    public void sort(boolean isBoundary) {
+    public void sort() {
         if(!inner.isEmpty()) {
             inner = ParserUtil.fixBoundaries(inner, this);
         }
