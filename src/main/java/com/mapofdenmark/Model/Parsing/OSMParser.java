@@ -3,6 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
@@ -28,7 +29,7 @@ public class OSMParser extends OSMContentHandler {
     private Set<Way> coastlines;
     private boolean containsMoreThanRelation;
 
-    private ArrayList<Point2D.Float> currentNodes;
+    private List<Node> currentNodes;
     private ElementTypes boundary;
     private final float lonFactor = -0.56F;
     private boolean isHighway;
@@ -64,7 +65,7 @@ public class OSMParser extends OSMContentHandler {
         nodeStorage = new NodeStorage();
         ways = new HashMap<>();
         relations = new HashMap<>();
-        currentNodes = new ArrayList<>();
+        currentNodes = new LinkedList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
         boundaryMap = new EnumMap<>(ElementTypes.class);
         InvertedIndexMap = new InvertedIndexWithTST();
@@ -85,7 +86,7 @@ public class OSMParser extends OSMContentHandler {
 
         timeStart = System.currentTimeMillis();
         for (ElementTypes type : ElementTypes.values()) {
-            if(type.name().startsWith("BOUNDARY_")) {
+            if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
                     coastlines.remove(way);
                 }
@@ -93,7 +94,7 @@ public class OSMParser extends OSMContentHandler {
         }
 
         for (Way way : coastlines) {
-            if(way.getFirstNode() == way.getLastNode()) {
+            if (way.getFirstNode() == way.getLastNode()) {
                 enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
             }
         }
@@ -126,6 +127,18 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        kdTreeFutures.clear();
+
+        for (ElementTypes values : ElementTypes.values()) {
+
+            if (KDtreemap.get(values) != null) {
+                for (KDItem item : KDtreemap.get(values).getItems()) {
+                    item.purgeToCoords();
+                }
+            }
+        }
+
+
         kdTreeExecutor.shutdown(); // Clean up the thread pool
 
 
@@ -144,13 +157,14 @@ public class OSMParser extends OSMContentHandler {
         }
 
         reader.setFinished(true);
-        System.out.println("Time to construct is: " + (System.currentTimeMillis() - timeStart)/1000 + " sec");
+        System.out.println("Time to construct is: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec");
     }
 
     public void clean() {
         nodeStorage.purgeReferences();
         nodeStorage = null;
-        relations.clear();;
+        relations.clear();
+        ;
         relations = null;
         coastlines.clear();
         coastlines = null;
@@ -192,7 +206,7 @@ public class OSMParser extends OSMContentHandler {
                 currentNode = nodeStorage.get(id);
             }
             case "way" -> {
-                if(!doneWithNodes) {
+                if (!doneWithNodes) {
                     doneWithNodes = true;
                 }
 
@@ -202,7 +216,7 @@ public class OSMParser extends OSMContentHandler {
 
             }
             case "relation" -> {
-                if(!doneWithWays) {
+                if (!doneWithWays) {
                     doneWithWays = true;
                 }
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
@@ -211,7 +225,7 @@ public class OSMParser extends OSMContentHandler {
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
                 Node node = nodeStorage.get(idOfNode);
-                if(idOfNode != node.getId()) {
+                if (idOfNode != node.getId()) {
                     System.out.println("NOT EQUAL");
                 }
                 node.incrementCounter();
@@ -348,7 +362,6 @@ public class OSMParser extends OSMContentHandler {
     }
 
 
-
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
         if (currentWay != null && node != null) {
             currentWay.updateBound(node);
@@ -417,7 +430,7 @@ public class OSMParser extends OSMContentHandler {
                     if (currentAddress == null) {
                         currentAddress = new Address();
                     }
-                    if(currentAddress.getCity() == null) {
+                    if (currentAddress.getCity() == null) {
                         currentAddress.setCity(value);
                     }
                 }
@@ -477,14 +490,14 @@ public class OSMParser extends OSMContentHandler {
                     default -> elementType = ElementTypes.BUILDING_BUILDING;
                 }
             }
-            case "power" ->{
-                switch (value){
-                    case "substation" -> elementType =ElementTypes.POWER_POWER;
+            case "power" -> {
+                switch (value) {
+                    case "substation" -> elementType = ElementTypes.POWER_POWER;
                     //default -> elementType = ElementTypes.POWER_POWER;
                 }
             }
-            case "camp_site" ->{
-                switch (value){
+            case "camp_site" -> {
+                switch (value) {
                     default -> elementType = ElementTypes.CAMPSITE_CAMPSITE;
                 }
             }

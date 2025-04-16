@@ -54,52 +54,28 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     @Override
-    public String toString() {
-        return "Relation{" +
-                "nodes=" + Arrays.toString(getNodes()) +
-                ", id=" + getID() +
-                ", name='" + getName() + '\'' +
-                "inner=" + inner +
-                ", outer=" + outer +
-                '}';
-    }
-
-    @Override
-    public Point2D.Float[] getNodes() {
-        Point2D.Float[] nodes = new Point2D.Float[numOfNodes()];
-        int i = 0;
+    public List<Node> getNodes() {
+        List<Node> nodes = new ArrayList<>(numOfNodes());
         for (Way way : inner) {
-            Point2D.Float[] innerNodes = way.getNodes();
-            for (Point2D.Float innerNode : innerNodes) {
-                nodes[i] = innerNode;
-                i++;
-            }
-        }
-        for (Way way : outer) {
-            Point2D.Float[] outerNodes = way.getNodes();
-            for (Point2D.Float innerNode : outerNodes) {
-                nodes[i] = innerNode;
-                i++;
-            }
+            List<Node> innerNodes = way.getNodes();
+            nodes.addAll(innerNodes);
         }
 
+        for (Way way : outer) {
+            List<Node> outerNodes = way.getNodes();
+            nodes.addAll(outerNodes);
+        }
         return nodes;
 
     }
 
     @Override
     public int numOfNodes() {
-        return numOfNodes(false);
-    }
-
-
-    public int numOfNodes(boolean ignoreInner) {
         int numOfNodes = 0;
-        if (!ignoreInner) {
-            if (inner != null) {
-                for (Way way : inner) {
-                    numOfNodes += way.numOfNodes();
-                }
+
+        if (inner != null) {
+            for (Way way : inner) {
+                numOfNodes += way.numOfNodes();
             }
         }
 
@@ -136,7 +112,7 @@ public class Relation extends Way implements KDItem, Serializable {
             return outer.getLast().getLastNode();
         } else if (!inner.isEmpty()) {
             return inner.getLast().getLastNode();
-        }else if (!other.isEmpty()) {
+        } else if (!other.isEmpty()) {
             return other.getLast().getLastNode();
         }
         return null;
@@ -147,43 +123,6 @@ public class Relation extends Way implements KDItem, Serializable {
         bound.setLon(way.getBound().getMaxLon());
         bound.setLat(way.getBound().getMaxLat());
         bound.setLat(way.getBound().getMinLat());
-    }
-
-
-
-    @Override
-    public KDItem restructureItem(Bound bound) {
-
-        Relation restructuredRelation = new Relation(id);
-        restructuredRelation.setName(name);
-        List<Way> restructuredInner = new ArrayList<>();
-        List<Way> restructuredOuter = new ArrayList<>();
-
-
-        for (Way way : inner) {
-            if (DistanceUtil.isInsideBox(way.getBound(), bound)) {
-                restructuredInner.add(way);
-                restructuredRelation.updateBound(way);
-            } else {
-                Way restructuredWay = (Way) way.restructureItem(bound);
-                restructuredInner.add(restructuredWay);
-                restructuredRelation.updateBound(restructuredWay);
-            }
-        }
-
-        for (Way way : outer) {
-            if (DistanceUtil.isInsideBox(way.getBound(), bound)) {
-                restructuredOuter.add(way);
-                restructuredRelation.updateBound(way);
-            } else {
-                Way restructuredWay = (Way) way.restructureItem(bound);
-                restructuredOuter.add(restructuredWay);
-                restructuredRelation.updateBound(restructuredWay);
-            }
-        }
-
-        return restructuredRelation;
-
     }
 
     @Override
@@ -204,17 +143,16 @@ public class Relation extends Way implements KDItem, Serializable {
 
         gc.setFillRule(FillRule.EVEN_ODD);
         gc.beginPath();  // Start a single path for all shapes
-
         for (Way way : outer) {
 
             // Compute the first node's coordinates with uniform scaling and offsets.
-            float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-            float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+            float xOnMap = ((bound.getMaxLon() - way.coords()[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
+            float yOnMap = (way.coords()[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
 
             gc.moveTo(xOnMap, yOnMap);
-            for (int i = 1; i < way.getNodes().length; i++) {
-                xOnMap = ((bound.getMaxLon() - way.getNodes()[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                yOnMap = (way.getNodes()[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+            for (int i = 1; i < way.numOfNodes(); i++) {
+                xOnMap = ((bound.getMaxLon() - way.coords()[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
+                yOnMap = (way.coords()[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
                 gc.lineTo(xOnMap, yOnMap);
             }
             gc.closePath();
@@ -223,17 +161,17 @@ public class Relation extends Way implements KDItem, Serializable {
 // Then draw all inner paths (without beginPath)
         for (Way way : inner) {
 
-                // Compute the first node's coordinates with uniform scaling and offsets.
-                float xOnMap = ((bound.getMaxLon() - way.getNodes()[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                float yOnMap = (way.getNodes()[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+            // Compute the first node's coordinates with uniform scaling and offsets.
+            float xOnMap = ((bound.getMaxLon() - way.coords()[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
+            float yOnMap = (way.coords()[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
 
-                gc.moveTo(xOnMap, yOnMap);
-                for (int i = 1; i < way.getNodes().length; i++) {
-                    xOnMap = ((bound.getMaxLon() - way.getNodes()[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                    yOnMap = (way.getNodes()[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
-                    gc.lineTo(xOnMap, yOnMap);
-                }
-                gc.closePath();
+            gc.moveTo(xOnMap, yOnMap);
+            for (int i = 1; i < way.numOfNodes(); i++) {
+                xOnMap = ((bound.getMaxLon() - way.coords()[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
+                yOnMap = (way.coords()[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
+                gc.lineTo(xOnMap, yOnMap);
+            }
+            gc.closePath();
 
         }
 
@@ -249,10 +187,10 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     public void sort() {
-        if(!inner.isEmpty()) {
+        if (!inner.isEmpty()) {
             inner = ParserUtil.fixBoundaries(inner, this);
         }
-        if(!outer.isEmpty()) {
+        if (!outer.isEmpty()) {
             outer = ParserUtil.fixBoundaries(outer, this);
         }
     }
@@ -264,6 +202,32 @@ public class Relation extends Way implements KDItem, Serializable {
 
     public List<Way> getOuter() {
         return outer;
+    }
+
+    @Override
+    public void purgeToCoords() {
+        if (nodes != null) {
+            coords = new float[nodes.size() * 2];
+            for (int i = 0; i < nodes.size(); i++) {
+                coords[i * 2] = nodes.get(i).x;
+                coords[i * 2 + 1] = nodes.get(i).y;
+            }
+            nodes.clear();
+            nodes = null;
+        }
+
+        for (Way way : outer) {
+            way.purgeToCoords();
+        }
+
+        for (Way way : inner) {
+            way.purgeToCoords();
+        }
+
+        for (Way way : other) {
+            way.purgeToCoords();
+        }
+
     }
 
 }

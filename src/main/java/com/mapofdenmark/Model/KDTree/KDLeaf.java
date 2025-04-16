@@ -29,6 +29,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
                 bound.setLon(x);
                 bound.setLat(y);
             }
+
         }
 
     }
@@ -49,7 +50,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
                 skipThisItem = ignoreDuplicate.contains(item);
             }
             if (!skipThisItem) {
-                float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint);
+                float calcShort = DistanceUtil.pointToLineDist(searchPoint, item);
                 if (calcShort < currentShorts) {
                     currentShorts = calcShort;
                     candidate = item;
@@ -88,5 +89,12 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         Arrays.fill(array, null);
         array = null;
         bound = null;
+    }
+
+    @Override
+    public void nodesToCoords() {
+        for (T item : array) {
+            item.purgeToCoords();
+        }
     }
 }

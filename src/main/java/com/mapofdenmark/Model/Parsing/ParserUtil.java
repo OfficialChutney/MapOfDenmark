@@ -46,7 +46,7 @@ public class ParserUtil {
             Way prevWay = checkingWay;
             logList.append(checkingWay.getID()).append("\n"); // Get the first way. The starting way.
             KDTree<Way> boundaryTree = new KDNode<>(boundaries); //New KD Tree of the ways of the relation.
-            ArrayList<Point2D.Float> nodes = new ArrayList<>(Arrays.asList(checkingWay.getNodes())); // Add all nodes from the starting way
+            ArrayList<Node> nodes = new ArrayList<>(checkingWay.getNodes()); // Add all nodes from the starting way
             while (nodes.getFirst() != nodes.getLast()) {
                 checkingWay = boundaryTree.nearestNonDuplicate(nodes.getLast(), checked);
 
@@ -92,7 +92,7 @@ public class ParserUtil {
         return connected;
     }
 
-    public static Way manualCoastline(List<Way> boundaries, ArrayList<Point2D.Float> nodes) {
+    public static Way manualCoastline(List<Way> boundaries, List<Node> nodes) {
         System.out.println("Manual called");
         for (Way way : boundaries) {
             Way checkingWay = addNodesToWay(way, nodes);
@@ -103,15 +103,15 @@ public class ParserUtil {
         return null;
     }
 
-    public static Way addNodesToWay(Way way, ArrayList<Point2D.Float> nodes) {
+    public static Way addNodesToWay(Way way, List<Node> nodes) {
         if (pointsEqual(way.getFirstNode(), nodes.getLast())) {
-            for (int i = 1; i < way.nodes.length; i++) {
-                nodes.add(way.getNodes()[i]);
+            for (int i = 1; i < way.numOfNodes(); i++) {
+                nodes.add(way.getNodes().get(i));
             }
             return way;
         } else if (pointsEqual(way.getLastNode(), nodes.getLast())) {
-            for (int i = way.nodes.length - 2; i >= 0; i--) {
-                nodes.add(way.getNodes()[i]);
+            for (int i = way.numOfNodes() - 2; i >= 0; i--) {
+                nodes.add(way.getNodes().get(i));
             }
             return way;
         }

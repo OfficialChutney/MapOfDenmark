@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
 import java.io.Serializable;
+import java.util.List;
 
 public interface KDItem extends Serializable {
 
@@ -12,7 +13,9 @@ public interface KDItem extends Serializable {
 
     Point2D.Float getFirstNode();
 
-    Point2D.Float[] getNodes();
+    List<Node> getNodes();
+
+    float[] coords();
 
     Point2D.Float getLastNode();
 
@@ -22,7 +25,8 @@ public interface KDItem extends Serializable {
 
     Bound getBound();
 
-    KDItem restructureItem(Bound bound);
-
     String getType();
+
+    void purgeToCoords();
+
 }

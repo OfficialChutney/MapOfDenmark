@@ -170,7 +170,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         if(distToLeft == 0 && leftRef != null) {
             candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-               shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+               shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                if(shortest < distToRight) {
                    return candidateFound;
                }
@@ -180,7 +180,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         if(distToRight == 0 && rightRef != null) {
             candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToLeft) {
                     return candidateFound;
                 }
@@ -190,7 +190,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         if(distToLeft > 0 && leftRef != null) {
             candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToRight) {
                     return candidateFound;
                 }
@@ -201,7 +201,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         if(distToRight > 0 && rightRef != null) {
             candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToLeft) {
                     return candidateFound;
                 }
@@ -267,6 +267,16 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         if(rightRef != null) {
             rightRef.purge();
             rightRef = null;
+        }
+    }
+
+    @Override
+    public void nodesToCoords() {
+        if(leftRef != null) {
+            leftRef.nodesToCoords();
+        }
+        if(rightRef != null) {
+            rightRef.nodesToCoords();
         }
     }
 }
