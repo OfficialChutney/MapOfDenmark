@@ -119,7 +119,7 @@ public class ParserUtil {
     }
 
     public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
-        return a == b;
+        return ((Node) a).getId() == ((Node) b).getId();
     }
 
 
