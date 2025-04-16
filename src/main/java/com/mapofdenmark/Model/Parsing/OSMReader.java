@@ -19,7 +19,7 @@ public class OSMReader {
     private void loadOSM(ProgressInputStream progressStream) {
         try {
             XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setContentHandler(new OSMParser(this, progressStream));
+            reader.setContentHandler(new OSMParser(this));
             reader.parse(progressStream.getSource());
 
         } catch (FileNotFoundException e) {

@@ -52,28 +52,16 @@ public class OSMParser extends OSMContentHandler {
     private boolean doneWithNodes = false;
     private boolean doneWithWays = false;
     private long timeStart;
-    private long nodeTime = 0;
-    private long wayTime = 0;
-    private long relationTime = 0;
-    private long coastlineFixTime = 0;
-    private long averageSortTime = 0;
-    private long kdTreeCreationTime = 0;
-    private long parseStart;
-    private ProgressInputStream prog;
-    private long lastUpdateTime;
 
-
-    public OSMParser(OSMReader reader, ProgressInputStream progress) {
+    public OSMParser(OSMReader reader) {
         this.reader = reader;
-        prog = progress;
     }
 
 
     @Override
     public void startDocument() throws SAXException {
-        nodeStorage = new NodeStorage();
         timeStart = System.currentTimeMillis();
-        parseStart = timeStart;
+        nodeStorage = new NodeStorage();
         ways = new HashMap<>();
         relations = new HashMap<>();
         currentNodes = new ArrayList<>();
@@ -92,9 +80,7 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void endDocument() throws SAXException {
-        relationTime = System.currentTimeMillis() - timeStart;
         System.out.println("Ending parsing");
-        System.out.println("Parsing time: " + (System.currentTimeMillis() - parseStart)/1000 + " sec");
         clearValues();
 
         timeStart = System.currentTimeMillis();
@@ -111,11 +97,9 @@ public class OSMParser extends OSMContentHandler {
                 enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
             }
         }
-        coastlineFixTime = System.currentTimeMillis() - timeStart;
 
         clean();
 
-        timeStart = System.currentTimeMillis();
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
         ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
@@ -144,7 +128,6 @@ public class OSMParser extends OSMContentHandler {
 
         kdTreeExecutor.shutdown(); // Clean up the thread pool
 
-        kdTreeCreationTime = System.currentTimeMillis() - timeStart;
 
         enumMap = null;
 
@@ -160,10 +143,8 @@ public class OSMParser extends OSMContentHandler {
             throw new RuntimeException("Unable to make object file");
         }
 
-
         reader.setFinished(true);
-
-
+        System.out.println("Time to construct is: " + (System.currentTimeMillis() - timeStart)/1000 + " sec");
     }
 
     public void clean() {
@@ -213,8 +194,6 @@ public class OSMParser extends OSMContentHandler {
             case "way" -> {
                 if(!doneWithNodes) {
                     doneWithNodes = true;
-                    nodeTime = System.currentTimeMillis() - timeStart;
-                    timeStart = System.currentTimeMillis();
                 }
 
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
@@ -225,8 +204,6 @@ public class OSMParser extends OSMContentHandler {
             case "relation" -> {
                 if(!doneWithWays) {
                     doneWithWays = true;
-                    wayTime = System.currentTimeMillis() - timeStart;
-                    timeStart = System.currentTimeMillis();
                 }
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
@@ -337,9 +314,7 @@ public class OSMParser extends OSMContentHandler {
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
-                long start = System.currentTimeMillis();
                 currentRelation.sort();
-                averageSortTime += (System.currentTimeMillis() - start);
             }
         }
     }
