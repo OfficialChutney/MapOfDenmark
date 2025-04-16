@@ -127,7 +127,7 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        kdTreeFutures.clear();
+        kdTreeExecutor.shutdown(); // Clean up the thread pool
 
         for (ElementTypes values : ElementTypes.values()) {
 
@@ -136,10 +136,8 @@ public class OSMParser extends OSMContentHandler {
                     item.purgeToCoords();
                 }
             }
+
         }
-
-
-        kdTreeExecutor.shutdown(); // Clean up the thread pool
 
 
         enumMap = null;

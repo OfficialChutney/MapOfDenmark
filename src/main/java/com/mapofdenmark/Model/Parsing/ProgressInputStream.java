@@ -64,7 +64,7 @@ public class ProgressInputStream extends BufferedInputStream {
 
     public void printProgress() {
         long now = System.currentTimeMillis();
-        if (now - lastUpdate > 2000) { // Update every 200ms
+        if (now - lastUpdate > 10000) { // Update every 200ms
             double progress = getProgress();
             System.out.printf("Progress: %.2f%%%n", progress);
             lastUpdate = now;
