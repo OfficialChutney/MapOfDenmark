@@ -73,7 +73,7 @@ public class Way implements KDItem, Serializable {
         if(nodes != null) {
             return nodes.getLast();
         } else if(coords != null) {
-            System.out.println("LAst Node coords");
+            System.out.println("Last Node coords");
             return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;
