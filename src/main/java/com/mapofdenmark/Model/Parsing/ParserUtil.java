@@ -53,12 +53,10 @@ public class ParserUtil {
                 if (checkingWay == null) {
                     checkingWay = manualCoastline(boundaries, nodes);
                 } else {
-                    System.out.println("Found way: " + checkingWay.getID());
                     checkingWay = addNodesToWay(checkingWay, nodes);
 
                     if (checkingWay == null) {
                         checkingWay = manualCoastline(boundaries, nodes);
-                        System.out.println("Correct Way: " + checkingWay.getID());
                     }
 
                 }
@@ -106,12 +104,12 @@ public class ParserUtil {
     }
 
     public static Way addNodesToWay(Way way, List<Node> nodes) {
-        if (pointsEqual(way.getNodes().getFirst(), nodes.getLast())) {
+        if (pointsEqual(way.getFirstNode(), nodes.getLast())) {
             for (int i = 1; i < way.numOfNodes(); i++) {
                 nodes.add(way.getNodes().get(i));
             }
             return way;
-        } else if (pointsEqual(way.getNodes().getLast(), nodes.getLast())) {
+        } else if (pointsEqual(way.getLastNode(), nodes.getLast())) {
             for (int i = way.numOfNodes() - 2; i >= 0; i--) {
                 nodes.add(way.getNodes().get(i));
             }
@@ -120,7 +118,7 @@ public class ParserUtil {
         return null;
     }
 
-    public static boolean pointsEqual(Node a, Node b) {
+    public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
         return a == b;
     }
 

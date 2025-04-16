@@ -127,7 +127,6 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        kdTreeExecutor.shutdown(); // Clean up the thread pool
 
         for (ElementTypes values : ElementTypes.values()) {
 
@@ -148,10 +147,11 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setInvertedIndexMap(InvertedIndexMap);
         reader.setContentWrapper(contentWrapper);
 
+
         try {
             makeObjectFile(contentWrapper);
         } catch (IOException e) {
-            throw new RuntimeException("Unable to make object file");
+            throw new RuntimeException("Unable to make object file", e);
         }
 
         reader.setFinished(true);
@@ -172,11 +172,22 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
-        FileOutputStream fis = new FileOutputStream("./src/main/resources/data.obj");
-        BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
-        ObjectOutputStream oos = new ObjectOutputStream(bos);
-        oos.writeObject(contentWrapper);
-        oos.close();
+        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+
+        executorService.submit(() -> {
+            try {
+            FileOutputStream fis = new FileOutputStream("./src/main/resources/data.obj");
+            BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
+            ObjectOutputStream oos = new ObjectOutputStream(bos);
+            oos.writeObject(contentWrapper);
+            oos.close();
+            System.out.println("Done making OBJ file");
+            } catch(IOException e) {
+                throw new RuntimeException("Unable to make OBJ file");
+            }
+        });
+
+        executorService.shutdown();
     }
 
     @Override

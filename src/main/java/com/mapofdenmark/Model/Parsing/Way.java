@@ -63,7 +63,6 @@ public class Way implements KDItem, Serializable {
         if(nodes != null) {
             return nodes.getFirst();
         } else if(coords != null) {
-            System.out.println("First Node coords");
             return new Point2D.Float(coords[0], coords[1]);
         }
         return null;
@@ -73,7 +72,6 @@ public class Way implements KDItem, Serializable {
         if(nodes != null) {
             return nodes.getLast();
         } else if(coords != null) {
-            System.out.println("Last Node coords");
             return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;

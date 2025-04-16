@@ -44,7 +44,7 @@ public class DistanceUtil {
         float currentShorts = Float.MAX_VALUE;
 
         for (int i = 0; i < nodes.size() - 1; i++) {
-            float calcDist = pointToLineDist(point, nodes.get(i).x, nodes.get(i).y, nodes.get(i+1).x, nodes.get(i).y);
+            float calcDist = pointToLineDist(point, nodes.get(i).x, nodes.get(i).y, nodes.get(i+1).x, nodes.get(i+1).y);
             if (calcDist < currentShorts) {
                 currentShorts = calcDist;
             }
