@@ -60,7 +60,6 @@ public class OSMReader {
             throw new RuntimeException("The file type is not found!");
         }
 
-
     }
 
 

@@ -71,6 +71,8 @@ public class Way implements KDItem, Serializable {
     public Point2D.Float getLastNode() {
         if(nodes != null) {
             return nodes.getLast();
+        } else if(coords != null) {
+            return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;
     }
@@ -125,7 +127,7 @@ public class Way implements KDItem, Serializable {
         float xOnMap = ((bound.getMaxLon() - coords[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
         float yOnMap = (coords[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
 
-        if(getFirstNode() != getLastNode() ){
+        if(!pointsEqual(getFirstNode(), getLastNode())) {
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
             // Draw the rest of the nodes.
@@ -136,7 +138,6 @@ public class Way implements KDItem, Serializable {
             }
             gc.stroke();
 
-            //fill
         } else {
 
             gc.setFill(color);
@@ -170,5 +171,12 @@ public class Way implements KDItem, Serializable {
     @Override
     public float[] coords() {
         return coords;
+    }
+
+    public boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
+        float epsilon = 1e-5f;
+
+        return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
+
     }
 }
