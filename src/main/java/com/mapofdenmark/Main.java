@@ -20,13 +20,13 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-//
-//        Launcher launcher = new Launcher(stage);
-//        launcher.start();
+
+        Launcher launcher = new Launcher(stage);
+        launcher.start();
 
 
-        Model model = new Model();
-        View view = new View(stage, model);
-        new Controller(view);
+//        Model model = new Model();
+//        View view = new View(stage, model);
+//        new Controller(view);
     }
 }
