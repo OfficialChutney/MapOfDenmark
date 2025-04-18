@@ -16,10 +16,10 @@ public class OSMReader {
         finished = false;
     }
 
-    private void loadOSM(ProgressInputStream progressStream) {
+    private void loadOSM(ProgressInputStream progressStream, String filename) {
         try {
             XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setContentHandler(new OSMParser(this));
+            reader.setContentHandler(new OSMParser(this, filename));
             reader.parse(progressStream.getSource());
 
         } catch (FileNotFoundException e) {
@@ -47,7 +47,7 @@ public class OSMReader {
             ProgressInputStream file = new ProgressInputStream(new FileInputStream(fileName));
 
             if (fileNameLower.endsWith(".osm")) {
-                loadOSM(file);
+                loadOSM(file, fileName);
             } else if (fileNameLower.endsWith(".obj")) {
                 loadOBJ(file);
             } else if(fileNameLower.endsWith(".zip")) {

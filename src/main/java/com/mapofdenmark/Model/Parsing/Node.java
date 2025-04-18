@@ -15,6 +15,10 @@ public class Node extends Point2D.Float implements Serializable {
         linkCounter = 0;
     }
 
+    public Node(float lon, float lat) {
+        super(lon, lat);
+    }
+
     public Node getNext() {
         return next;
     }

@@ -53,9 +53,12 @@ public class OSMParser extends OSMContentHandler {
     private boolean doneWithNodes = false;
     private boolean doneWithWays = false;
     private long timeStart;
+    private final String fileName;
 
-    public OSMParser(OSMReader reader) {
+    public OSMParser(OSMReader reader, String fileName) {
         this.reader = reader;
+        File path = new File(fileName);
+        this.fileName = path.getName().substring(0, path.getName().lastIndexOf("."));
     }
 
 
@@ -84,7 +87,6 @@ public class OSMParser extends OSMContentHandler {
         System.out.println("Ending parsing");
         clearValues();
 
-        timeStart = System.currentTimeMillis();
         for (ElementTypes type : ElementTypes.values()) {
             if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -129,11 +131,8 @@ public class OSMParser extends OSMContentHandler {
 
 
         for (ElementTypes values : ElementTypes.values()) {
-
             if (KDtreemap.get(values) != null) {
-                for (KDItem item : KDtreemap.get(values).getItems()) {
-                    item.purgeToCoords();
-                }
+                KDtreemap.get(values).nodesToCoords();
             }
 
         }
@@ -162,7 +161,6 @@ public class OSMParser extends OSMContentHandler {
         nodeStorage.purgeReferences();
         nodeStorage = null;
         relations.clear();
-        ;
         relations = null;
         coastlines.clear();
         coastlines = null;
@@ -173,10 +171,9 @@ public class OSMParser extends OSMContentHandler {
 
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
         ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-
         executorService.submit(() -> {
             try {
-            FileOutputStream fis = new FileOutputStream("./src/main/resources/data.obj");
+            FileOutputStream fis = new FileOutputStream("./data/"+fileName+".obj");
             BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
             ObjectOutputStream oos = new ObjectOutputStream(bos);
             oos.writeObject(contentWrapper);
