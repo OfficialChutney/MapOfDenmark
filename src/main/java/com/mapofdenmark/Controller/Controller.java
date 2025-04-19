@@ -1,38 +1,73 @@
 package com.mapofdenmark.Controller;
 
+import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.Model.Parsing.OSMReader;
+import com.mapofdenmark.View.MapView;
 import com.mapofdenmark.View.View;
 import javafx.geometry.Point2D;
-import javafx.scene.Scene;
-import javafx.scene.input.KeyCode;
+import javafx.scene.canvas.Canvas;
 
 
 public class Controller {
-    double lastX;
-    double lastY;
+    private double lastX;
+    private double lastY;
+    private View view;
+    private Model model;
 
-    public Controller(View view) {
-        view.canvas.setOnMousePressed(e -> {
+    public Controller() {
+        view = new View(this);
+        model = new Model(this);
+    }
+
+
+    private void initializeProgram() {
+        MapView mapview = view.startMapApplication();
+        initializePan(mapview);
+        initializeZoom(mapview);
+    }
+
+    private void initializePan(MapView mapView) {
+        mapView.getCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
-            System.out.println(view.canvasToLatLon(lastX, lastY));
+            System.out.println(mapView.canvasToLatLon(lastX, lastY));
         });
 
-        view.canvas.setOnMouseDragged(e -> {
+        mapView.getCanvas().setOnMouseDragged(e -> {
             double dx = e.getX() - lastX;
             double dy = e.getY() - lastY;
 
             if (e.isPrimaryButtonDown()) {
-                view.pan(dx, dy);
+                mapView.pan(dx, dy);
             }
             lastX = e.getX();
             lastY = e.getY();
         });
+    }
 
-        view.canvas.setOnScroll(e -> {
+    private void initializeZoom(MapView mapView) {
+        mapView.getCanvas().setOnScroll(e -> {
             double zoomFactor = (e.getDeltaY() > 0) ? 1.1 : 0.9;
-            Point2D sceneCoords = view.canvas.localToScene(e.getX(), e.getY());
-            view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
+            Point2D sceneCoords = mapView.getCanvas().localToScene(e.getX(), e.getY());
+            mapView.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });
+    }
 
+    public void startParsing(String file) {
+        OSMReader reader = new OSMReader(view.startLoader(), file, model);
+        reader.start();
+    }
+
+    public void parsingDone() {
+        view.stopLoader();
+        initializeProgram();
+    }
+
+    public void start() {
+        view.startLauncher();
+    }
+
+    public Model getModel() {
+        return model;
     }
 }

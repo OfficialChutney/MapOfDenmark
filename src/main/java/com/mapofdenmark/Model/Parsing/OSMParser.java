@@ -23,7 +23,6 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
-    private EnumMap<ElementTypes, List<Way>> boundaryMap;
     private InvertedIndexWithTST InvertedIndexMap;
     private Set<Way> coastlines;
     private boolean containsMoreThanRelation;
@@ -49,8 +48,6 @@ public class OSMParser extends OSMContentHandler {
     private Address currentAddress;
     private boolean multipolygon;
     private boolean addRelation;
-    private boolean doneWithNodes = false;
-    private boolean doneWithWays = false;
     private long timeStart;
     private final String fileName;
     private LoadingController lc;
@@ -72,7 +69,6 @@ public class OSMParser extends OSMContentHandler {
         relations = new HashMap<>();
         currentNodes = new LinkedList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
-        boundaryMap = new EnumMap<>(ElementTypes.class);
         InvertedIndexMap = new InvertedIndexWithTST();
         coastlines = new HashSet<>();
         clearValues();
@@ -116,7 +112,7 @@ public class OSMParser extends OSMContentHandler {
                 List<Way> items = enumMap.get(values);
                 enumMap.remove(values);
                 if (!items.isEmpty()) {
-                    KDtreemap.put(values, new KDNode<>(items));
+                    KDtreemap.put(values, new KDNode<>(items, values.name()));
                     lc.updateInfoText(KDtreemap.get(values));
                 }
             });
@@ -147,16 +143,15 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(InvertedIndexMap);
-        reader.setContentWrapper(contentWrapper);
 
         try {
             makeObjectFile(contentWrapper);
         } catch (IOException e) {
             throw new RuntimeException("Unable to make object file", e);
         }
-        lc.updateInfoText("Opening Map");
-        reader.setFinished(true);
-        System.out.println("Time to construct is: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec");
+
+        lc.updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec");
+        reader.parsingDone(contentWrapper);
     }
 
     public void clean() {
@@ -229,9 +224,6 @@ public class OSMParser extends OSMContentHandler {
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
                 Node node = nodeStorage.get(idOfNode);
-                if (idOfNode != node.getID()) {
-                    System.out.println("NOT EQUAL");
-                }
                 node.incrementCounter();
                 currentNodes.add(node);
                 updateBound(node);
@@ -272,6 +264,8 @@ public class OSMParser extends OSMContentHandler {
                             Relation relation = relations.get(id);
                             currentRelation.addMember(relation, role);
                             updateBound(relation);
+                            currentRelation.setInformationText("Adding Member Relation ID: " + relation.getID());
+                            lc.updateInfoText(currentRelation);
                         } else {
                             addRelation = false;
                         }
@@ -282,6 +276,13 @@ public class OSMParser extends OSMContentHandler {
                 String key = atts.getValue("k").trim().intern();
                 String value = atts.getValue("v").trim().intern();
                 setTagInfo(key, value);
+                if(currentRelation != null) {
+                    currentRelation.setInformationText("Setting Tag info key: " + key + ", Value: " + value);
+                    lc.updateInfoText(currentRelation);
+                } else if(currentWay != null) {
+                    currentWay.setInformationText("Setting Tag info key: " + key + ", Value: " + value);
+                    lc.updateInfoText(currentWay);
+                }
             }
         }
     }
@@ -338,7 +339,9 @@ public class OSMParser extends OSMContentHandler {
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
+                currentRelation.setInformationText("Sorting Multipolygon relation ID: " + currentRelation.getID() + ", Name: " + ((currentRelation.getName() == null) ? "no name" : currentRelation.getName()));
                 currentRelation.sort();
+
             }
         }
     }
@@ -368,6 +371,7 @@ public class OSMParser extends OSMContentHandler {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             InvertedIndexMap.addAddress(currentAddress);
+            lc.updateInfoText(currentAddress);
         }
     }
 

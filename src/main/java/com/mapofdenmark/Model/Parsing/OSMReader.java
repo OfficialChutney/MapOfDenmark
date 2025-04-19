@@ -1,25 +1,29 @@
 package com.mapofdenmark.Model.Parsing;
 
-import org.xml.sax.InputSource;
+import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.View.Controllers.LoadingController;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
 import java.io.*;
 
-public class OSMReader {
+public class OSMReader extends Thread {
 
-    private boolean finished;
-    private ContentWrapper contentWrapper;
+    private LoadingController lc;
+    private String fileName;
+    private Model model;
 
-    public OSMReader() {
-        finished = false;
+    public OSMReader(LoadingController lc, String fileName, Model model) {
+        this.lc = lc;
+        this.fileName = fileName;
+        this.model = model;
     }
 
     private void loadOSM(ProgressInputStream progressStream, String filename) {
         try {
             XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setContentHandler(new OSMParser(this, filename));
+            reader.setContentHandler(new OSMParser(this, filename, lc));
             reader.parse(progressStream.getSource());
 
         } catch (FileNotFoundException e) {
@@ -32,19 +36,16 @@ public class OSMReader {
 
     }
 
-    public void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
+    private void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
         ObjectInputStream oos = new ObjectInputStream(progressStream);
-        contentWrapper = (ContentWrapper) oos.readObject();
-
-
+        lc.updateInfoText("Loading object file...");
+        parsingDone((ContentWrapper) oos.readObject());
     }
 
-    public void readFile(String fileName) {
-
+    public void readFile() {
         try {
-
             String fileNameLower = fileName.toLowerCase();
-            ProgressInputStream file = new ProgressInputStream(new FileInputStream(fileName));
+            ProgressInputStream file = new ProgressInputStream(new FileInputStream(fileName), lc);
 
             if (fileNameLower.endsWith(".osm")) {
                 loadOSM(file, fileName);
@@ -62,20 +63,12 @@ public class OSMReader {
 
     }
 
-
-    public void setFinished(boolean finished) {
-        this.finished = finished;
+    public void parsingDone(ContentWrapper contentWrapper) {
+        model.parsingDone(contentWrapper);
     }
 
-    public boolean isFinished() {
-        return finished;
-    }
-
-    public void setContentWrapper(ContentWrapper contentWrapper) {
-        this.contentWrapper = contentWrapper;
-    }
-
-    public ContentWrapper getContentWrapper() {
-        return contentWrapper;
+    @Override
+    public void run() {
+        readFile();
     }
 }

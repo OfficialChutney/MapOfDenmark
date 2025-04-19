@@ -1,6 +1,7 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
@@ -16,18 +17,18 @@ import javafx.scene.text.TextAlignment;
 import java.util.ArrayList;
 
 public class UserInterface {
-    BorderPane root;
-    VBox toolbar;
-    Text zoomText;
-    Canvas zoomBarCanvas;
-    GraphicsContext zoomGC;
-    Button collapseButton;
-    ContentWrapper contentWrapper;
+    private BorderPane root;
+    private VBox toolbar;
+    private Text zoomText;
+    private Canvas zoomBarCanvas;
+    private GraphicsContext zoomGC;
+    private Button collapseButton;
+    private Model model;
 
 
-    public UserInterface(BorderPane root, ContentWrapper contentWrapper) {
+    public UserInterface(BorderPane root, Model model) {
+        this.model = model;
         this.root = root;
-        this.contentWrapper = contentWrapper;
         toolbar = getToolbar();
         zoomText = getZoomText();
 
@@ -65,7 +66,7 @@ public class UserInterface {
 
         // SeachBar
         ArrayList<Address> testList = new ArrayList<>();
-        SearchBar searchBar = new SearchBar(contentWrapper.getInvertedIndexMap());
+        SearchBar searchBar = new SearchBar(model.getAddressMap());
 
         toolbar.getChildren().addAll(searchBar.getSearchBar());
 

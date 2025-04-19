@@ -11,25 +11,38 @@ import java.io.IOException;
 public class Launcher {
 
     Stage stage;
+    View view;
 
-    public Launcher(Stage stage) {
-        this.stage = stage;
+    public Launcher(View view) {
+        this.stage = new Stage();
+        this.view = view;
+        initialize();
     }
 
 
-    public void start() {
-
+    public void initialize() {
         try {
             FXMLLoader launcherLoader = new FXMLLoader((getClass().getResource("/fxml/launcher.fxml")));
             Parent root = launcherLoader.load();
             LauncherController lc = launcherLoader.getController();
+            lc.setLauncher(this);
             Scene scene = new Scene(root);
             stage.setScene(scene);
-            stage.show();
-
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public void start() {
+        stage.show();
+    }
+
+    public void stop() {
+        stage.close();
+    }
+
+    public void fileChoosen(String file) {
+        view.launcherFileChoosen(file);
     }
 
 

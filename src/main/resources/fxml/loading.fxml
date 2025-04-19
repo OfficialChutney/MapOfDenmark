@@ -3,40 +3,54 @@
 <?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
 
-<VBox fx:id="mainVBox" prefHeight="548.0" prefWidth="552.0" spacing="0.0" styleClass="mainVBox" stylesheets="@css/loading.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.View.Controllers.LoadingController">
-
+<AnchorPane prefHeight="529.0" prefWidth="552.0" styleClass="mainAnchor" stylesheets="@css/loading.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.View.Controllers.LoadingController">
+   <children>
+      <StackPane prefHeight="313.0" prefWidth="552.0" AnchorPane.bottomAnchor="200.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-      <StackPane fx:id="imageBox" prefHeight="376.0" prefWidth="552.0" styleClass="imageBox">
-         <children>
-            <ImageView fx:id="denmarkImage" fitHeight="421.0" fitWidth="324.0" preserveRatio="true" smooth="true">
+            <ImageView fitHeight="316.0" fitWidth="551.0" pickOnBounds="true" preserveRatio="true">
                <image>
-                  <Image url="@../img/Denmark_Image_Loading.png" />
+                  <Image url="@../img/mapDots.png" />
                </image>
             </ImageView>
          </children>
       </StackPane>
-
-                  <VBox fx:id="InformationBox" alignment="CENTER" prefHeight="190.0" prefWidth="584.0" styleClass="loadingBox">
-         <children>
-            <VBox fx:id="progressBarBox" alignment="CENTER" prefHeight="70.0" prefWidth="552.0">
+      <VBox fx:id="mainVBox" prefHeight="499.0" prefWidth="552.0" spacing="0.0" styleClass="mainVBox" stylesheets="@css/loading.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      
                <children>
-                  <HBox fx:id="ProgressBarTextBox" alignment="CENTER" prefHeight="31.0" prefWidth="552.0">
+            <StackPane fx:id="imageBox" prefHeight="365.0" prefWidth="552.0" styleClass="imageBox" VBox.vgrow="ALWAYS">
+               <children>
+                  <ImageView fx:id="denmarkImage" fitHeight="398.0" fitWidth="342.0" preserveRatio="true" smooth="true">
+                     <image>
+                        <Image url="@../img/Denmark_Image_Loading.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </StackPane>
+      
+                        <VBox fx:id="InformationBox" alignment="CENTER" prefHeight="132.0" prefWidth="552.0" styleClass="loadingBox">
+               <children>
+                  <VBox fx:id="progressBarBox" alignment="CENTER" prefHeight="70.0" prefWidth="552.0">
                      <children>
-                        <Text id="topText" fx:id="loadingText" nodeOrientation="LEFT_TO_RIGHT" styleClass="loadingText" text="LOADING..." wrappingWidth="158.32049560546875" />
-                        <Text id="topText" fx:id="procentageText" nodeOrientation="LEFT_TO_RIGHT" styleClass="loadingText" text="98%" textAlignment="RIGHT" wrappingWidth="58.439453125" />
+                        <HBox fx:id="ProgressBarTextBox" alignment="CENTER" prefHeight="31.0" prefWidth="552.0">
+                           <children>
+                              <Text id="topText" fx:id="loadingText" nodeOrientation="LEFT_TO_RIGHT" styleClass="loadingText" text="LOADING..." wrappingWidth="158.32049560546875" />
+                              <Text id="topText" fx:id="procentageText" nodeOrientation="LEFT_TO_RIGHT" styleClass="loadingText" text="98%" textAlignment="RIGHT" wrappingWidth="58.439453125" />
+                           </children>
+                        </HBox>
+                        <ProgressBar fx:id="progressBar" prefHeight="20.0" prefWidth="213.0" progress="0.46" styleClass="progressBar" />
                      </children>
-                  </HBox>
-                  <ProgressBar fx:id="progressBar" prefHeight="20.0" prefWidth="213.0" progress="0.46" styleClass="progressBar" />
+                  </VBox>
+                  <Text id="bottomText" fx:id="progressInformationText" styleClass="loadingText" text="Placeholder" />
                </children>
             </VBox>
-            <Text id="bottomText" fx:id="progressInformationText" styleClass="loadingText" text="Placeholder" />
          </children>
       </VBox>
    </children>
-</VBox>
+</AnchorPane>

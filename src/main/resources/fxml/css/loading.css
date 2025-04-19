@@ -3,8 +3,12 @@
     src: url('fonts/adlam.ttf');
 }
 
-.mainVBox {
+.mainAnchor {
     -fx-background-color: #6D9EAE;
+}
+
+.mainVBox {
+    -fx-background-color: transparent;
 }
 
 .loadingText {

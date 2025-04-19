@@ -1,5 +1,6 @@
 package com.mapofdenmark.View.Controllers;
 
+import com.mapofdenmark.View.Launcher;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -10,6 +11,9 @@ import javafx.stage.Stage;
 import java.io.File;
 
 public class LauncherController {
+
+    private Launcher launcher;
+    private File fileToLoad;
 
     @FXML
     private Button ExitButton;
@@ -25,6 +29,7 @@ public class LauncherController {
 
     @FXML
     public void initialize() {
+        fileToLoad = null;
         initializeList();
     }
 
@@ -36,12 +41,23 @@ public class LauncherController {
     @FXML
     void LoadFileToProgram(ActionEvent event) {
         FileChooser fileChooser = new FileChooser();
-        File file = fileChooser.showOpenDialog(new Stage());
+        fileToLoad = fileChooser.showOpenDialog(new Stage());
+        StartProgram(event);
     }
 
     @FXML
     void StartProgram(ActionEvent event) {
-
+        String file;
+        if (fileToLoad == null) {
+            if (!ListView.getItems().isEmpty()) {
+                file = ListView.getSelectionModel().getSelectedItem();
+            } else {
+                return;
+            }
+        } else {
+            file = fileToLoad.getAbsolutePath();
+        }
+        launcher.fileChoosen(file);
     }
 
     @FXML
@@ -54,6 +70,10 @@ public class LauncherController {
             ListView.getItems().add(name);
         }
 
+    }
+
+    public void setLauncher(Launcher launcher) {
+        this.launcher = launcher;
     }
 
 }

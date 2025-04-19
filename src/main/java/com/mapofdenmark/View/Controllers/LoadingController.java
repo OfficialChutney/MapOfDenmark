@@ -8,6 +8,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
+
+import java.net.URL;
 
 public class LoadingController {
 
@@ -48,7 +52,6 @@ public class LoadingController {
     }
 
 
-
     public void updateProgressBar(double progress) {
         numOfDots++;
         numOfDots = numOfDots % 4;
@@ -58,6 +61,7 @@ public class LoadingController {
         }
         loadingText.setText(builder.toString());
         progressBar.setProgress(progress);
+        procentageText.setText((int)(progress*100) + "%");
     }
 
     public void updateInfoText(ProgressItem item) {

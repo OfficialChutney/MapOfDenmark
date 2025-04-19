@@ -13,7 +13,6 @@ public class ContentWrapper implements Serializable {
 
     private EnumMap<ElementTypes, KDTree<Way>> enumMap;
     private Bound bound;
-    private EnumMap<ElementTypes, KDTree<Way>> boundaryMap;
     private InvertedIndexWithTST invertedIndexWithTST;
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {

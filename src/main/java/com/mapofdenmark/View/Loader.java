@@ -12,25 +12,38 @@ import java.io.IOException;
 public class Loader {
 
     Stage stage;
+    LoadingController lc;
 
-    public Loader(Stage stage) {
-        this.stage = stage;
+    public Loader() {
+        stage = new Stage();
+        initialize();
     }
 
-
-    public void start() {
-
+    private void initialize() {
         try {
             stage.setResizable(false);
             FXMLLoader loadingLoader = new FXMLLoader((getClass().getResource("/fxml/loading.fxml")));
             Parent root = loadingLoader.load();
-            LoadingController lc = loadingLoader.getController();
+            lc = loadingLoader.getController();
             Scene scene = new Scene(root);
             stage.setScene(scene);
-            stage.show();
 
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+
+    public LoadingController start() {
+        stage.show();
+        return lc;
+    }
+
+    public void stop() {
+        stage.close();
+    }
+
+    public LoadingController getController() {
+        return lc;
     }
 }
