@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.View.Controllers.LoadingController;
 import org.xml.sax.InputSource;
 
 import java.io.*;
@@ -14,6 +15,7 @@ public class ProgressInputStream extends BufferedInputStream {
     private boolean convertingToBytes;
     private String log;
     private static final int BUFFER_SIZE = 64 * 1024;
+    private LoadingController lc;
 
 
     /**
@@ -25,16 +27,17 @@ public class ProgressInputStream extends BufferedInputStream {
      * @param in the underlying input stream, or {@code null} if
      *           this instance is to be created without an underlying stream.
      */
-    protected ProgressInputStream(FileInputStream in) throws IOException {
+    protected ProgressInputStream(FileInputStream in, LoadingController lc) throws IOException {
         super(in, BUFFER_SIZE);
         totalBytes = in.getChannel().size();
+        this.lc = lc;
     }
 
     @Override
     public int read() throws IOException {
         int b = super.read();
         if(b != -1) bytesRead++;
-        printProgress();
+        updateProgress();
         return b;
     }
 
@@ -49,7 +52,7 @@ public class ProgressInputStream extends BufferedInputStream {
         if(numBytesRead > 0) {
             bytesRead += numBytesRead;
         }
-        printProgress();
+        updateProgress();
         return numBytesRead;
     }
 
@@ -57,19 +60,20 @@ public class ProgressInputStream extends BufferedInputStream {
         return new InputSource(this);
     }
 
-    public int getProgress() {
-        double prog = totalBytes == 0 ? 0 : (double) bytesRead / totalBytes;
-        return (int)(prog * 100);
+    public double getProgress() {
+        return totalBytes == 0 ? 0 : (double) bytesRead / totalBytes;
     }
 
-    public void printProgress() {
+    public void updateProgress() {
         long now = System.currentTimeMillis();
-        if (now - lastUpdate > 10000) { // Update every 200ms
-            double progress = getProgress();
-            System.out.printf("Progress: %.2f%%%n", progress);
+        if (now - lastUpdate > 200) { // Update every 200ms
+            lc.updateProgressBar(getProgress());
             lastUpdate = now;
         }
     }
 
+    public void updateInformationText(ProgressItem item) {
+        lc.updateInfoText(item.informationText());
+    }
 
 }

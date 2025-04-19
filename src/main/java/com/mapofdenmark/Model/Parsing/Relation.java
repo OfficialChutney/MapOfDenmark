@@ -21,6 +21,7 @@ public class Relation extends Way implements KDItem, Serializable {
         inner = new ArrayList<>();
         outer = new ArrayList<>();
         other = new ArrayList<>();
+        informationText = "Generating Relation ID: " + id;
     }
 
     public void addMember(Way way, String role) {

@@ -3,7 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 import java.awt.geom.Point2D;
 import java.io.Serializable;
 
-public class Node extends Point2D.Float implements Serializable {
+public class Node extends Point2D.Float implements Serializable, ProgressItem {
     private Node next;
     private long id;
     private int linkCounter;
@@ -23,7 +23,7 @@ public class Node extends Point2D.Float implements Serializable {
         return next;
     }
 
-    public long getId() {
+    public long getID() {
         return id;
     }
 
@@ -39,5 +39,10 @@ public class Node extends Point2D.Float implements Serializable {
 
     public void incrementCounter() {
         this.linkCounter++;
+    }
+
+    @Override
+    public String informationText() {
+        return "Generating Node ID: " + id + " LON: " + x/-0.56 + "LAT: " + -y;
     }
 }

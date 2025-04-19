@@ -15,12 +15,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class Way implements KDItem, Serializable {
+public class Way implements KDItem, Serializable, ProgressItem {
     protected List<Node> nodes;
     protected float[] coords;
     protected long id;
     protected String name;
     protected Bound bound;
+    protected String informationText;
 
     public Way(long id) {
         this.id = id;
@@ -28,6 +29,7 @@ public class Way implements KDItem, Serializable {
         name = null;
         coords = null;
         this.bound = new Bound();
+        informationText = "Generating Way ID: " + id;
     }
 
 
@@ -178,5 +180,14 @@ public class Way implements KDItem, Serializable {
 
         return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
 
+    }
+
+    @Override
+    public String informationText() {
+        return informationText;
+    }
+
+    public void setInformationText(String text) {
+        informationText = text;
     }
 }

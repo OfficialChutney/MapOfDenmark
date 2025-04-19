@@ -1,5 +1,6 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.View.Controllers.LauncherController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -19,7 +20,9 @@ public class Launcher {
     public void start() {
 
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/fxml/launcher.fxml"));
+            FXMLLoader launcherLoader = new FXMLLoader((getClass().getResource("/fxml/launcher.fxml")));
+            Parent root = launcherLoader.load();
+            LauncherController lc = launcherLoader.getController();
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.show();

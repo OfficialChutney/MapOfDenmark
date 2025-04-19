@@ -1,0 +1,36 @@
+@font-face {
+    font-family: 'adlam';
+    src: url('fonts/adlam.ttf');
+}
+
+.mainVBox {
+    -fx-background-color: #6D9EAE;
+}
+
+.loadingText {
+    -fx-fill: white;
+    -fx-font-family: 'adlam';
+    -fx-font-weight: bolder;
+}
+
+#topText {
+    -fx-font-size: 25;
+}
+
+#bottomText {
+    -fx-font-size: 15;
+}
+
+.loadingBox {
+    -fx-spacing: 5;
+}
+
+.progressBar .track {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+}
+
+.progressBar .bar {
+    -fx-background-color: linear-gradient(to right, #00c853, #00bfa5, #0091ea); /* green ? teal ? blue */
+    -fx-background-radius: 8;
+}

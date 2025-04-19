@@ -4,6 +4,7 @@ import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Model;
 
 import com.mapofdenmark.View.Launcher;
+import com.mapofdenmark.View.Loader;
 import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -21,8 +22,11 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
 
-        Launcher launcher = new Launcher(stage);
-        launcher.start();
+        Loader loader = new Loader(stage);
+        loader.start();
+
+//        Launcher launcher = new Launcher(stage);
+//        launcher.start();
 
 
 //        Model model = new Model();

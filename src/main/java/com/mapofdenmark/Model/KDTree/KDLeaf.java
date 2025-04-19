@@ -86,6 +86,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
     @Override
     public void purge() {
+        informationText = "Purging: " + informationText;
         Arrays.fill(array, null);
         array = null;
         bound = null;
@@ -93,6 +94,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
     @Override
     public void nodesToCoords() {
+        informationText = "Converting nodes to float coords for " + informationText;
         for (T item : array) {
             item.purgeToCoords();
         }
