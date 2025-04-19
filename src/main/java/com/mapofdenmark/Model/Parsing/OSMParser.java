@@ -7,6 +7,7 @@ import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.View.Controllers.LoadingController;
+import javafx.application.Platform;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
@@ -44,7 +45,7 @@ public class OSMParser extends OSMContentHandler {
     private boolean isBikeable;
     private boolean isDriveable;
     private final OSMReader reader;
-    private Bound mapBound;
+    private volatile Bound mapBound;
     private Address currentAddress;
     private boolean multipolygon;
     private boolean addRelation;
@@ -59,10 +60,18 @@ public class OSMParser extends OSMContentHandler {
         this.lc = lc;
     }
 
+    public void updateInfoText(ProgressItem item) {
+        updateInfoText(item.informationText());
+    }
+
+    public void updateInfoText(String text) {
+        lc.updateInfoText(text, false);
+    }
+
 
     @Override
     public void startDocument() throws SAXException {
-        lc.updateInfoText("Parsing started");
+        updateInfoText("Parsing started");
         timeStart = System.currentTimeMillis();
         nodeStorage = new NodeStorage();
         ways = new HashMap<>();
@@ -80,10 +89,10 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void endDocument() throws SAXException {
-        lc.updateInfoText("Parsing ended");
+        lc.updateInfoText("Parsing ended", true);
         clearValues();
 
-        lc.updateInfoText("Removing duplicate coastlines.");
+        updateInfoText("Removing duplicate coastlines.");
         for (ElementTypes type : ElementTypes.values()) {
             if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -91,7 +100,7 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
         }
-        lc.updateInfoText("Adding missing coastlines to map.");
+        lc.updateInfoText("Adding missing coastlines to map.", true);
         for (Way way : coastlines) {
             if (way.getFirstNode() == way.getLastNode()) {
                 enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
@@ -113,8 +122,9 @@ public class OSMParser extends OSMContentHandler {
                 enumMap.remove(values);
                 if (!items.isEmpty()) {
                     KDtreemap.put(values, new KDNode<>(items, values.name()));
-                    lc.updateInfoText(KDtreemap.get(values));
+                    lc.updateInfoText(KDtreemap.get(values).informationText(), true);
                 }
+                lc.updateKDOffset();
             });
             kdTreeFutures.add(future);
         }
@@ -131,7 +141,7 @@ public class OSMParser extends OSMContentHandler {
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
                 KDtreemap.get(values).nodesToCoords();
-                lc.updateInfoText(KDtreemap.get(values));
+                lc.updateInfoText(KDtreemap.get(values).informationText(), true);
             }
 
         }
@@ -140,6 +150,7 @@ public class OSMParser extends OSMContentHandler {
         enumMap = null;
 
         ContentWrapper contentWrapper = new ContentWrapper();
+        System.out.println(mapBound);
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(InvertedIndexMap);
@@ -150,8 +161,12 @@ public class OSMParser extends OSMContentHandler {
             throw new RuntimeException("Unable to make object file", e);
         }
 
-        lc.updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec");
-        reader.parsingDone(contentWrapper);
+        lc.updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec", true);
+
+        Platform.runLater(() -> {
+            reader.parsingDone(contentWrapper);
+        });
+
     }
 
     public void clean() {
@@ -167,21 +182,8 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
-        lc.updateInfoText("Creating OBJ file in seperate thread.");
-        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-        executorService.submit(() -> {
-            try {
-            FileOutputStream fis = new FileOutputStream("./data/"+fileName+".obj");
-            BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
-            ObjectOutputStream oos = new ObjectOutputStream(bos);
-            oos.writeObject(contentWrapper);
-            oos.close();
-            } catch(IOException e) {
-                throw new RuntimeException("Unable to make OBJ file");
-            }
-        });
-
-        executorService.shutdown();
+        ObjectFileMaker objMaker = new ObjectFileMaker(contentWrapper, fileName);
+        objMaker.start();
     }
 
     @Override
@@ -199,7 +201,7 @@ public class OSMParser extends OSMContentHandler {
                 mapBound.setLon(maxLonBound * lonFactor);
                 mapBound.setLat(-minLatBound);
                 mapBound.setLat(-maxLatBound);
-                lc.updateInfoText(mapBound);
+                updateInfoText(mapBound);
 
             }
             case "node" -> {
@@ -208,18 +210,18 @@ public class OSMParser extends OSMContentHandler {
                 float lat = Float.parseFloat(atts.getValue("lat"));
                 nodeStorage.addNode(id, lonFactor * lon, -lat);
                 currentNode = nodeStorage.get(id);
-                lc.updateInfoText(currentNode);
+                updateInfoText(currentNode);
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
                 ways.put(currentWay.getID(), currentWay);
-                lc.updateInfoText(currentWay);
+                updateInfoText(currentWay);
 
             }
             case "relation" -> {
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
-                lc.updateInfoText(currentRelation);
+                updateInfoText(currentRelation);
             }
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
@@ -227,8 +229,6 @@ public class OSMParser extends OSMContentHandler {
                 node.incrementCounter();
                 currentNodes.add(node);
                 updateBound(node);
-                currentWay.setInformationText("Adding Node ID: " + node.getID());
-                lc.updateInfoText(currentWay);
             }
             case "member" -> {
                 long id = Long.parseLong(atts.getValue("ref"));
@@ -241,8 +241,6 @@ public class OSMParser extends OSMContentHandler {
                             currentNodes.add(node);
                             updateBound(node);
                             containsMoreThanRelation = true;
-                            currentRelation.setInformationText("Adding Member Node ID: " + node.getID());
-                            lc.updateInfoText(currentRelation);
                         } else {
                             addRelation = false;
                         }
@@ -253,8 +251,6 @@ public class OSMParser extends OSMContentHandler {
                             currentRelation.addMember(way, role);
                             updateBound(way);
                             containsMoreThanRelation = true;
-                            currentRelation.setInformationText("Adding Member Way ID: " + way.getID());
-                            lc.updateInfoText(currentRelation);
                         } else {
                             addRelation = false;
                         }
@@ -264,8 +260,6 @@ public class OSMParser extends OSMContentHandler {
                             Relation relation = relations.get(id);
                             currentRelation.addMember(relation, role);
                             updateBound(relation);
-                            currentRelation.setInformationText("Adding Member Relation ID: " + relation.getID());
-                            lc.updateInfoText(currentRelation);
                         } else {
                             addRelation = false;
                         }
@@ -276,13 +270,6 @@ public class OSMParser extends OSMContentHandler {
                 String key = atts.getValue("k").trim().intern();
                 String value = atts.getValue("v").trim().intern();
                 setTagInfo(key, value);
-                if(currentRelation != null) {
-                    currentRelation.setInformationText("Setting Tag info key: " + key + ", Value: " + value);
-                    lc.updateInfoText(currentRelation);
-                } else if(currentWay != null) {
-                    currentWay.setInformationText("Setting Tag info key: " + key + ", Value: " + value);
-                    lc.updateInfoText(currentWay);
-                }
             }
         }
     }
@@ -340,6 +327,7 @@ public class OSMParser extends OSMContentHandler {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
                 currentRelation.setInformationText("Sorting Multipolygon relation ID: " + currentRelation.getID() + ", Name: " + ((currentRelation.getName() == null) ? "no name" : currentRelation.getName()));
+                updateInfoText(currentRelation);
                 currentRelation.sort();
 
             }
@@ -371,7 +359,7 @@ public class OSMParser extends OSMContentHandler {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             InvertedIndexMap.addAddress(currentAddress);
-            lc.updateInfoText(currentAddress);
+            updateInfoText(currentAddress);
         }
     }
 

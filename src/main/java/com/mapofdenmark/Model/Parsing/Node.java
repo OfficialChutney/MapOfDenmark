@@ -43,6 +43,6 @@ public class Node extends Point2D.Float implements Serializable, ProgressItem {
 
     @Override
     public String informationText() {
-        return "Generating Node ID: " + id + " LON: " + x/-0.56 + "LAT: " + -y;
+        return "Generating Node ID: " + id + "; LON: " + String.format("%.7f", x/-0.56) + "; LAT: " + String.format("%.7f",-y);
     }
 }

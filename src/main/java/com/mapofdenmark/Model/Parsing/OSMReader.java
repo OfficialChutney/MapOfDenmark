@@ -7,6 +7,8 @@ import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class OSMReader extends Thread {
 
@@ -37,8 +39,9 @@ public class OSMReader extends Thread {
     }
 
     private void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
+        lc.setScaling(1.0);
+        lc.updateInfoText("Loading object file...", true);
         ObjectInputStream oos = new ObjectInputStream(progressStream);
-        lc.updateInfoText("Loading object file...");
         parsingDone((ContentWrapper) oos.readObject());
     }
 
@@ -57,8 +60,15 @@ public class OSMReader extends Thread {
                 throw new RuntimeException("The file type is not supported!");
             }
 
-        } catch (IOException | ClassNotFoundException e) {
-            throw new RuntimeException("The file type is not found!");
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (ClassNotFoundException e) {
+            try {
+                Files.deleteIfExists(Paths.get(fileName));
+                throw new RuntimeException("Object file was corrupted. Please try again");
+            } catch(IOException ef) {
+                throw new RuntimeException("Error in deleting corrupt file.");
+            }
         }
 
     }

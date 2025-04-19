@@ -4,6 +4,7 @@ import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.OSMReader;
 import com.mapofdenmark.View.MapView;
 import com.mapofdenmark.View.View;
+import javafx.application.Platform;
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 
@@ -15,8 +16,8 @@ public class Controller {
     private Model model;
 
     public Controller() {
-        view = new View(this);
         model = new Model(this);
+        view = new View(this);
     }
 
 
@@ -24,6 +25,7 @@ public class Controller {
         MapView mapview = view.startMapApplication();
         initializePan(mapview);
         initializeZoom(mapview);
+
     }
 
     private void initializePan(MapView mapView) {
@@ -54,8 +56,7 @@ public class Controller {
     }
 
     public void startParsing(String file) {
-        OSMReader reader = new OSMReader(view.startLoader(), file, model);
-        reader.start();
+        model.startParsing(view.startLoader(), file);
     }
 
     public void parsingDone() {

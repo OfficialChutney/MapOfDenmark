@@ -24,7 +24,7 @@ public abstract class KDTree<T extends KDItem> implements Serializable, Progress
     public KDTree(int currentDepth, String informationText) {
         this.currentDepth = currentDepth;
         this.treeDepth = 0;
-        this.informationText = informationText;
+        this.informationText = "Creating KDTree for type: " + informationText;
     }
 
     public abstract List<T> getItems();

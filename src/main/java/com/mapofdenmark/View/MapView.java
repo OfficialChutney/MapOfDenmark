@@ -27,7 +27,7 @@ public class MapView {
     private Canvas canvas = new Canvas(640, 480);
     private GraphicsContext gc = canvas.getGraphicsContext2D();
     private UserInterface ui;
-    private Model model;
+    private final Model model;
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;

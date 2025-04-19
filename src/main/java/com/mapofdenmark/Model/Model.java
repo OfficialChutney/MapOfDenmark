@@ -10,6 +10,7 @@ import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.View.Controllers.LauncherController;
 import com.mapofdenmark.View.Controllers.LoadingController;
+import javafx.application.Platform;
 
 import java.util.EnumMap;
 
@@ -33,10 +34,12 @@ public class Model {
     }
 
     public void parsingDone(ContentWrapper contentWrapper) {
-        wayMap = contentWrapper.getEnumMap();
-        addressMap = contentWrapper.getInvertedIndexMap();
-        mapBound = contentWrapper.getBound();
-        controller.parsingDone();
+        Platform.runLater(() -> {
+            wayMap = contentWrapper.getEnumMap();
+            addressMap = contentWrapper.getInvertedIndexMap();
+            mapBound = contentWrapper.getBound();
+            controller.parsingDone();
+        });
     }
 
     public Bound getMapBound() {

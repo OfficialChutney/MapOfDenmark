@@ -1,6 +1,8 @@
 package com.mapofdenmark.View.Controllers;
 
+import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.ProgressItem;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.ImageView;
@@ -47,10 +49,28 @@ public class LoadingController {
     @FXML
     private Text progressInformationText;
 
+    private int updateCount;
+    private double kdTreeOffset;
+    private double progress;
+    private double scaling;
+
     public LoadingController() {
         numOfDots = 0;
+        updateCount = 0;
+        kdTreeOffset = 0;
+        progress = 0;
+        scaling = 0.8;
     }
 
+    public void setScaling(double scaling) {
+        this.scaling = scaling;
+    }
+
+    public void updateKDOffset() {
+        int steps = ElementTypes.values().length;
+        kdTreeOffset += 0.2 / steps;
+        updateProgressBar(progress);
+    }
 
     public void updateProgressBar(double progress) {
         numOfDots++;
@@ -60,15 +80,25 @@ public class LoadingController {
             builder.append(".");
         }
         loadingText.setText(builder.toString());
-        progressBar.setProgress(progress);
-        procentageText.setText((int)(progress*100) + "%");
+        this.progress = progress;
+        double scaledProgress = (progress * scaling);
+        double totalProgress = Math.min(scaledProgress + kdTreeOffset, 1.0);
+        progressBar.setProgress(totalProgress);
+        procentageText.setText((int) (totalProgress * 100) + "%");
     }
 
     public void updateInfoText(ProgressItem item) {
-        updateInfoText(item.informationText());
+        updateInfoText(item.informationText(), false);
     }
-    public void updateInfoText(String text) {
-        progressInformationText.setText(text);
+
+    public void updateInfoText(String text, boolean forceUpdate) {
+
+        if (updateCount % 100 == 0 || forceUpdate) {
+            Platform.runLater(() -> {
+                progressInformationText.setText(text);
+            });
+        }
+        updateCount++;
     }
 
 }

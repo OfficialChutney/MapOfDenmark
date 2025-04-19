@@ -2,6 +2,7 @@ package com.mapofdenmark.View;
 
 import com.mapofdenmark.View.Controllers.LauncherController;
 import com.mapofdenmark.View.Controllers.LoadingController;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -40,10 +41,8 @@ public class Loader {
     }
 
     public void stop() {
+        Platform.runLater(() -> {
         stage.close();
-    }
-
-    public LoadingController getController() {
-        return lc;
+        });
     }
 }

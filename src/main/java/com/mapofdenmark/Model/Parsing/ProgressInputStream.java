@@ -10,13 +10,8 @@ public class ProgressInputStream extends BufferedInputStream {
     private final long totalBytes;
     private long bytesRead;
     private long lastUpdate;
-    private boolean kdTreeFixed;
-    private boolean coastlinesFixed;
-    private boolean convertingToBytes;
-    private String log;
     private static final int BUFFER_SIZE = 64 * 1024;
     private LoadingController lc;
-
 
     /**
      * Creates a {@code FilterInputStream}
@@ -70,10 +65,6 @@ public class ProgressInputStream extends BufferedInputStream {
             lc.updateProgressBar(getProgress());
             lastUpdate = now;
         }
-    }
-
-    public void updateInformationText(ProgressItem item) {
-        lc.updateInfoText(item.informationText());
     }
 
 }

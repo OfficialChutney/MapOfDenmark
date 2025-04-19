@@ -51,6 +51,7 @@ public class LauncherController {
         if (fileToLoad == null) {
             if (!ListView.getItems().isEmpty()) {
                 file = ListView.getSelectionModel().getSelectedItem();
+                file = "./data/"+file+".obj";
             } else {
                 return;
             }

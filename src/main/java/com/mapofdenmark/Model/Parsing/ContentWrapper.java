@@ -11,9 +11,9 @@ import java.util.EnumMap;
 
 public class ContentWrapper implements Serializable {
 
-    private EnumMap<ElementTypes, KDTree<Way>> enumMap;
-    private Bound bound;
-    private InvertedIndexWithTST invertedIndexWithTST;
+    private volatile EnumMap<ElementTypes, KDTree<Way>> enumMap;
+    private volatile Bound bound;
+    private volatile InvertedIndexWithTST invertedIndexWithTST;
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
