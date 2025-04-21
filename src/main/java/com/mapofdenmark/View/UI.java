@@ -1,0 +1,81 @@
+package com.mapofdenmark.View;
+
+import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.View.Controllers.UIController;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
+
+public class UI {
+    private UIController controller;
+    private Text zoomText;
+    private Canvas zoomBarCanvas;
+    private GraphicsContext zoomGC;
+    private Model model;
+    private SearchBar toAddress;
+    private SearchBar fromAddress;
+
+
+
+    public UI(UIController controller, Model model) {
+        this.model = model;
+        this.controller = controller;
+        zoomText = controller.getZoomText();
+        SearchBar toAddreas = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
+        SearchBar fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
+        zoomBarCanvas = controller.getZoomBarCanvas();
+        zoomGC = zoomBarCanvas.getGraphicsContext2D();
+
+    }
+
+
+    public void drawZoomIndicator(double mapWidthKm, double canvasWidth) {
+        // Define how many pixels per kilometer right now
+        zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
+
+        double pixelsPerKm = 640 / mapWidthKm;
+
+        double[] niceScales = {0.01, // 10 meters
+                0.001,// 1 meter
+                0.01, // 10 meters
+                0.02, // 20 meters
+                0.05, // 50 meters
+                0.1,  // 100 meters
+                0.2,  // 200 meters
+                0.5,  // 500 meters
+                1,    // 1 km
+                2, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200};
+        double scaleLengthKm = 1;
+
+        for (double scale : niceScales) {
+            if (scale * pixelsPerKm > 100) { // make sure it's at least 100px long on screen
+                scaleLengthKm = scale;
+                break;
+            }
+        }
+
+        double margin = 20;
+        double scaleLengthPixels = scaleLengthKm * pixelsPerKm;
+
+        double x = zoomGC.getCanvas().getWidth() - margin - scaleLengthPixels;
+        double y = zoomGC.getCanvas().getHeight() - margin;
+
+        zoomGC.setStroke(Color.web("2c3e50"));
+        zoomGC.setLineWidth(3);
+        zoomGC.strokeLine(x, y, x + scaleLengthPixels, y);
+
+        zoomGC.strokeLine(x, y - 5, x, y + 5);
+        zoomGC.strokeLine(x + scaleLengthPixels, y - 5, x + scaleLengthPixels, y + 5);
+
+        String label;
+        if (scaleLengthKm < 1) {
+            int meters = (int) (scaleLengthKm * 1000);
+            label = meters + " m";
+        } else {
+            label = String.format("%.0f km", scaleLengthKm);
+        }
+        zoomText.setText(label + "           ");
+    }
+}
+

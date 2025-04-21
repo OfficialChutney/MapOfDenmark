@@ -4,6 +4,7 @@ module com.mapofdenmark {
     requires jdk.compiler;
     requires jdk.unsupported.desktop;
     requires javafx.web;
+    requires javafx.graphics;
 
 
     opens com.mapofdenmark to javafx.fxml;

@@ -1,13 +1,15 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.View.Controllers.UIController;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Point2D;
@@ -19,22 +21,28 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 
+import java.io.IOException;
 import java.util.List;
 
 public class MapView {
 
     private Affine trans = new Affine();
-    private Canvas canvas = new Canvas(640, 480);
-    private GraphicsContext gc = canvas.getGraphicsContext2D();
-    private UserInterface ui;
+
+    UIController controller;
+    Stage stage;
+
+    private GraphicsContext gc;
+
+    private UI ui;
     private final Model model;
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
 
-
     public MapView(Model model) {
         this.model = model;
+        stage = new Stage();
+        initialize();
     }
 
     public void initializeZoomLevel(Bound bound) {
@@ -42,50 +50,68 @@ public class MapView {
                 (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
     }
 
+
     public void start() {
         initializeZoomLevel(model.getMapBound());
-        setupApplication(new Stage(), model.getMapBound());
+        setUpApplication();
+        stage.show();
     }
 
+    public void initialize() {
+        try {
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
+            Parent root = fxmlLoader.load();
+            controller = fxmlLoader.getController();
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Map of Denmark");
 
-    public void setupApplication(Stage stage, Bound bound) {
-        //make containers
-        BorderPane UIRoot = new BorderPane();
-        StackPane pane = new StackPane();
-        System.out.println(initialZoomLevel);
-        System.out.println((bound.getMinLat() + " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-        //make UI Elements
-        ui = new UserInterface(UIRoot, model);
+    public void setUpApplication() {
+        gc = controller.getMapCanvas().getGraphicsContext2D();
+        ui = new UI(controller, model);
 
-        //allow resizing
-        canvas.widthProperty().bind(pane.widthProperty());
-        canvas.heightProperty().bind(pane.heightProperty());
-
-        //layering
-        canvas.setPickOnBounds(false);
-        ui.getRoot().setPickOnBounds(false);
-        pane.getChildren().addAll(canvas, ui.getRoot());
+        controller.getMapCanvas().widthProperty().bind(controller.getMapCanvasPane().widthProperty());
+        controller.getMapCanvas().heightProperty().bind(controller.getMapCanvasPane().heightProperty());
 
         //redraw on resize
-        canvas.widthProperty().addListener(e -> redraw());
-        canvas.heightProperty().addListener(e -> redraw());
+        controller.getMapCanvas().widthProperty().addListener(e -> redraw());
+        controller.getMapCanvas().heightProperty().addListener(e -> redraw());
 
         //draw once
         gc.setFill(Color.web("#aad3df"));
         redraw();
-
-        //stage setup
-        Scene scene = new Scene(pane, 640, 480);
-        stage.setTitle("Map of Denmark");
-        stage.setScene(scene);
-        stage.show();
     }
 
+    /*
+        public void setupApplication(Stage stage, Bound bound) {
+            //make containers
+            BorderPane UIRoot = new BorderPane();
+            StackPane pane = new StackPane();
+            System.out.println(initialZoomLevel);
+            System.out.println((bound.getMinLat() + " " + bound.getMinLon() + " " + bound.getMaxLat() + " " + bound.getMinLon()));
+
+            //make UI Elements
+            ui = new UI(UIRoot, model);
+
+
+            //layering
+            mapCanvas.setPickOnBounds(false);
+            ui.getRoot().setPickOnBounds(false);
+            pane.getChildren().addAll(mapCanvas, ui.getRoot());
+
+
+
+
+    */
     public void redraw() {
         //setup graphic context
         gc.setTransform(new Affine());
-        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        gc.fillRect(0, 0, controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
 
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
@@ -93,7 +119,8 @@ public class MapView {
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null) continue;
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
 
             KDTree<Way> kdTree = model.getWayMap().get(elementType);
             Color color = elementType.color;
@@ -107,7 +134,7 @@ public class MapView {
         }
 
         gc.setFill(Color.web("#aad3df"));
-        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), canvas.getWidth());
+        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), controller.getMapCanvas().getWidth());
 
     }
 
@@ -125,7 +152,7 @@ public class MapView {
             }
             totalZoomFactor = tempTotalZoom;
 
-            Point2D pivotInWorld = canvas.getLocalToParentTransform().inverseTransform(mouseX, mouseY);
+            Point2D pivotInWorld = controller.getMapCanvas().getLocalToParentTransform().inverseTransform(mouseX, mouseY);
 
             trans.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
             trans.prependScale(zoomFactor, zoomFactor);
@@ -143,9 +170,9 @@ public class MapView {
 
     // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
     public int getZoomLevel(double currentZoomLevel) {
-        if(currentZoomLevel <= 0.01){
+        if (currentZoomLevel <= 0.01) {
             return 20;
-        } else if(currentZoomLevel <= 0.5){
+        } else if (currentZoomLevel <= 0.5) {
             return 19;
         } else if (currentZoomLevel <= 1) {
             return 18;
@@ -165,9 +192,9 @@ public class MapView {
             return 11;
         } else if (currentZoomLevel <= 400) {
             return 10;
-        } else if (currentZoomLevel <= 800){
+        } else if (currentZoomLevel <= 800) {
             return 9;
-        } else{
+        } else {
             return 8;
         }
 
@@ -178,11 +205,11 @@ public class MapView {
 
         float padding = 0;
 
-        screenBound.setLon((float)canvasToLatLon(0 + (padding * 1.5),0).getX());
-        screenBound.setLon((float)canvasToLatLon(canvas.getWidth() - (padding * 1.5),0).getX());
+        screenBound.setLon((float) canvasToLatLon(0 + (padding * 1.5), 0).getX());
+        screenBound.setLon((float) canvasToLatLon(controller.getMapCanvas().getWidth() - (padding * 1.5), 0).getX());
 
-        screenBound.setLat((float)canvasToLatLon(0,0 + padding).getY());
-        screenBound.setLat((float)canvasToLatLon(0,canvas.getHeight() - padding).getY());
+        screenBound.setLat((float) canvasToLatLon(0, 0 + padding).getY());
+        screenBound.setLat((float) canvasToLatLon(0, controller.getMapCanvas().getHeight() - padding).getY());
 
         return screenBound;
     }
@@ -201,8 +228,8 @@ public class MapView {
 
             // Now convert to geographic coordinates
             double scale = 640;
-            double offsetX = ((canvas.getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2);
-            double offsetY = ((canvas.getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2);
+            double offsetX = ((controller.getMapCanvas().getWidth() - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2);
+            double offsetY = ((controller.getMapCanvas().getHeight() - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2);
 
             // Reverse the X conversion
             double normalizedX = (baseCoords.getX() - offsetX) / scale;
@@ -221,9 +248,8 @@ public class MapView {
         }
     }
 
-    public Canvas getCanvas() {
-        return canvas;
+    public Canvas getMapCanvas() {
+        return controller.getMapCanvas();
     }
-
-
 }
+
