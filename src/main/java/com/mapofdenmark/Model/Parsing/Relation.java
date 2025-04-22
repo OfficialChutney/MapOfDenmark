@@ -182,6 +182,7 @@ public class Relation extends Way implements KDItem {
 
     public void draw(GraphicsContext gc, Bound bound, Color color) {
 
+
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 

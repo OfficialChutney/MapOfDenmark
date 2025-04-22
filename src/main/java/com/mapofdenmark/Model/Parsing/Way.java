@@ -191,6 +191,7 @@ public class Way implements KDItem {
 
         gc.beginPath();
 
+
         // Compute the first node's coordinates with uniform scaling and offsets.
         float xOnMap = (float)((bound.getMaxLon() - getNodes()[0].x) * scale + offsetX);
         float yOnMap = (float)((getNodes()[0].y - bound.getMinLat()) * scale + offsetY);
