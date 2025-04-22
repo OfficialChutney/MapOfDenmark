@@ -11,11 +11,11 @@ import java.io.IOException;
 public class Launcher {
 
     Stage stage;
-    numseView numseView;
+    View View;
 
-    public Launcher(numseView numseView) {
+    public Launcher(View View) {
         this.stage = new Stage();
-        this.numseView = numseView;
+        this.View = View;
         initialize();
     }
 
@@ -42,7 +42,7 @@ public class Launcher {
     }
 
     public void fileChoosen(String file) {
-        numseView.launcherFileChoosen(file);
+        View.launcherFileChoosen(file);
     }
 
 

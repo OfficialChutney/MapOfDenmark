@@ -1,0 +1,236 @@
+package com.mapofdenmark.View;
+
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.View.Controllers.UIController;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.canvas.Canvas;
+import javafx.stage.Stage;
+
+
+import javafx.scene.Scene;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.transform.Affine;
+import javafx.scene.transform.NonInvertibleTransformException;
+
+import java.io.IOException;
+import java.awt.geom.Point2D;
+import java.util.List;
+
+public class MapView {
+
+    private Affine trans = new Affine();
+
+    UIController controller;
+    Stage stage;
+
+    private GraphicsContext gc;
+
+    private UI ui;
+    private final Model model;
+
+    private double initialZoomLevel;
+    private double totalZoomFactor = 1.0;
+
+    public MapView(Model model) {
+        this.model = model;
+        stage = new Stage();
+        initialize();
+    }
+
+    public void initializeZoomLevel(Bound bound) {
+        initialZoomLevel = DistanceUtil.distance
+                (-bound.getMinLat(), bound.getMinLon() / 0.56, -bound.getMinLat(), bound.getMaxLon() / 0.56);
+    }
+
+
+    public void start() {
+        initializeZoomLevel(model.getMapBound());
+        setUpApplication();
+        stage.show();
+    }
+
+    public void initialize() {
+        try {
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
+            Parent root = fxmlLoader.load();
+            controller = fxmlLoader.getController();
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Map of Denmark");
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void setUpApplication() {
+        gc = controller.getMapCanvas().getGraphicsContext2D();
+        ui = new UI(controller, model);
+
+        controller.getMapCanvas().widthProperty().bind(controller.getMapCanvasPane().widthProperty());
+        controller.getMapCanvas().heightProperty().bind(controller.getMapCanvasPane().heightProperty());
+
+        //redraw on resize
+        controller.getMapCanvas().widthProperty().addListener(e -> redraw());
+        controller.getMapCanvas().heightProperty().addListener(e -> redraw());
+
+        //draw once
+        gc.setFill(Color.web("#aad3df"));
+        redraw();
+    }
+
+
+    public void redraw() {
+        if (controller.getMapCanvas().getWidth() <= 0 || controller.getMapCanvas().getHeight() <= 0) {
+            return;
+        }
+
+        //setup graphic context
+        gc.setTransform(new Affine());
+        gc.fillRect(0, 0, controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
+
+        gc.setTransform(trans);
+        gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
+        //System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
+
+        for (ElementTypes elementType : ElementTypes.values()) {
+
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
+
+
+            KDTree<Way> kdTree = model.getWayMap().get(elementType);
+            Color color = elementType.color;
+
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+            for (Way way : visibleWays) {
+                way.draw(gc, model.getMapBound(), color);
+            }
+
+        }
+
+        gc.setFill(Color.web("#aad3df"));
+        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), controller.getMapCanvas().getWidth());
+
+    }
+
+
+    public void pan(double dx, double dy) {
+        trans.prependTranslation(dx, dy);
+        redraw();
+    }
+
+    public void zoom(double zoomFactor, double mouseX, double mouseY) {
+        try {
+            double tempTotalZoom = totalZoomFactor * zoomFactor;
+            if (getZoomLevel(getCurrentZoom(tempTotalZoom)) >= 20 || getZoomLevel(getCurrentZoom(tempTotalZoom)) <= 8) {
+                return;
+            }
+            totalZoomFactor = tempTotalZoom;
+
+            javafx.geometry.Point2D pivotInWorld = controller.getMapCanvas().getLocalToParentTransform().inverseTransform(mouseX, mouseY);
+
+            trans.prependTranslation(-pivotInWorld.getX(), -pivotInWorld.getY());
+            trans.prependScale(zoomFactor, zoomFactor);
+            trans.prependTranslation(pivotInWorld.getX(), pivotInWorld.getY());
+            redraw();
+
+        } catch (NonInvertibleTransformException e) {
+            System.err.println("Zoom failed: " + e.getMessage());
+        }
+    }
+
+    public Bound getCurrentBound() {
+        double padding = 50; // adjust as needed for debugging
+
+        double clampedPaddingX = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
+        double clampedPaddingY = Math.min(padding, controller.getMapCanvas().getHeight() / 2);
+
+        Point2D.Float topLeft = canvasToLatLon(clampedPaddingX, clampedPaddingY);
+        Point2D.Float bottomRight = canvasToLatLon(controller.getMapCanvas().getWidth() - clampedPaddingX, controller.getMapCanvas().getHeight() - clampedPaddingY);
+
+        Bound screenBound = new Bound();
+        screenBound.setLat(topLeft.y);
+        screenBound.setLat(bottomRight.y);
+        screenBound.setLon(topLeft.x);
+        screenBound.setLon(bottomRight.x);
+
+        return screenBound;
+    }
+
+
+    public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
+        // Convert from view coordinates to base canvas coordinates
+        javafx.geometry.Point2D baseCoords;
+        try {
+            baseCoords = trans.inverseTransform(canvasX, canvasY); // FIXED!
+        } catch (NonInvertibleTransformException e) {
+            System.err.println("Transform failed: " + e.getMessage());
+            return new Point2D.Float();
+        }
+
+        // Calculate scale factors based on canvas and map dimensions
+        double scaleX = controller.getMapCanvas().getWidth() / (model.getMapBound().getMaxLon() - model.getMapBound().getMinLon());
+        double scaleY = controller.getMapCanvas().getHeight() / (model.getMapBound().getMaxLat() - model.getMapBound().getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
+
+        double offsetX = (controller.getMapCanvas().getWidth() - (model.getMapBound().getMaxLon() - model.getMapBound().getMinLon()) * scale) / 2;
+        double offsetY = (controller.getMapCanvas().getHeight() - (model.getMapBound().getMaxLat() - model.getMapBound().getMinLat()) * scale) / 2;
+
+        double longitude = model.getMapBound().getMaxLon() - (baseCoords.getX() - offsetX) / scale;
+        double latitude = model.getMapBound().getMinLat() + (baseCoords.getY() - offsetY) / scale; // FIXED
+
+        return new Point2D.Float((float) longitude, (float) latitude);
+    }
+
+    public double getCurrentZoom(double totalZoomFactor) {
+        return initialZoomLevel / totalZoomFactor;
+    }
+
+    // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
+    public int getZoomLevel(double currentZoomLevel) {
+        if (currentZoomLevel <= 0.01) {
+            return 20;
+        } else if (currentZoomLevel <= 0.5) {
+            return 19;
+        } else if (currentZoomLevel <= 1) {
+            return 18;
+        } else if (currentZoomLevel <= 2) {
+            return 17;
+        } else if (currentZoomLevel <= 5) {
+            return 16;
+        } else if (currentZoomLevel <= 10) {
+            return 15;
+        } else if (currentZoomLevel <= 25) {
+            return 14;
+        } else if (currentZoomLevel <= 50) {
+            return 13;
+        } else if (currentZoomLevel <= 100) {
+            return 12;
+        } else if (currentZoomLevel <= 200) {
+            return 11;
+        } else if (currentZoomLevel <= 400) {
+            return 10;
+        } else if (currentZoomLevel <= 800) {
+            return 9;
+        } else{
+            return 8;
+        }
+
+    }
+
+    public Canvas getMapCanvas() {
+        return controller.getMapCanvas();
+    }
+
+}
+

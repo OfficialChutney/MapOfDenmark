@@ -1,68 +1,68 @@
 package com.mapofdenmark.Controller;
 
 import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.View.MapView;
 import com.mapofdenmark.View.View;
-import com.mapofdenmark.View.numseView;
 import javafx.geometry.Point2D;
 
 
 public class Controller {
     private double lastX;
     private double lastY;
-    private numseView numseView;
+    private View View;
     private Model model;
 
     public Controller() {
         model = new Model(this);
-        numseView = new numseView(this);
+        View = new View(this);
     }
 
 
     private void initializeProgram() {
-        View mapview = numseView.startMapApplication();
+        MapView mapview = View.startMapApplication();
         initializePan(mapview);
         initializeZoom(mapview);
 
     }
 
-    private void initializePan(View view) {
-        view.getMapCanvas().setOnMousePressed(e -> {
+    private void initializePan(MapView mapView) {
+        mapView.getMapCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
-            System.out.println(view.canvasToLatLon(lastX, lastY));
+            System.out.println(mapView.canvasToLatLon(lastX, lastY));
         });
 
-        view.getMapCanvas().setOnMouseDragged(e -> {
+        mapView.getMapCanvas().setOnMouseDragged(e -> {
             double dx = e.getX() - lastX;
             double dy = e.getY() - lastY;
 
             if (e.isPrimaryButtonDown()) {
-                view.pan(dx, dy);
+                mapView.pan(dx, dy);
             }
             lastX = e.getX();
             lastY = e.getY();
         });
     }
 
-    private void initializeZoom(View view) {
-        view.getMapCanvas().setOnScroll(e -> {
+    private void initializeZoom(MapView mapView) {
+        mapView.getMapCanvas().setOnScroll(e -> {
             double zoomFactor = (e.getDeltaY() > 0) ? 1.1 : 0.9;
-            Point2D sceneCoords = view.getMapCanvas().localToScene(e.getX(), e.getY());
-            view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
+            Point2D sceneCoords = mapView.getMapCanvas().localToScene(e.getX(), e.getY());
+            mapView.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });
     }
 
     public void startParsing(String file) {
-        model.startParsing(numseView.startLoader(), file);
+        model.startParsing(View.startLoader(), file);
     }
 
     public void parsingDone() {
-        numseView.stopLoader();
+        View.stopLoader();
         initializeProgram();
     }
 
     public void start() {
-        numseView.startLauncher();
+        View.startLauncher();
     }
 
     public Model getModel() {
