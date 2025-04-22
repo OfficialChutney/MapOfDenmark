@@ -45,8 +45,6 @@ public class View {
         //make containers
         BorderPane UIRoot = new BorderPane();
         StackPane pane = new StackPane();
-        System.out.println(initialZoomLevel);
-        System.out.println((mapBound.getMinLat() + " " + mapBound.getMinLon() + " " + mapBound.getMaxLat() + " " + mapBound.getMinLon()));
 
         //make UI Elements
         ui = new UserInterface(UIRoot);
@@ -136,6 +134,50 @@ public class View {
         }
     }
 
+    public Bound getCurrentBound() {
+        double padding = 50; // adjust as needed for debugging
+
+        double clampedPaddingX = Math.min(padding, canvas.getWidth() / 2);
+        double clampedPaddingY = Math.min(padding, canvas.getHeight() / 2);
+
+        Point2D.Float topLeft = canvasToLatLon(clampedPaddingX, clampedPaddingY);
+        Point2D.Float bottomRight = canvasToLatLon(canvas.getWidth() - clampedPaddingX, canvas.getHeight() - clampedPaddingY);
+
+        Bound screenBound = new Bound();
+        screenBound.setLat(topLeft.y);
+        screenBound.setLat(bottomRight.y);
+        screenBound.setLon(topLeft.x);
+        screenBound.setLon(bottomRight.x);
+
+        return screenBound;
+    }
+
+
+    public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
+        // Convert from view coordinates to base canvas coordinates
+        javafx.geometry.Point2D baseCoords;
+        try {
+            baseCoords = trans.inverseTransform(canvasX, canvasY); // FIXED!
+        } catch (NonInvertibleTransformException e) {
+            System.err.println("Transform failed: " + e.getMessage());
+            return new Point2D.Float();
+        }
+
+        // Calculate scale factors based on canvas and map dimensions
+        double scaleX = canvas.getWidth() / (mapBound.getMaxLon() - mapBound.getMinLon());
+        double scaleY = canvas.getHeight() / (mapBound.getMaxLat() - mapBound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
+
+        double offsetX = (canvas.getWidth() - (mapBound.getMaxLon() - mapBound.getMinLon()) * scale) / 2;
+        double offsetY = (canvas.getHeight() - (mapBound.getMaxLat() - mapBound.getMinLat()) * scale) / 2;
+
+        double longitude = mapBound.getMaxLon() - (baseCoords.getX() - offsetX) / scale;
+        double latitude = mapBound.getMinLat() + (baseCoords.getY() - offsetY) / scale; // FIXED
+
+        return new Point2D.Float((float) longitude, (float) latitude);
+    }
+
     public double getCurrentZoom(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
     }
@@ -172,53 +214,6 @@ public class View {
 
     }
 
-    public Bound getCurrentBound() {
-        Bound screenBound = new Bound();
-
-        float padding = 150;
-
-
-        //sets both minimum and maximum longitude using the same method
-        screenBound.setLon(canvasToLatLon(0 + (padding * 1.5), 0).x);
-        screenBound.setLon(canvasToLatLon(canvas.getWidth() - (padding * 1.5), 0).x);
-
-        //sets both minimum and maximum latitude using the same method
-        screenBound.setLat(canvasToLatLon(0, 0 + padding).y);
-        screenBound.setLat(canvasToLatLon(0, canvas.getHeight() - padding).y);
-
-        System.out.println(screenBound);
-        return screenBound;
-    }
-
-    public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
-
-        // Create inverse of view transform
-        Affine inverseView = new Affine(trans);
-        System.out.println(inverseView);
-
-
-        // Convert from view coordinates to base canvas coordinates
-        javafx.geometry.Point2D baseCoords = inverseView.transform(canvasX, canvasY);
-
-        // Calculate scale factors based on canvas and map dimensions
-        double scaleX = canvas.getWidth() / (mapBound.getMaxLon() - mapBound.getMinLon());
-        double scaleY = canvas.getHeight() / (mapBound.getMaxLat() - mapBound.getMinLat());
-
-        // Use the more constrained scale to maintain aspect ratio
-        double scale = Math.min(scaleX, scaleY);
-
-        // Calculate offsets if needed (assuming map is centered)
-        double offsetX = (canvas.getWidth() - (mapBound.getMaxLon() - mapBound.getMinLon()) * scale) / 2;
-        double offsetY = (canvas.getHeight() - (mapBound.getMaxLat() - mapBound.getMinLat()) * scale) / 2;
-
-        // Convert to geographic coordinates
-        double longitude = mapBound.getMinLon() + (baseCoords.getX() - offsetX) / scale;
-        double latitude = mapBound.getMaxLat() - (baseCoords.getY() - offsetY) / scale;
-
-        return new Point2D.Float((float) longitude, (float) latitude);
-
-
-    }
-
-
 }
+
+
