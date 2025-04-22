@@ -1,20 +1,56 @@
 package com.mapofdenmark.Model;
 
+import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.OSMReader;
 import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
+import com.mapofdenmark.View.Controllers.LauncherController;
+import com.mapofdenmark.View.Controllers.LoadingController;
+import javafx.application.Platform;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
+
 
 public class Model {
 
-    private static EnumMap<ElementTypes, ArrayList<Way>> enumMap;
+    private OSMReader reader;
+    private InvertedIndexWithTST addressMap;
+    private EnumMap<ElementTypes, KDTree<Way>> wayMap;
+    private Bound mapBound;
+    private Controller controller;
+
+    public Model(Controller controller) {
+        this.controller = controller;
+    }
 
 
-    public Model() throws Exception {
-        String filePath = "./src/main/resources/denmark-latest.osm";
-        OSMReader reader = new OSMReader();
-        reader.loadOSM(filePath);
+    public void startParsing(LoadingController lc, String file) {
+        reader = new OSMReader(lc, file, this);
+        reader.start();
+    }
+
+    public void parsingDone(ContentWrapper contentWrapper) {
+        Platform.runLater(() -> {
+            wayMap = contentWrapper.getEnumMap();
+            addressMap = contentWrapper.getInvertedIndexMap();
+            mapBound = contentWrapper.getBound();
+            controller.parsingDone();
+        });
+    }
+
+    public Bound getMapBound() {
+        return mapBound;
+    }
+
+    public EnumMap<ElementTypes, KDTree<Way>> getWayMap() {
+        return wayMap;
+    }
+
+    public InvertedIndexWithTST getAddressMap() {
+        return addressMap;
     }
 }

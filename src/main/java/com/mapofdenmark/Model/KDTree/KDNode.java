@@ -3,16 +3,22 @@ import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class KDNode<T extends KDItem> extends KDTree<T> {
+public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable {
     float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
 
     public KDNode(List<T> items){
         super(0);
+        treeDepth = makeTree(convertToArray(items), 25);
+    }
+
+    public KDNode(List<T> items, String informationText){
+        super(0, informationText);
         treeDepth = makeTree(convertToArray(items), 25);
     }
 
@@ -148,7 +154,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean checkPoint) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate) {
 
         float distToLeft;
         float distToRight;
@@ -167,9 +173,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft == 0 && leftRef != null) {
-            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate, checkPoint);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-               shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint, checkPoint);
+               shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                if(shortest < distToRight) {
                    return candidateFound;
                }
@@ -177,9 +183,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToRight == 0 && rightRef != null) {
-            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate, checkPoint);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint, checkPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToLeft) {
                     return candidateFound;
                 }
@@ -187,9 +193,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         }
 
         if(distToLeft > 0 && leftRef != null) {
-            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate, checkPoint);
+            candidateFound = leftRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint, checkPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToRight) {
                     return candidateFound;
                 }
@@ -198,9 +204,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
         if(distToRight > 0 && rightRef != null) {
-            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate, checkPoint);
+            candidateFound = rightRef.nearest(searchPoint, shortest, candidateFound, ignoreDuplicate);
             if(candidateFound != null) {
-                shortest = DistanceUtil.pointToLineDist(candidateFound.getNodes(), searchPoint, checkPoint);
+                shortest = DistanceUtil.pointToLineDist(searchPoint, candidateFound);
                 if(shortest < distToLeft) {
                     return candidateFound;
                 }
@@ -212,20 +218,20 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public List<T> rangeSearch(Bound bound, boolean removeNodesOutside) {
+    public List<T> rangeSearch(Bound bound) {
         List<T> items = new ArrayList<>();
 
         if(currentDepth % 2 == 0) {
 
             if(closestLeft >= bound.getMinLon()) {
-                List<T> tempItems = leftRef.rangeSearch(bound, removeNodesOutside);
+                List<T> tempItems = leftRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
                 }
             }
 
             if(closestRight <= bound.getMaxLon()) {
-                List<T> tempItems = rightRef.rangeSearch(bound, removeNodesOutside);
+                List<T> tempItems = rightRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
                 }
@@ -235,7 +241,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         } else {
 
             if(closestLeft >= bound.getMinLat()) {
-                List<T> tempItems = leftRef.rangeSearch(bound, removeNodesOutside);
+                List<T> tempItems = leftRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
                 }
@@ -243,7 +249,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
 
 
             if(closestRight <= bound.getMaxLat()) {
-                List<T> tempItems = rightRef.rangeSearch(bound, removeNodesOutside);
+                List<T> tempItems = rightRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
                 }
@@ -266,6 +272,16 @@ public class KDNode<T extends KDItem> extends KDTree<T> {
         if(rightRef != null) {
             rightRef.purge();
             rightRef = null;
+        }
+    }
+
+    @Override
+    public void nodesToCoords() {
+        if(leftRef != null) {
+            leftRef.nodesToCoords();
+        }
+        if(rightRef != null) {
+            rightRef.nodesToCoords();
         }
     }
 }

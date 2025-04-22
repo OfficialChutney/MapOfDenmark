@@ -2,8 +2,10 @@ package com.mapofdenmark.Model;
 
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import com.mapofdenmark.Model.Parsing.Node;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 
 public class DistanceUtil {
 
@@ -16,47 +18,67 @@ public class DistanceUtil {
         return a * a;
     }
 
-    public static float getEuclideanDistSquared(Point2D.Float a, Point2D.Float b) {
-        return ((squared(a.x - b.x) + squared(a.y - b.y)));
+    public static float getEuclideanDistSquared(float a_x, float a_y, float b_x, float b_y) {
+        return ((squared(a_x - b_x) + squared(a_y - b_y)));
     }
 
-    public static float pointToLineDistSquared(Point2D.Float point, Point2D.Float a, Point2D.Float b) {
+    public static float pointToLineDistSquared(Point2D.Float point, float a_x, float a_y, float b_x, float b_y) {
 
-        float lineDistSquared = getEuclideanDistSquared(a, b); //Get distance of the line segment.
+        float lineDistSquared = getEuclideanDistSquared(a_x, a_y, b_x, b_y); //Get distance of the line segment.
         if (lineDistSquared == 0) { // Check if the line segment has the same a and b point. If so, it is not a line but a point. Then get the distance between the two points.
-            return getEuclideanDistSquared(point, a);
+            return getEuclideanDistSquared(point.x, point.y, a_x, a_y);
         }
-        float projection = ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / lineDistSquared;
+        float projection = ((point.x - a_x) * (b_x - a_x) + (point.y - a_y) * (b_y - a_y)) / lineDistSquared;
         projection = Math.max(0, Math.min(1, projection));
-        float closestX = a.x + projection * (b.x - a.x);
-        float closestY = a.y + projection * (b.y - a.y);
-        Point2D.Float closestPointOnLine = new Point2D.Float(closestX, closestY);
-        return getEuclideanDistSquared(point, closestPointOnLine);
+        float closestX = a_x + projection * (b_x - a_x);
+        float closestY = a_y + projection * (b_y - a_y);
+        return getEuclideanDistSquared(point.x, point.y, closestX, closestY);
     }
 
-    public static float pointToLineDist(Point2D.Float point, Point2D.Float a, Point2D.Float b) {
-        return (float) Math.sqrt(pointToLineDistSquared(point, a, b));
+    public static float pointToLineDist(Point2D.Float point, float a_x, float a_y, float b_x, float b_y) {
+        return (float) Math.sqrt(pointToLineDistSquared(point, a_x, a_y, b_x, b_y));
     }
 
-    public static float pointToLineDist(Point2D.Float[] nodes, Point2D.Float point, boolean checkPoint) {
+    public static float pointToLineDist(Point2D.Float point, List<Node> nodes) {
 
         float currentShorts = Float.MAX_VALUE;
 
-        if (!checkPoint) {
-            for (int i = 0; i < nodes.length - 1; i++) {
-                float calcDist = pointToLineDist(point, nodes[i], nodes[i + 1]);
-                if (calcDist < currentShorts) {
-                    currentShorts = calcDist;
-                }
-            }
-        } else {
-            for (Point2D.Float node : nodes) {
-                float calcDist = (float) Math.sqrt(getEuclideanDistSquared(node, point));
-                if (calcDist < currentShorts) {
-                    currentShorts = calcDist;
-                }
+        for (int i = 0; i < nodes.size() - 1; i++) {
+            float calcDist = pointToLineDist(point, nodes.get(i).x, nodes.get(i).y, nodes.get(i+1).x, nodes.get(i+1).y);
+            if (calcDist < currentShorts) {
+                currentShorts = calcDist;
             }
         }
+
+        return currentShorts;
+    }
+
+    public static float pointToLineDist(Point2D.Float point, KDItem candidate) {
+        if(candidate.coords() != null) {
+            return pointToLineDist(point, candidate.coords());
+        } else if(candidate.getNodes() != null) {
+            return pointToLineDist(point, candidate.getNodes());
+        } else {
+            throw new RuntimeException("No nodes");
+        }
+    }
+
+    public static float pointToLineDist(Point2D.Float point, float[] coords) {
+
+        float currentShorts = Float.MAX_VALUE;
+
+        for (int i = 0; i < coords.length - 3; i += 2) {
+            float x1 = coords[i];
+            float y1 = coords[i + 1];
+            float x2 = coords[i + 2];
+            float y2 = coords[i + 3];
+
+            float calcDist = pointToLineDist(point,x1, y1, x2, y2);
+            if (calcDist < currentShorts) {
+                currentShorts = calcDist;
+            }
+        }
+
         return currentShorts;
     }
 

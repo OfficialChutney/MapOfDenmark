@@ -1,0 +1,81 @@
+package com.mapofdenmark.View.Controllers;
+
+import com.mapofdenmark.View.Launcher;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+
+public class LauncherController {
+
+    private Launcher launcher;
+    private File fileToLoad;
+
+    @FXML
+    private Button ExitButton;
+
+    @FXML
+    private ListView<String> ListView;
+
+    @FXML
+    private Button LoadFileButton;
+
+    @FXML
+    private Button StartButton;
+
+    @FXML
+    public void initialize() {
+        fileToLoad = null;
+        initializeList();
+    }
+
+    @FXML
+    void ExitProgram(ActionEvent event) {
+
+    }
+
+    @FXML
+    void LoadFileToProgram(ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileToLoad = fileChooser.showOpenDialog(new Stage());
+        StartProgram(event);
+    }
+
+    @FXML
+    void StartProgram(ActionEvent event) {
+        String file;
+        if (fileToLoad == null) {
+            if (!ListView.getItems().isEmpty()) {
+                file = ListView.getSelectionModel().getSelectedItem();
+                file = "./data/"+file+".obj";
+            } else {
+                return;
+            }
+        } else {
+            file = fileToLoad.getAbsolutePath();
+        }
+        launcher.fileChoosen(file);
+    }
+
+    @FXML
+    void initializeList() {
+        File dataFolder = new File("./data");
+        File[] files = dataFolder.listFiles();
+
+        for (File file : files) {
+            String name = file.getName().substring(0, file.getName().lastIndexOf("."));
+            ListView.getItems().add(name);
+        }
+
+    }
+
+    public void setLauncher(Launcher launcher) {
+        this.launcher = launcher;
+    }
+
+}

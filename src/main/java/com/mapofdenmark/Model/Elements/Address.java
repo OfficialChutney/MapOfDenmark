@@ -1,9 +1,12 @@
 package com.mapofdenmark.Model.Elements;
 
+import com.mapofdenmark.Model.Parsing.ProgressItem;
+
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Address extends Point2D.Float implements Comparable<Address> {
+public class Address extends Point2D.Float implements Comparable<Address>, Serializable, ProgressItem {
     private String city;
     private String street;
     private String houseNumber;
@@ -75,5 +78,10 @@ public class Address extends Point2D.Float implements Comparable<Address> {
     @Override
     public int compareTo(Address o) {
         return this.toString().compareTo(o.toString());
+    }
+
+    @Override
+    public String informationText() {
+        return "Added address: " + this;
     }
 }

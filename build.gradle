@@ -32,7 +32,7 @@ application {
 
 javafx {
     version = '24'
-    modules = ['javafx.controls', 'javafx.fxml']
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.web']
 }
 
 dependencies {
@@ -61,4 +61,12 @@ jlinkZip {
 
 jar {
     zip64 = true
+}
+
+
+processResources {
+    exclude '**/*.obj'    // exclude all .obj files
+    exclude '**/*.osm'    // exclude all .obj files
+    exclude '**/*.zip'    // exclude all .obj files
+
 }

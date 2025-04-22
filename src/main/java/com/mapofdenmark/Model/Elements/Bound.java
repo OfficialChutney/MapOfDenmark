@@ -1,8 +1,11 @@
 package com.mapofdenmark.Model.Elements;
 
-import java.awt.geom.Point2D;
+import com.mapofdenmark.Model.Parsing.ProgressItem;
 
-public class Bound {
+import java.awt.geom.Point2D;
+import java.io.Serializable;
+
+public class Bound implements Serializable, ProgressItem {
 
     private float minLat;
     private float minLon;
@@ -68,5 +71,10 @@ public class Bound {
 
     public Point2D.Float getLeftBottom() {
         return new Point2D.Float(minLon, minLat);
+    }
+
+    @Override
+    public String informationText() {
+        return "Creating Bound Max Lon: " + maxLon/-0.56 + ", Max Lat: " + -maxLat + ", Min Lon: " + minLon/-0.56 + " Min Lat: " + -minLat;
     }
 }

@@ -1,11 +1,10 @@
 module com.mapofdenmark {
-    requires javafx.controls;
     requires javafx.fxml;
     requires org.controlsfx.controls;
-    requires java.desktop;
-    requires java.xml;
     requires jdk.compiler;
     requires jdk.unsupported.desktop;
+    requires javafx.web;
+    requires javafx.graphics;
 
 
     opens com.mapofdenmark to javafx.fxml;
@@ -22,4 +21,6 @@ module com.mapofdenmark {
     opens com.mapofdenmark.Model.Graph.GraphADT to javafx.fxml;
     exports com.mapofdenmark.Model.searchEngine;
     opens com.mapofdenmark.Model.searchEngine to javafx.fxml;
+    exports com.mapofdenmark.View.Controllers;
+    opens com.mapofdenmark.View.Controllers to javafx.fxml;
 }

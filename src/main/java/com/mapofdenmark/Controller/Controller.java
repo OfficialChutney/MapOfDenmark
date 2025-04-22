@@ -1,38 +1,71 @@
 package com.mapofdenmark.Controller;
 
+import com.mapofdenmark.Model.Model;
+import com.mapofdenmark.View.MapView;
 import com.mapofdenmark.View.View;
 import javafx.geometry.Point2D;
-import javafx.scene.Scene;
-import javafx.scene.input.KeyCode;
 
 
 public class Controller {
-    double lastX;
-    double lastY;
+    private double lastX;
+    private double lastY;
+    private View view;
+    private Model model;
 
-    public Controller(View view) {
-        view.canvas.setOnMousePressed(e -> {
+    public Controller() {
+        model = new Model(this);
+        view = new View(this);
+    }
+
+
+    private void initializeProgram() {
+        MapView mapview = view.startMapApplication();
+        initializePan(mapview);
+        initializeZoom(mapview);
+
+    }
+
+    private void initializePan(MapView mapView) {
+        mapView.getMapCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
-            System.out.println(view.canvasToLatLon(lastX, lastY));
+            System.out.println(mapView.canvasToLatLon(lastX, lastY));
         });
 
-        view.canvas.setOnMouseDragged(e -> {
+        mapView.getMapCanvas().setOnMouseDragged(e -> {
             double dx = e.getX() - lastX;
             double dy = e.getY() - lastY;
 
             if (e.isPrimaryButtonDown()) {
-                view.pan(dx, dy);
+                mapView.pan(dx, dy);
             }
             lastX = e.getX();
             lastY = e.getY();
         });
+    }
 
-        view.canvas.setOnScroll(e -> {
+    private void initializeZoom(MapView mapView) {
+        mapView.getMapCanvas().setOnScroll(e -> {
             double zoomFactor = (e.getDeltaY() > 0) ? 1.1 : 0.9;
-            Point2D sceneCoords = view.canvas.localToScene(e.getX(), e.getY());
-            view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
+            Point2D sceneCoords = mapView.getMapCanvas().localToScene(e.getX(), e.getY());
+            mapView.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });
+    }
 
+    public void startParsing(String file) {
+        model.startParsing(view.startLoader(), file);
+    }
+
+    public void parsingDone() {
+        view.stopLoader();
+        initializeProgram();
+    }
+
+    public void start() {
+        view.startLauncher();
+    }
+
+    public Model getModel() {
+        return model;
     }
 }

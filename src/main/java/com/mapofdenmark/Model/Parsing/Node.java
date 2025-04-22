@@ -1,27 +1,29 @@
 package com.mapofdenmark.Model.Parsing;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 
-public class Node extends Point2D.Float {
+public class Node extends Point2D.Float implements Serializable, ProgressItem {
     private Node next;
     private long id;
     private int linkCounter;
-    private float lon, lat;
 
     public Node(long id, float lon, float lat, Node next) {
         super(lon, lat);
         this.id = id;
         this.next = next;
         linkCounter = 0;
-        this.lon = lon;
-        this.lat = lat;
+    }
+
+    public Node(float lon, float lat) {
+        super(lon, lat);
     }
 
     public Node getNext() {
         return next;
     }
 
-    public long getId() {
+    public long getID() {
         return id;
     }
 
@@ -39,11 +41,8 @@ public class Node extends Point2D.Float {
         this.linkCounter++;
     }
 
-    public float getLon() {
-        return lon;
-    }
-
-    public float getLat() {
-        return lat;
+    @Override
+    public String informationText() {
+        return "Generating Node ID: " + id + "; LON: " + String.format("%.7f", x/-0.56) + "; LAT: " + String.format("%.7f",-y);
     }
 }

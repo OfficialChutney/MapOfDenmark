@@ -1,7 +1,9 @@
 package com.mapofdenmark.Model.searchEngine;
 
 
-abstract class BaseTSTNode {
+import java.io.Serializable;
+
+abstract class BaseTSTNode implements Serializable {
     char data;
     BaseTSTNode left, equal, right;
 
@@ -10,13 +12,13 @@ abstract class BaseTSTNode {
     }
 }
 
-class StandardTSTNode extends BaseTSTNode {
+class StandardTSTNode extends BaseTSTNode implements Serializable {
     StandardTSTNode(char data) {
         super(data);
     }
 }
 
-class TerminalTSTNode extends BaseTSTNode {
+class TerminalTSTNode extends BaseTSTNode implements Serializable {
     String token;
 
     TerminalTSTNode(char data, String token) {

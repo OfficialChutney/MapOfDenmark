@@ -1,9 +1,7 @@
 package com.mapofdenmark;
 
 import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.Model;
 
-import com.mapofdenmark.View.View;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -19,8 +17,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        Model model = new Model();
-        View view = new View(stage, model);
-        new Controller(view);
+
+        Controller controller = new Controller();
+        controller.start();
+
     }
 }

@@ -5,11 +5,13 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-public class KDLeaf<T extends KDItem> extends KDTree<T> {
+public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable {
 
     T[] array;
     Bound bound;
@@ -20,12 +22,14 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
         this.array = array;
         bound = new Bound();
 
-
         for (T item : array) {
             for (Point2D.Float node : item.getNodes()) {
-                bound.setLon(node.x);
-                bound.setLat(node.y);
+                float x = node.x;
+                float y = node.y;
+                bound.setLon(x);
+                bound.setLat(y);
             }
+
         }
 
     }
@@ -37,7 +41,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
     }
 
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean checkPoint) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate) {
         T candidate = null;
         float currentShorts = Float.POSITIVE_INFINITY;
         for (T item : array) {
@@ -46,7 +50,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
                 skipThisItem = ignoreDuplicate.contains(item);
             }
             if (!skipThisItem) {
-                float calcShort = DistanceUtil.pointToLineDist(item.getNodes(), searchPoint, checkPoint);
+                float calcShort = DistanceUtil.pointToLineDist(searchPoint, item);
                 if (calcShort < currentShorts) {
                     currentShorts = calcShort;
                     candidate = item;
@@ -60,7 +64,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
 
     @Override
-    public List<T> rangeSearch(Bound bound, boolean removeNodesOutside) {
+    public List<T> rangeSearch(Bound bound) {
         if (DistanceUtil.isInsideBox(this.bound, bound)) {
             return new ArrayList<>(List.of(array));
         } else if (!DistanceUtil.isOverlapping(this.bound, bound)) {
@@ -72,11 +76,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
         for (T item : array) {
             if (DistanceUtil.isOverlapping(item.getBound(), bound)) {
-                if (!removeNodesOutside || DistanceUtil.isInsideBox(item.getBound(), bound)) {
-                    overlapping.add(item);
-                } else {
-                    overlapping.add((T) item.restructureItem(bound));
-                }
+                overlapping.add(item);
             }
         }
 
@@ -86,10 +86,17 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> {
 
     @Override
     public void purge() {
-        for (int i = 0; i < array.length; i++) {
-            array[i] = null;
-        }
+        informationText = "Purging: " + informationText;
+        Arrays.fill(array, null);
         array = null;
         bound = null;
+    }
+
+    @Override
+    public void nodesToCoords() {
+        informationText = "Converting nodes to float coords for " + informationText;
+        for (T item : array) {
+            item.purgeToCoords();
+        }
     }
 }

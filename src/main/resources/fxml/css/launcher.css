@@ -1,0 +1,37 @@
+/* ListView background */
+.styled-list {
+    -fx-background-color: #444b4d;
+}
+
+/* Style all list cells */
+.list-cell:even, .list-cell:odd {
+    -fx-background-color: #444b4d;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 8px;
+}
+
+.list-cell:selected {
+    -fx-background-color: #358396;
+    -fx-text-fill: white;
+}
+
+/* Shared button style */
+.button {
+    -fx-background-color: #358396;
+    -fx-font-size: 20;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-effect: dropshadow(one-pass-box, rgba(0,0,0,0.3), 4, 0, 0, 1);
+    -fx-background-radius: 5;
+}
+
+.hbox {
+    -fx-background-color: #358396;
+}
+
+/* Press effect */
+.button:pressed {
+    -fx-translate-y: 2;
+    -fx-effect: innershadow(two-pass-box, rgba(0,0,0,0.5), 4, 0.0, 0, 2);
+}

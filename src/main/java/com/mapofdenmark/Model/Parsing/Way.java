@@ -2,32 +2,34 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
+import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class Way implements KDItem {
-    protected Point2D.Float[] nodes;
+public class Way implements KDItem, Serializable, ProgressItem {
+    protected List<Node> nodes;
+    protected float[] coords;
     protected long id;
     protected String name;
     protected Bound bound;
-    protected ArrayList<Long> nodeList;
+    protected String informationText;
 
     public Way(long id) {
         this.id = id;
         nodes = null;
         name = null;
+        coords = null;
         this.bound = new Bound();
-        nodeList = new ArrayList<>();
+        informationText = "Generating Way ID: " + id;
     }
 
 
@@ -35,23 +37,13 @@ public class Way implements KDItem {
         this.name = name;
     }
 
-    public void addNodes(List<Point2D.Float> nodeList) {
+    public void addNodes(List<Node> nodeList) {
         if(nodeList.isEmpty()) {
             return;
         }
-        addNodes(nodeList.toArray(new Point2D.Float[nodeList.size()]));
-    }
 
-    public void addNodes(Point2D.Float[] nodeArray) {
-        if(nodeArray == null) return;
+        nodes = nodeList;
 
-        if(nodes == null || nodeArray.length > nodes.length) {
-            nodes = nodeArray;
-        }
-    }
-
-    public void setNodes(List<Point2D.Float> newNodes) {
-        nodes = newNodes.toArray(new Point2D.Float[0]);
     }
 
     @Override
@@ -64,40 +56,38 @@ public class Way implements KDItem {
     }
 
     @Override
-    public Point2D.Float[] getNodes() {
+    public List<Node> getNodes() {
         return nodes;
-    }
-
-    @Override
-    public String toString() {
-        return "Way{" +
-                "nodes=" + Arrays.toString(nodes) +
-                ", id=" + id +
-                ", name='" + name + '\'' +
-                '}';
     }
 
     @Override
     public Point2D.Float getFirstNode() {
         if(nodes != null) {
-            return nodes[0];
+            return nodes.getFirst();
+        } else if(coords != null) {
+            return new Point2D.Float(coords[0], coords[1]);
         }
         return null;
     }
     @Override
     public Point2D.Float getLastNode() {
         if(nodes != null) {
-            return nodes[nodes.length - 1];
+            return nodes.getLast();
+        } else if(coords != null) {
+            return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;
     }
 
     @Override
     public int numOfNodes() {
-        if(nodes == null) {
+        if(nodes != null) {
+            return nodes.size();
+        } else if(coords != null) {
+            return coords.length / 2;
+        } else {
             throw new RuntimeException("This way is null: " + id);
         }
-        return nodes.length;
     }
 
     public void updateBound(Point2D.Float node) {
@@ -112,73 +102,9 @@ public class Way implements KDItem {
         }
     }
 
-    public void addIDs (long id) {
-        nodeList.add(id);
-    }
-
-    public ArrayList<Long> getIDs() {
-        return nodeList;
-    }
-
     @Override
     public Bound getBound() {
         return bound;
-    }
-
-    @Override
-    public KDItem restructureItem(Bound bound) {
-
-        Way restructuredWay = new Way(id);
-        restructuredWay.setName(name);
-
-        List<Point2D.Float> restructuredNodes = new ArrayList<>();
-
-        for (int i = 0; i < nodes.length - 1; i++) {
-
-            boolean pointOneInside = DistanceUtil.pointInsideBox(nodes[i], bound);
-            boolean pointTwoInside = DistanceUtil.pointInsideBox(nodes[i + 1], bound);
-
-            if(pointOneInside) {
-                restructuredNodes.add(nodes[i]);
-                restructuredWay.updateBound(nodes[i]);
-            }
-            if(pointTwoInside && i == (nodes.length - 1)) {
-                restructuredNodes.add(nodes[i + 1]);
-                restructuredWay.updateBound(nodes[i + 1]);
-            }
-
-            if((pointTwoInside && !pointOneInside) || (!pointTwoInside && pointOneInside)) {
-
-                Point2D.Float intersectionNode = null;
-
-                boolean west = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getLeftTop(), bound.getLeftBottom());
-                boolean east = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getRightBottom());
-                boolean north = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getLeftTop());
-                boolean south = DistanceUtil.doLinesIntersect(nodes[i], nodes[i + 1], bound.getRightBottom(), bound.getLeftBottom());
-
-                if(west && intersectionNode == null) {
-
-                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getLeftTop(), bound.getLeftBottom());
-                }
-                if(north && intersectionNode == null) {
-                    DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getLeftTop());
-                }
-                if(south && intersectionNode == null) {
-                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightBottom(), bound.getLeftBottom());
-                }
-                if(east && intersectionNode == null) {
-                    intersectionNode = DistanceUtil.intersectionOfLineSegments(nodes[i], nodes[i + 1], bound.getRightTop(), bound.getRightBottom());
-                }
-
-                if(intersectionNode != null) {
-                    restructuredNodes.add(intersectionNode);
-                }
-
-            }
-
-        }
-        restructuredWay.addNodes(restructuredNodes);
-        return restructuredWay;
     }
 
     @Override
@@ -200,28 +126,27 @@ public class Way implements KDItem {
         gc.beginPath();
 
         // Compute the first node's coordinates with uniform scaling and offsets.
-        float xOnMap = ((bound.getMaxLon() - nodes[0].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-        float yOnMap = (nodes[0].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+        float xOnMap = ((bound.getMaxLon() - coords[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+        float yOnMap = (coords[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
 
-        if(getFirstNode() != getLastNode() ){
+        if(!pointsEqual(getFirstNode(), getLastNode())) {
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
             // Draw the rest of the nodes.
-            for (int i = 1; i < nodes.length; i++) {
-                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+            for (int i = 1; i < numOfNodes(); i++) {
+                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
                 gc.lineTo(xOnMap, yOnMap);
             }
             gc.stroke();
 
-            //fill
         } else {
 
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
-            for (int i = 1; i < nodes.length; i++) {
-                xOnMap = ((bound.getMaxLon() - nodes[i].x)) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (nodes[i].y - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+            for (int i = 1; i < numOfNodes(); i++) {
+                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
+                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
                 gc.lineTo(xOnMap, yOnMap);
             }
 
@@ -232,12 +157,37 @@ public class Way implements KDItem {
 
     }
 
-    public void reverse() {
-        for (int i = 0, j = nodes.length - 1; i < j; i++, j--) {
-            Point2D.Float tmp = nodes[i];
-            nodes[i] = nodes[j];
-            nodes[j] = tmp;
+    @Override
+    public void purgeToCoords() {
+        if(nodes == null) return;
+        coords = new float[nodes.size() * 2];
+
+        for (int i = 0; i < nodes.size(); i++) {
+            coords[i * 2] = nodes.get(i).x;
+            coords[i * 2 + 1] = nodes.get(i).y;
         }
+        nodes.clear();
+        nodes = null;
     }
 
+    @Override
+    public float[] coords() {
+        return coords;
+    }
+
+    public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
+        float epsilon = 1e-5f;
+
+        return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
+
+    }
+
+    @Override
+    public String informationText() {
+        return informationText;
+    }
+
+    public void setInformationText(String text) {
+        informationText = text;
+    }
 }

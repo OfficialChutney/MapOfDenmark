@@ -28,7 +28,7 @@ public class NodeStorage {
 
     public Node get(long id) {
         for (Node node = table[hashFunction(id)]; node != null; node = node.getNext()) {
-            if(node.getId() == id) {
+            if(node.getID() == id) {
                 return node;
             }
         }
