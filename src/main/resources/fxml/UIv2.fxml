@@ -23,7 +23,7 @@
             <children>
                 <Canvas fx:id="mapCanvas" height="600" width="800" />
                 <!-- Usynlig Pane til senere brug -->
-                <Pane fx:id="mapPane" mouseTransparent="true" pickOnBounds="false" opacity="0" style="-fx-background-color: transparent;" />
+                <Pane fx:id="mapPane" mouseTransparent="true" opacity="0" pickOnBounds="false" style="-fx-background-color: transparent;" />
                 <StackPane fx:id="zoomContainer" alignment="BOTTOM_RIGHT" mouseTransparent="true" pickOnBounds="false" prefHeight="150.0" prefWidth="200.0">
                     <children>
                         <VBox fx:id="zoomBox" alignment="BOTTOM_RIGHT">
@@ -40,9 +40,9 @@
                             <menus>
                                 <Menu mnemonicParsing="false">
                                     <items>
-                                        <CheckMenuItem mnemonicParsing="false" text="Inverse Colors" />
-                                        <CheckMenuItem mnemonicParsing="false" text="Hide Pins" />
-                                        <MenuItem mnemonicParsing="false" text="Delete Pins" />
+                                        <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
+                                        <CheckMenuItem fx:id="hidePins" mnemonicParsing="false" text="Hide Pins" />
+                                        <MenuItem fx:id="deletePins" mnemonicParsing="false" text="Delete Pins" />
                                     </items>
                                     <graphic>
                                         <Button mnemonicParsing="false" text="Edit" />
@@ -50,14 +50,14 @@
                                 </Menu>
                                 <Menu mnemonicParsing="false">
                                     <graphic>
-                                        <ToggleButton mnemonicParsing="false" text="Skjul Venstre Panel" />
+                                        <ToggleButton fx:id="hideLeftPanel" mnemonicParsing="false" text="Skjul Venstre Panel" />
                                     </graphic>
                                 </Menu>
                             </menus>
                         </MenuBar>
                     </top>
                     <left>
-                        <Pane fx:id="leftPane" prefHeight="426.0" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
+                        <Pane fx:id="leftPane" opacity="0.2" prefHeight="426.0" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
                                 <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.3136444091797">
                                     <font>

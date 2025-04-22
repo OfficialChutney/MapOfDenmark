@@ -7,6 +7,8 @@ import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
@@ -18,6 +20,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
+import java.util.Random;
 
 import java.io.IOException;
 import java.awt.geom.Point2D;
@@ -26,10 +29,8 @@ import java.util.List;
 public class MapView {
 
     private Affine trans = new Affine();
-
     UIController controller;
     Stage stage;
-
     private GraphicsContext gc;
 
     private UI ui;
@@ -37,6 +38,11 @@ public class MapView {
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
+
+    //Colors:
+    private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
+    private Random rand = new Random();
+
 
     public MapView(Model model) {
         this.model = model;
@@ -64,6 +70,18 @@ public class MapView {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
+
+            //Random Color Listener:
+            randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
+            randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
+
+            //LeftPane Listener:
+            controller.getLeftPane().setOnMouseEntered(e -> {
+                controller.getLeftPane().setOpacity(1);
+            });
+            controller.getLeftPane().setOnMouseExited(e -> {
+                controller.getLeftPane().setOpacity(0.2);
+            });
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -100,21 +118,38 @@ public class MapView {
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         //System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        for (ElementTypes elementType : ElementTypes.values()) {
+        if(!randomColorBoolean.get()) {
+            for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                continue;
+                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                    continue;
 
+                KDTree<Way> kdTree = model.getWayMap().get(elementType);
+                Color color = elementType.color;
 
-            KDTree<Way> kdTree = model.getWayMap().get(elementType);
-            Color color = elementType.color;
+                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
-            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+                for (Way way : visibleWays) {
+                    way.draw(gc, model.getMapBound(), color);
+                }
 
-            for (Way way : visibleWays) {
-                way.draw(gc, model.getMapBound(), color);
             }
+        }
+        else {
+            for (ElementTypes elementType : ElementTypes.values()) {
 
+                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                    continue;
+
+                KDTree<Way> kdTree = model.getWayMap().get(elementType);
+                Color color = randomColor();
+
+                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+                for (Way way : visibleWays) {
+                    way.draw(gc, model.getMapBound(), color);
+                }
+            }
         }
 
         gc.setFill(Color.web("#aad3df"));
@@ -228,9 +263,20 @@ public class MapView {
 
     }
 
+    //Random Color
+    public Color randomColor() {
+        int r = rand.nextInt(255);
+        int g = rand.nextInt(255);
+        int b = rand.nextInt(255);
+        return Color.rgb(r, g, b);
+    }
+
+    //Getters
     public Canvas getMapCanvas() {
         return controller.getMapCanvas();
     }
+
+
 
 }
 

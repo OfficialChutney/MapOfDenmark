@@ -26,19 +26,16 @@ public class SearchBar {
         this.invertedIndexMap = invertedIndexMap;
         this.VBox = VBox;
 
-
-
         searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
 
         searchField.setPromptText(" \uD83D\uDD0D Search address...");
         searchField.setStyle("-fx-prompt-text-fill: gray;");
 
         listView.setVisible(false);
-        listView.setPickOnBounds(false);
-        listView.setMouseTransparent(true);
         listView.setManaged(false);
-        VBox.setPrefHeight(45.0);
-
+        VBox.setPrefHeight(60.0);
+        VBox.setPickOnBounds(false);
+        VBox.setMouseTransparent(false);
     }
 
     private void updateSearchResults(String input){
@@ -46,10 +43,8 @@ public class SearchBar {
         if (input.isEmpty()) {
             selectedAddress = null;
             listView.setVisible(false);
-            listView.setPickOnBounds(false);
-            listView.setMouseTransparent(true);
             listView.setManaged(false);
-            VBox.setPrefHeight(45.0);
+            VBox.setPrefHeight(60.0);
             return;
         }
 
@@ -63,10 +58,9 @@ public class SearchBar {
         }
 
         listView.setVisible(true);
-        listView.setPickOnBounds(true);
-        listView.setMouseTransparent(false);
         listView.setManaged(true);
         VBox.setPrefHeight(170.0);
+
 
 
         // Håndter valg af et søgeresultat
@@ -75,9 +69,7 @@ public class SearchBar {
             if (selectedAddress != null) {
                 searchField.setText(selectedAddress.toString());
                 listView.setVisible(false);
-                listView.setPickOnBounds(false);
-                listView.setMouseTransparent(true);
-                VBox.setPrefHeight(45.0);
+                VBox.setPrefHeight(60.0);
 
             }
         });
