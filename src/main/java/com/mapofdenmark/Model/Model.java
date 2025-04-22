@@ -22,6 +22,7 @@ public class Model {
     private EnumMap<ElementTypes, KDTree<Way>> wayMap;
     private Bound mapBound;
     private Controller controller;
+    private String filename;
 
     public Model(Controller controller) {
         this.controller = controller;
@@ -31,6 +32,7 @@ public class Model {
     public void startParsing(LoadingController lc, String file) {
         reader = new OSMReader(lc, file, this);
         reader.start();
+        filename = file;
     }
 
     public void parsingDone(ContentWrapper contentWrapper) {
@@ -53,4 +55,14 @@ public class Model {
     public InvertedIndexWithTST getAddressMap() {
         return addressMap;
     }
+
+    public String getFilename() {
+
+        String[] directories = filename.split("/");
+        String last = directories[directories.length - 1];
+        System.out.println(last);
+        return last.substring(0, last.length() - 4);
+    }
+
 }
+
