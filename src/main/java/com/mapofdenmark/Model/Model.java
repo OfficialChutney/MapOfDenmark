@@ -12,6 +12,7 @@ import com.mapofdenmark.View.Controllers.LauncherController;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import javafx.application.Platform;
 
+import java.nio.file.Paths;
 import java.util.EnumMap;
 
 
@@ -57,11 +58,8 @@ public class Model {
     }
 
     public String getFilename() {
-
-        String[] directories = filename.split("/");
-        String last = directories[directories.length - 1];
-        System.out.println(last);
-        return last.substring(0, last.length() - 4);
+        String nameWithExtension = Paths.get(filename).getFileName().toString();
+        return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
 
 }
