@@ -118,7 +118,10 @@ public class Way implements KDItem, Serializable, ProgressItem {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        double scale = 640;
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
 
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
@@ -126,8 +129,8 @@ public class Way implements KDItem, Serializable, ProgressItem {
         gc.beginPath();
 
         // Compute the first node's coordinates with uniform scaling and offsets.
-        float xOnMap = ((bound.getMaxLon() - coords[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-        float yOnMap = (coords[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+        float xOnMap = (float)((bound.getMaxLon() - coords[0]) * scale + offsetX);
+        float yOnMap = (float)((coords[1] - bound.getMinLat()) * scale + offsetY);
 
         if(!pointsEqual(getFirstNode(), getLastNode())) {
             gc.setStroke(color);

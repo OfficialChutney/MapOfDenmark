@@ -1,4 +1,5 @@
 package com.mapofdenmark.Model.KDTree;
+
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 
@@ -12,7 +13,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
     float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
 
-    public KDNode(List<T> items){
+    public KDNode(List<T> items) {
         super(0);
         treeDepth = makeTree(convertToArray(items), 25);
     }
@@ -221,7 +222,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
     public List<T> rangeSearch(Bound bound) {
         List<T> items = new ArrayList<>();
 
-        if(currentDepth % 2 == 0) {
+        if (currentDepth % 2 == 0) {
 
             if(closestLeft >= bound.getMinLon()) {
                 List<T> tempItems = leftRef.rangeSearch(bound);
