@@ -128,6 +128,7 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
         gc.beginPath();
 
+
         // Compute the first node's coordinates with uniform scaling and offsets.
         float xOnMap = (float)((bound.getMaxLon() - coords[0]) * scale + offsetX);
         float yOnMap = (float)((coords[1] - bound.getMinLat()) * scale + offsetY);
