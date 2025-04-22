@@ -15,6 +15,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static com.mapofdenmark.Model.Parsing.ParserUtil.pointsEqual;
+
 public class Way implements KDItem, Serializable, ProgressItem {
     protected List<Node> nodes;
     protected float[] coords;
@@ -130,44 +132,45 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
 
         // Compute the first node's coordinates with uniform scaling and offsets.
-        float xOnMap = (float)((bound.getMaxLon() - coords[0]) * scale + offsetX);
-        float yOnMap = (float)((coords[1] - bound.getMinLat()) * scale + offsetY);
+        float xOnMap = (float) ((bound.getMaxLon() - coords[0]) * scale + offsetX);
+        float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
-        if(!pointsEqual(getFirstNode(), getLastNode())) {
+        if (!pointsEqual(getFirstNode(), getLastNode())) {
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
             // Draw the rest of the nodes.
             for (int i = 1; i < numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+                xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
+                yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
                 gc.lineTo(xOnMap, yOnMap);
             }
-            gc.stroke();//
+            gc.stroke();
 
+            //fill
         } else {
 
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
             for (int i = 1; i < numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+                xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
+                yOnMap = (float) ((coords()[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
                 gc.lineTo(xOnMap, yOnMap);
             }
 
             gc.closePath();
             gc.fill();
 
+
         }
 
     }
+        @Override
+        public void purgeToCoords() {
+            if(nodes == null) return;
+            coords = new float[nodes.size() * 2];
 
-    @Override
-    public void purgeToCoords() {
-        if(nodes == null) return;
-        coords = new float[nodes.size() * 2];
-
-        for (int i = 0; i < nodes.size(); i++) {
-            coords[i * 2] = nodes.get(i).x;
+            for (int i = 0; i < nodes.size(); i++) {
+                coords[i * 2] = nodes.get(i).x;
             coords[i * 2 + 1] = nodes.get(i).y;
         }
         nodes.clear();
