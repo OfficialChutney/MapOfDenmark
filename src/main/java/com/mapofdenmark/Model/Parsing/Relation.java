@@ -182,7 +182,7 @@ public class Relation extends Way implements KDItem, Serializable {
 
         for (Way way : other) {
             way.draw(gc, bound, color);
-        }
+        }//
 
 
 // Fill everything at once

@@ -142,7 +142,7 @@ public class Way implements KDItem, Serializable, ProgressItem {
                 yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
                 gc.lineTo(xOnMap, yOnMap);
             }
-            gc.stroke();
+            gc.stroke();//
 
         } else {
 
