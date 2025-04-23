@@ -5,6 +5,7 @@ module com.mapofdenmark {
     requires jdk.unsupported.desktop;
     requires javafx.web;
     requires javafx.graphics;
+    requires javafx.swing;
     requires java.sql;
 
 

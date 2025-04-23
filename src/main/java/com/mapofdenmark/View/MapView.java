@@ -9,9 +9,13 @@ import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
 
@@ -24,6 +28,8 @@ import javafx.scene.transform.NonInvertibleTransformException;
 import java.util.ArrayList;
 import java.util.Random;
 
+import javax.imageio.ImageIO;
+import java.io.File;
 import java.io.IOException;
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -41,6 +47,8 @@ public class MapView {
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
 
+    private Color waterColor = Color.web("#aad3df");
+
     //Colors:
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
     private Random rand = new Random();
@@ -54,7 +62,41 @@ public class MapView {
         this.model = model;
         stage = new Stage();
         initialize();
+        screenShot();
     }
+
+    public void screenShot() {
+        stage.setOnShown(event -> {
+            Canvas canvas = controller.getMapCanvas();
+
+            double width = canvas.getWidth();
+            double height = canvas.getHeight();
+            double size = Math.min(width, height); // make it square
+
+            // Calculate top-left point for center crop
+            double x = (width - size) / 2;
+            double y = (height - size) / 2;
+
+            // Set viewport to center-cropped square area
+            SnapshotParameters params = new SnapshotParameters();
+            params.setViewport(new Rectangle2D(x, y, size, size));
+
+            WritableImage image = new WritableImage((int) size, (int) size);
+            canvas.snapshot(params, image);
+
+            String mapName = model.getFilename();
+            File outputFile = new File("./mapIcons/" + mapName + ".png");
+            outputFile.getParentFile().mkdirs();
+
+            try {
+                ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", outputFile);
+                System.out.println("Screenshot saved to: " + outputFile.getAbsolutePath());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
 
     public void initializeZoomLevel(Bound bound) {
         initialZoomLevel = DistanceUtil.distance
@@ -149,7 +191,7 @@ public class MapView {
 
         //setup graphic context
         gc.setTransform(new Affine());
-        gc.setFill(Color.web("#aad3df"));
+        gc.setFill(waterColor);
         gc.fillRect(0, 0, controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
 
         gc.setTransform(trans);
@@ -223,7 +265,7 @@ public class MapView {
     }
 
     public Bound getCurrentBound() {
-        double padding = 50; // adjust as needed for debugging
+        double padding = 0; // adjust as needed for debugging
 
         double clampedPaddingX = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
         double clampedPaddingY = Math.min(padding, controller.getMapCanvas().getHeight() / 2);

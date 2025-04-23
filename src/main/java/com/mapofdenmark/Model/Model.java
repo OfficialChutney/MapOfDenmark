@@ -12,6 +12,7 @@ import com.mapofdenmark.View.Controllers.LauncherController;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import javafx.application.Platform;
 
+import java.nio.file.Paths;
 import java.util.EnumMap;
 
 
@@ -22,6 +23,7 @@ public class Model {
     private EnumMap<ElementTypes, KDTree<Way>> wayMap;
     private Bound mapBound;
     private Controller controller;
+    private String filename;
 
     public Model(Controller controller) {
         this.controller = controller;
@@ -31,6 +33,7 @@ public class Model {
     public void startParsing(LoadingController lc, String file) {
         reader = new OSMReader(lc, file, this);
         reader.start();
+        filename = file;
     }
 
     public void parsingDone(ContentWrapper contentWrapper) {
@@ -53,4 +56,11 @@ public class Model {
     public InvertedIndexWithTST getAddressMap() {
         return addressMap;
     }
+
+    public String getFilename() {
+        String nameWithExtension = Paths.get(filename).getFileName().toString();
+        return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
+    }
+
 }
+

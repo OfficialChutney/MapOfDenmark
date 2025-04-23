@@ -5,7 +5,10 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -72,6 +75,37 @@ public class LauncherController {
             ListView.getItems().add(name);
         }
 
+        setupThumbnailCellFactory();
+
+    }
+    @FXML
+    void setupThumbnailCellFactory() {
+        ListView.setCellFactory(param -> new ListCell<>() {
+            private final ImageView imageView = new ImageView();
+
+            @Override
+            protected void updateItem(String name, boolean empty) {
+                super.updateItem(name, empty);
+                if (empty || name == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    File imageFile = new File("./mapIcons/" + name + ".png");
+                    if (imageFile.exists()) {
+                        Image image = new Image(imageFile.toURI().toString(), 100, 100, true, true);
+                        imageView.setImage(image);
+                        imageView.setFitWidth(25);
+                        imageView.setFitHeight(25);
+                        imageView.setPreserveRatio(true);
+                    } else {
+                        imageView.setImage(null); // or a placeholder image
+                    }
+
+                    setText(name);
+                    setGraphic(imageView);
+                }
+            }
+        });
     }
 
     public void setLauncher(Launcher launcher) {
