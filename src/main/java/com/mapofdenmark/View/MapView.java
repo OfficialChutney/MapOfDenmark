@@ -7,6 +7,8 @@ import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -23,6 +25,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 
+import java.util.ArrayList;
+import java.util.Random;
+
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
@@ -32,10 +37,8 @@ import java.util.List;
 public class MapView {
 
     private Affine trans = new Affine();
-
     UIController controller;
     Stage stage;
-
     private GraphicsContext gc;
 
     private UI ui;
@@ -45,6 +48,15 @@ public class MapView {
     private double totalZoomFactor = 1.0;
 
     private Color waterColor = Color.web("#aad3df");
+
+    //Colors:
+    private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
+    private Random rand = new Random();
+
+    //Pins:
+    private ArrayList<Pin> pinList = new ArrayList<>();
+    private boolean showPins = true;
+
 
     public MapView(Model model) {
         this.model = model;
@@ -107,6 +119,49 @@ public class MapView {
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
 
+            //Random Color Listener:
+            randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
+            randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
+
+            //LeftPane Listener:
+            controller.getLeftPane().setOnMouseEntered(e -> {
+                controller.getLeftPane().setOpacity(1);
+            });
+            controller.getLeftPane().setOnMouseExited(e -> {
+                controller.getLeftPane().setOpacity(0.2);
+            });
+
+            //hideLeftPane Listener:
+            controller.getHideLeftPane().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                controller.getLeftPane().setVisible(!isSelected);
+                controller.getLeftPane().setManaged(!isSelected);
+            });
+
+            //mapCanvas Listener - Pins:
+            controller.getMapCanvas().setOnMouseClicked(e -> {
+                double clickX = e.getX();
+                double clickY = e.getY();
+                Point2D.Float point = canvasToLatLon(clickX, clickY);
+                System.out.println(point);
+
+                Pin p = new Pin(randomColor(), point, gc, this);
+                pinList.add(p);
+                redraw();
+            });
+
+            //hidePins Listener:
+            controller.getHidePins().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                showPins = !isSelected;
+                redraw();
+            });
+
+            //deletePins Listener:
+            controller.getDeletePins().setOnAction(e -> {
+                pinList.clear();
+                redraw();
+            });
+
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -136,34 +191,53 @@ public class MapView {
 
         //setup graphic context
         gc.setTransform(new Affine());
+        gc.setFill(waterColor);
         gc.fillRect(0, 0, controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
 
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         //System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        for (ElementTypes elementType : ElementTypes.values()) {
+        if (!randomColorBoolean.get()) {
+            for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                continue;
+                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                    continue;
 
+                KDTree<Way> kdTree = model.getWayMap().get(elementType);
+                Color color = elementType.color;
 
-            KDTree<Way> kdTree = model.getWayMap().get(elementType);
-            Color color = elementType.color;
+                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
-            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+                for (Way way : visibleWays) {
+                    way.draw(gc, model.getMapBound(), color);
+                }
 
-            for (Way way : visibleWays) {
-                way.draw(gc, model.getMapBound(), color);
             }
+        } else {
+            for (ElementTypes elementType : ElementTypes.values()) {
 
+                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                    continue;
+
+                KDTree<Way> kdTree = model.getWayMap().get(elementType);
+                Color color = randomColor();
+
+                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+                for (Way way : visibleWays) {
+                    way.draw(gc, model.getMapBound(), color);
+                }
+            }
         }
-
-        gc.setFill(waterColor);
+        if (showPins) {
+            for (Pin p : pinList) {
+                p.drawPin();
+            }
+        }
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), controller.getMapCanvas().getWidth());
 
     }
-
 
     public void pan(double dx, double dy) {
         trans.prependTranslation(dx, dy);
@@ -238,6 +312,20 @@ public class MapView {
         return initialZoomLevel / totalZoomFactor;
     }
 
+    public Point2D.Float geoLocationToCanvas(Point2D.Float geoPoint) {
+        double scaleX = controller.getMapCanvas().getWidth() / (model.getMapBound().getMaxLon() - model.getMapBound().getMinLon());
+        double scaleY = controller.getMapCanvas().getHeight() / (model.getMapBound().getMaxLat() - model.getMapBound().getMinLat());
+        double scale = Math.min(scaleX, scaleY);
+
+        double offsetX = (controller.getMapCanvas().getWidth() - (model.getMapBound().getMaxLon() - model.getMapBound().getMinLon()) * scale) / 2;
+        double offsetY = (controller.getMapCanvas().getHeight() - (model.getMapBound().getMaxLat() - model.getMapBound().getMinLat()) * scale) / 2;
+
+        double baseX = offsetX + (model.getMapBound().getMaxLon() - geoPoint.x) * scale;
+        double baseY = offsetY + (geoPoint.y - model.getMapBound().getMinLat()) * scale;
+
+        return new Point2D.Float((float) baseX, (float) baseY);
+    }
+
     // OSM zoom levels: https://wiki.openstreetmap.org/wiki/Zoom_levels
     public int getZoomLevel(double currentZoomLevel) {
         if (currentZoomLevel <= 0.01) {
@@ -264,15 +352,31 @@ public class MapView {
             return 10;
         } else if (currentZoomLevel <= 800) {
             return 9;
-        } else{
+        } else {
             return 8;
         }
 
     }
 
+    //Random Color
+    public Color randomColor() {
+        int r = rand.nextInt(255);
+        int g = rand.nextInt(255);
+        int b = rand.nextInt(255);
+        return Color.rgb(r, g, b);
+    }
+
+    //Getters
     public Canvas getMapCanvas() {
         return controller.getMapCanvas();
     }
+
+    public double getTotalZoomFactor() {
+        return totalZoomFactor;
+    }
+
+
+
 
 }
 

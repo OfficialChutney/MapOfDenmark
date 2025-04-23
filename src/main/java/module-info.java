@@ -6,6 +6,7 @@ module com.mapofdenmark {
     requires javafx.web;
     requires javafx.graphics;
     requires javafx.swing;
+    requires java.sql;
 
 
     opens com.mapofdenmark to javafx.fxml;

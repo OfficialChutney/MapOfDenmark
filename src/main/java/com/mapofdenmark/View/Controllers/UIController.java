@@ -3,8 +3,7 @@ package com.mapofdenmark.View.Controllers;
 import com.mapofdenmark.Model.Elements.Address;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -58,6 +57,18 @@ public class UIController {
     @FXML
     private StackPane mapCanvasPane;
 
+    @FXML
+    private CheckMenuItem randomColor;
+
+    @FXML
+    private CheckMenuItem hidePins;
+
+    @FXML
+    private MenuItem deletePins;
+
+    @FXML
+    private ToggleButton hideLeftPane;
+
     public Canvas getMapCanvas() {
         return mapCanvas;
     }
@@ -98,4 +109,23 @@ public class UIController {
         return toAddressBox;
     }
 
+    public ToggleButton getHideLeftPane() {
+        return hideLeftPane;
+    }
+
+    public CheckMenuItem getRandomColor() {
+        return randomColor;
+    }
+
+    public CheckMenuItem getHidePins() {
+        return hidePins;
+    }
+
+    public MenuItem getDeletePins() {
+        return deletePins;
+    }
+
+    public Pane getLeftPane() {
+        return leftPane;
+    }
 }

@@ -1,5 +1,4 @@
 package com.mapofdenmark.Model.Parsing;
-
 import javafx.scene.paint.Color;
 
 public enum ElementTypes {
