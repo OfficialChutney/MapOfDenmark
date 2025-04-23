@@ -29,7 +29,6 @@ public class Controller {
         mapView.getMapCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
-            System.out.println(mapView.canvasToLatLon(lastX, lastY));
         });
 
         mapView.getMapCanvas().setOnMouseDragged(e -> {

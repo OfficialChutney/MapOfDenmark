@@ -50,7 +50,7 @@
                                 </Menu>
                                 <Menu mnemonicParsing="false">
                                     <graphic>
-                                        <ToggleButton fx:id="hideLeftPanel" mnemonicParsing="false" text="Skjul Venstre Panel" />
+                                        <ToggleButton fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
                                     </graphic>
                                 </Menu>
                             </menus>
