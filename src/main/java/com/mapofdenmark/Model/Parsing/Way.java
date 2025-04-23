@@ -40,7 +40,7 @@ public class Way implements KDItem, Serializable, ProgressItem {
     }
 
     public void addNodes(List<Node> nodeList) {
-        if(nodeList.isEmpty()) {
+        if (nodeList.isEmpty()) {
             return;
         }
 
@@ -64,18 +64,19 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
     @Override
     public Point2D.Float getFirstNode() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.getFirst();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return new Point2D.Float(coords[0], coords[1]);
         }
         return null;
     }
+
     @Override
     public Point2D.Float getLastNode() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.getLast();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;
@@ -83,9 +84,9 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
     @Override
     public int numOfNodes() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.size();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return coords.length / 2;
         } else {
             throw new RuntimeException("This way is null: " + id);
@@ -113,7 +114,6 @@ public class Way implements KDItem, Serializable, ProgressItem {
     public String getType() {
         return "WAY";
     }
-
 
 
     public void draw(GraphicsContext gc, Bound bound, Color color) {
@@ -164,13 +164,14 @@ public class Way implements KDItem, Serializable, ProgressItem {
         }
 
     }
-        @Override
-        public void purgeToCoords() {
-            if(nodes == null) return;
-            coords = new float[nodes.size() * 2];
 
-            for (int i = 0; i < nodes.size(); i++) {
-                coords[i * 2] = nodes.get(i).x;
+    @Override
+    public void purgeToCoords() {
+        if (nodes == null) return;
+        coords = new float[nodes.size() * 2];
+
+        for (int i = 0; i < nodes.size(); i++) {
+            coords[i * 2] = nodes.get(i).x;
             coords[i * 2 + 1] = nodes.get(i).y;
         }
         nodes.clear();
