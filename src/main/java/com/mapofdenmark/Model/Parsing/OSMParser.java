@@ -655,6 +655,23 @@ public class OSMParser extends OSMContentHandler {
             }
         }
     }
+
+    public int getMaxSpeed(ElementTypes highwayType) {
+        switch (highwayType) {
+            case HIGHWAY_MOTORWAY -> {
+                return 130;
+            }
+            case HIGHWAY_RESIDENTIAL, HIGHWAY_SERVICE -> {
+                return 50;
+            }
+            case HIGHWAY_PEDESTRIAN, HIGHWAY_CYCLEWAY, HIGHWAY_PATH -> {
+                return 20;
+            }
+            default -> {
+                return 80;
+            }
+        }
+    }
 }
 
 

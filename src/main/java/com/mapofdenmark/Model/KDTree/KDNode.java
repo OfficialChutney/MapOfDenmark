@@ -18,6 +18,11 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         treeDepth = makeTree(convertToArray(items), 25);
     }
 
+    public KDNode(List<T> items, int leafSize) {
+        super(0);
+        treeDepth = makeTree(convertToArray(items), leafSize);
+    }
+
     public KDNode(List<T> items, String informationText){
         super(0, informationText);
         treeDepth = makeTree(convertToArray(items), 25);
