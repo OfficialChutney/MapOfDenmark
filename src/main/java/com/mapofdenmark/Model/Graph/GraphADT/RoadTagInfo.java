@@ -1,8 +1,11 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class RoadTagInfo implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -3208082617017808789L;
 
     private boolean car, bike, walk, forward, backward;
     private int maxSpeed;

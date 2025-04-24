@@ -89,6 +89,7 @@ public enum ElementTypes {
 
     // Highway:
     HIGHWAY_MOTORWAY(Color.web("E990A0"),10),    // Motorvej
+    HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),12),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  10),       // Motor-trafikvej.
     HIGHWAY_PRIMARY(Color.web("FDD7A1"),15),
     HIGHWAY_SECONDARY(Color.web("F6FABB"),15),

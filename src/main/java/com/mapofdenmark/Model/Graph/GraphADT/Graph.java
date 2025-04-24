@@ -7,10 +7,14 @@ import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
 public class Graph implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -7619498373245093524L;
+
     private final int V;                // number of vertices in this digraph
     private int E;                      // number of edges in this digraph
     private Bag<Road>[] adj;    // adj[v] = adjacency list for vertex v

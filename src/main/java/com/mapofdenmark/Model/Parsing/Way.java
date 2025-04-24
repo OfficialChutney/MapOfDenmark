@@ -8,6 +8,7 @@ import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,6 +19,9 @@ import java.util.List;
 import static com.mapofdenmark.Model.Parsing.ParserUtil.pointsEqual;
 
 public class Way implements KDItem, Serializable, ProgressItem {
+    @Serial
+    private static final long serialVersionUID = -3398048291995388679L;
+
     protected List<Node> nodes;
     protected float[] coords;
     protected long id;

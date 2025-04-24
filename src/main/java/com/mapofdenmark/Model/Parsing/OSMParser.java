@@ -488,8 +488,9 @@ public class OSMParser extends OSMContentHandler {
                     isHighway = true;
                 }
                 switch (value) {
-                    case "motorway", "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY;
-                    case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
+                    case "motorway"-> elementType = ElementTypes.HIGHWAY_MOTORWAY;
+                    case "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY_LINK;
+                        case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
                     case "primary", "primary_link" -> elementType = ElementTypes.HIGHWAY_PRIMARY;
                     case "secondary", "secondary_link" -> elementType = ElementTypes.HIGHWAY_SECONDARY;
                     case "tertiary", "tertiary_link" -> elementType = ElementTypes.HIGHWAY_TERTIARY;

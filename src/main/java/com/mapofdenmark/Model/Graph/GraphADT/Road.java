@@ -6,11 +6,15 @@ import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 
 public class Road extends Way implements Comparable<Road>, Serializable {
+    @Serial
+    private static final long serialVersionUID = -1055420249596322166L;
+
     private int v, w;
     private RoadTagInfo roadTagInfo;
     private double length;
