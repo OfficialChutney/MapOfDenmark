@@ -1,9 +1,9 @@
 package com.mapofdenmark.Model.Graph;
 
-import com.mapofdenmark.Model.ADT.IndexMinPQ;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Bag;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 
 import java.util.Stack;
