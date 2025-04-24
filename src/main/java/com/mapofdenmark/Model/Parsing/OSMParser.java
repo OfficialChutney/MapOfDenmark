@@ -124,7 +124,6 @@ public class OSMParser extends OSMContentHandler {
                     KDtreemap.put(values, new KDNode<>(items, values.name()));
                     lc.updateInfoText(KDtreemap.get(values).informationText(), true);
                 }
-                lc.updateKDOffset();
             });
             kdTreeFutures.add(future);
         }
@@ -132,6 +131,7 @@ public class OSMParser extends OSMContentHandler {
         for (Future<?> future : kdTreeFutures) {
             try {
                 future.get();
+                lc.updateKDOffset();
             } catch (InterruptedException | ExecutionException e) {
                 e.printStackTrace();
             }

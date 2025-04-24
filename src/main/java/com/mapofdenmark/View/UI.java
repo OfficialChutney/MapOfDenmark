@@ -34,7 +34,7 @@ public class UI {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-        double pixelsPerKm = 640 / mapWidthKm;
+        double pixelsPerKm = canvasWidth / mapWidthKm;
 
         double[] niceScales = {0.01, // 10 meters
                 0.001,// 1 meter
