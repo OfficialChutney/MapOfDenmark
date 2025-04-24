@@ -2,6 +2,7 @@
 
 <?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.CheckMenuItem?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
@@ -57,11 +58,6 @@
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.93670654296875" />
                                         <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
                                         <ListView fx:id="toListView" prefHeight="400.0" />
-                              <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
-                                 <children>
-                                    <Button fx:id="findRouteButton" mnemonicParsing="false" onAction="#findRoute" text="Find route" />
-                                 </children>
-                              </VBox>
                                     </children>
                                 </VBox>
                                 <VBox fx:id="fromAddressBox" layoutX="15.0" layoutY="75.0" mouseTransparent="false" pickOnBounds="false" prefHeight="170.0" prefWidth="170.0">
@@ -86,11 +82,10 @@
                                               <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
                                  </items>
                               </Menu>
-                              <Menu fx:id="findRoute" mnemonicParsing="false" text="Find Route">
-                                <items>
-                                  <MenuItem mnemonicParsing="false" text="Action 1" />
-                                </items>
-                              </Menu>
+                              <Menu mnemonicParsing="false">
+                                 <graphic>
+                                    <Label fx:id="findRoute" text="Find Route" />
+                                 </graphic></Menu>
                           </menus>
                         </MenuBar>
                             </children>

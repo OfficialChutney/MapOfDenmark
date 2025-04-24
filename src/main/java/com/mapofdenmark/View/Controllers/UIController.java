@@ -14,7 +14,6 @@ import javafx.scene.text.Text;
 
 public class UIController {
 
-    private MapView mapView;
 
     @FXML
     private ListView<Address> fromListView;
@@ -74,10 +73,17 @@ public class UIController {
     private MenuItem deleteLastPin;
 
     @FXML
+    private Label findRoute;
+
+    @FXML
     private CheckMenuItem placePins;
 
     @FXML
     private CheckMenuItem hideLeftPane;
+
+    public Label getRouteMenu(){
+        return findRoute;
+    }
 
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -147,11 +153,4 @@ public class UIController {
         return leftPane;
     }
 
-    public void findRoute(ActionEvent actionEvent) {
-        mapView.findRoute();
-    }
-
-    public void setMapView(MapView mapView) {
-        this.mapView = mapView;
-    }
 }

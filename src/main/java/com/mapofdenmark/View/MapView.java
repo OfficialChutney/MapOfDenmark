@@ -127,7 +127,6 @@ public class MapView {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             controller = fxmlLoader.getController();
-            controller.setMapView(this);
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
@@ -196,11 +195,18 @@ public class MapView {
 
             });
 
+            //getRouteButton Listener:
+            controller.getRouteMenu().setOnMouseClicked(e -> {
+                findRoute();
+            });
+
+
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
+
 
     public void setUpApplication() {
         gc = controller.getMapCanvas().getGraphicsContext2D();
@@ -246,6 +252,7 @@ public class MapView {
 
             for (Way way : visibleWays) {
                 way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
+            }
 
             if(route != null) {
                 for (Road road : route) {
@@ -407,6 +414,7 @@ public class MapView {
     }
 
     public void findRoute() {
+        System.out.println("Finding route ...");
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) {
             return;
@@ -425,4 +433,5 @@ public class MapView {
 
 
 }
+
 
