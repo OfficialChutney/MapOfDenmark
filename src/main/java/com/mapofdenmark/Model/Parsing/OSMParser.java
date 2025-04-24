@@ -117,31 +117,30 @@ public class OSMParser extends OSMContentHandler {
 
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
-//        ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-//        List<Future<?>> kdTreeFutures = new ArrayList<>();
+        ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        List<Future<?>> kdTreeFutures = new ArrayList<>();
 
         for (ElementTypes values : ElementTypes.values()) {
             List<Way> items = enumMap.get(values);
 
-//            Future<?> future = kdTreeExecutor.submit(() -> {
+            Future<?> future = kdTreeExecutor.submit(() -> {
 
                 if (!items.isEmpty()) {
                     KDtreemap.put(values, new KDNode<>(items, values.name()));
                     lc.updateInfoText(KDtreemap.get(values).informationText(), true);
-                    lc.updateKDOffset();
                 }
-//            });
-//            kdTreeFutures.add(future);
+            });
+            kdTreeFutures.add(future);
         }
 
-//        for (Future<?> future : kdTreeFutures) {
-//            try {
-//                future.get();
-//
-//            } catch (InterruptedException | ExecutionException e) {
-//                e.printStackTrace();
-//            }
-//        }
+        for (Future<?> future : kdTreeFutures) {
+            try {
+                future.get();
+                lc.updateKDOffset();
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+            }
+        }
 
         Graph graph = graphHandler.constructGraph(highways);
 

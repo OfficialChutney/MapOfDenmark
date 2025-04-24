@@ -38,7 +38,6 @@ public class Way implements KDItem, Serializable, ProgressItem {
         informationText = "Generating Way ID: " + id;
     }
 
-
     public void setName(String name) {
         this.name = name;
     }

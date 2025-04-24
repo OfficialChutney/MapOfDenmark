@@ -1,9 +1,11 @@
 package com.mapofdenmark.Model.Graph;
 
+import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import javafx.geometry.Point2D;
 
 import java.util.Stack;
 
@@ -14,6 +16,8 @@ public class Pathfinder {
     private Graph G;
     private Road roadFrom;
     private Road roadTo;
+    private Point2D target;
+    private int maxSpeed;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -24,15 +28,21 @@ public class Pathfinder {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Pathfinder(Graph G, Address[] addressFromTo) {
+    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption) {
         this.G = G;
+        maxSpeed = 0;
         for (Road r : G.edges()) {
-            if (r.weight() < 0)
+            if (r.weight() < 0) {
                 throw new IllegalArgumentException("edge " + r + " has negative weight");
+            }
+            maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
+        target = new Point2D(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
+        Point2D source = new Point2D(roadFrom.coords()[0], roadFrom.coords()[1]);
+
 
         int s = roadFrom.from();
 
@@ -47,7 +57,7 @@ public class Pathfinder {
 
         // relax vertices in order of distance from s
         pq = new IndexMinPQ<>(G.V());
-        pq.insert(s, distTo[s]);
+        pq.insert(s, distTo[s] + heuristics(source));
         while (!pq.isEmpty()) {
 
             int v = pq.delMin();
@@ -56,7 +66,7 @@ public class Pathfinder {
             }
 
             for (Road e : G.adj(v)) {
-                relax(e);
+                relax(e, transportOption);
             }
         }
 
@@ -65,25 +75,45 @@ public class Pathfinder {
     }
 
     // relax edge e and update pq if changed
-    private void relax(Road r) {
+    private void relax(Road r, TransportOption transportOption) {
         int v = r.from(), w = r.to();
-        if (distTo[w] > distTo[v] + r.weight()) {
-            distTo[w] = distTo[v] + r.weight();
+        double tentativeG = distTo[v] + r.weight();
+        if(transportOption == TransportOption.CAR && !r.isCar()) {
+            tentativeG = Double.POSITIVE_INFINITY;
+        } else if(transportOption == TransportOption.BIKE && !r.isBike()) {
+            tentativeG = Double.POSITIVE_INFINITY;
+        } else if(transportOption == TransportOption.WALK && !r.isWalk()) {
+            tentativeG = Double.POSITIVE_INFINITY;
+        }
+
+        if (tentativeG < distTo[w]) {
+            distTo[w] = tentativeG;
             roadsTo[w] = r;
 
-//            System.out.println("Relaxing road: " + r + " from: " + v + " to: " + w);
-//            System.out.println("Old distTo[" + w + "] = " + distTo[w]);
-//            System.out.println("New potential dist = " + (distTo[v] + r.weight()));
+            float[] c = r.coords();
+            Point2D wCoord = new Point2D(c[c.length - 2], c[c.length - 1]);
+            double crowFlight = heuristics(wCoord);
+
+            double priority = distTo[w] + crowFlight;
 
             if (pq.contains(w)) {
-//                System.out.println("Updating priority for " + w);
-                pq.decreaseKey(w, distTo[w]);
+                double oldF = pq.keyOf(w);
+                if (priority < oldF) {
+                    pq.decreaseKey(w, priority);
+                }
+                // else: the PQ already has a better-or-equal entry for w, so do nothing
+            } else {
+                pq.insert(w, priority);
             }
-            else {
-//                System.out.println("Inserting " + w + " into PQ");
-                pq.insert(w, distTo[w]);
-            }
+
         }
+    }
+
+    private double heuristics(Point2D source){
+
+
+        double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
+        return distance / maxSpeed;
     }
 
     /**

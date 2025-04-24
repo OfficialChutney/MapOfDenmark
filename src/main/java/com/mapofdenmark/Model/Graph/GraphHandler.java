@@ -46,7 +46,7 @@ public class GraphHandler {
                 }
 
                 if (rti.isBackward()) {
-                    Road backwardRoad = new Road(way.getID(), rti, new ArrayList<>(List.of(firstNode, lastNode)));
+                    Road backwardRoad = new Road(way.getID(), rti, new ArrayList<>(List.of(lastNode, firstNode)));
                     backwardRoad.setFrom(intersections.get(lastNode.getID()));
                     backwardRoad.setTo(intersections.get(firstNode.getID()));
                     graph.addEdge(backwardRoad);

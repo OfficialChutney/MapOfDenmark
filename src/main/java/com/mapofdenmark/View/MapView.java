@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.Pathfinder;
+import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
@@ -51,6 +52,7 @@ public class MapView {
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
     private int nodeDecimationInterval = 20; // higher = more decimation // initial is 20
+    private TransportOption transportOption;
 
     //Random-Colors & Colors:
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
@@ -203,7 +205,12 @@ public class MapView {
 
             //getRouteButton Listener:
             controller.getRouteMenu().setOnMouseClicked(e -> {
-                findRoute();
+                if(transportOption == null) {
+                    findRoute(TransportOption.CAR);
+                } else {
+                    findRoute(transportOption);
+                }
+
             });
 
             //Transportation Listener:
@@ -451,13 +458,13 @@ public class MapView {
         return totalZoomFactor;
     }
 
-    public void findRoute() {
+    public void findRoute(TransportOption transportOption) {
         System.out.println("Finding route ...");
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) {
             return;
         }
-        Pathfinder pathfinder = model.pathfind(addressFromTo);
+        Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
         drawRoute(pathfinder.pathTo());
     }
 

@@ -6,6 +6,7 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.Pathfinder;
+import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
@@ -63,8 +64,8 @@ public class Model {
         return addressMap;
     }
 
-    public Pathfinder pathfind(Address[] addressFromTo) {
-        return new Pathfinder(graph, addressFromTo);
+    public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
+        return new Pathfinder(graph, addressFromTo, transportOption);
     }
 
     public String getFilename() {
