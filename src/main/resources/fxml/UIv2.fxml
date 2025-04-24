@@ -94,6 +94,7 @@
                                  <items>
                                     <CheckMenuItem fx:id="transportModeBicycle" mnemonicParsing="false" text="Bicycle" />
                                     <CheckMenuItem fx:id="transportModeWalking" mnemonicParsing="false" text="Walking" />
+                                    <CheckMenuItem fx:id="transportModeCar" mnemonicParsing="false" text="Car" />
                                  </items>
                               </Menu>
                           </menus>

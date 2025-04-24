@@ -61,8 +61,6 @@ public class MapView {
 
     //Transportation Mode
     private boolean suppressTransportChange = false;
-    private boolean bicycleMode = false;
-    private boolean walkingMode = false;
 
 
     //Pins:
@@ -75,6 +73,7 @@ public class MapView {
     public MapView(Model model) {
         this.model = model;
         stage = new Stage();
+        transportOption = null;
         initialize();
         screenShot();
     }
@@ -138,6 +137,7 @@ public class MapView {
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
 
+
             //Random Color Listener:
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
             randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
@@ -157,20 +157,20 @@ public class MapView {
             });
 
             //mapCanvas Listener - Pins:
-                controller.getMapCanvas().setOnMouseClicked(e -> {
-                    System.out.println("Canvas clicked");
-                    if (placePins == true) {
-                        System.out.println("Placing pin!");
-                        double clickX = e.getX();
-                        double clickY = e.getY();
-                        Point2D.Float point = canvasToLatLon(clickX, clickY);
-                        System.out.println(point);
+            controller.getMapCanvas().setOnMouseClicked(e -> {
+                System.out.println("Canvas clicked");
+                if (placePins == true) {
+                    System.out.println("Placing pin!");
+                    double clickX = e.getX();
+                    double clickY = e.getY();
+                    Point2D.Float point = canvasToLatLon(clickX, clickY);
+                    System.out.println(point);
 
-                        Pin p = new Pin(randomColor(), point, gc, this);
-                        pinList.add(p);
-                        redraw();
-                    }
-                });
+                    Pin p = new Pin(randomColor(), point, gc, this);
+                    pinList.add(p);
+                    redraw();
+                }
+            });
 
             //hidePins Listener:
             controller.getHidePins().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
@@ -187,7 +187,7 @@ public class MapView {
 
             //deleteLastPin Listener:
             controller.getDeleteLastPin().setOnAction(e -> {
-                pinList.remove(pinList.size()-1);
+                pinList.remove(pinList.size() - 1);
                 redraw();
             });
 
@@ -205,11 +205,7 @@ public class MapView {
 
             //getRouteButton Listener:
             controller.getRouteMenu().setOnMouseClicked(e -> {
-                if(transportOption == null) {
-                    findRoute(TransportOption.CAR);
-                } else {
-                    findRoute(transportOption);
-                }
+                findRoute();
 
             });
 
@@ -221,11 +217,11 @@ public class MapView {
                 suppressTransportChange = true;
 
                 if (isSelected) {
-                    bicycleMode = true;
-                    walkingMode = false;
                     controller.getTransportModeWalking().setSelected(false);
-                } else {
-                    bicycleMode = false;
+                    controller.getTransportModeCar().setSelected(false);
+                    transportOption = TransportOption.BIKE;
+                } else if (transportOption == TransportOption.BIKE) {
+                    transportOption = null;
                 }
 
                 suppressTransportChange = false;
@@ -238,13 +234,28 @@ public class MapView {
                 suppressTransportChange = true;
 
                 if (isSelected) {
-                    walkingMode = true;
-                    bicycleMode = false;
                     controller.getTransportModeBicycle().setSelected(false);
-                } else {
-                    walkingMode = false;
+                    controller.getTransportModeCar().setSelected(false);
+                    transportOption = TransportOption.WALK;
+                } else if (transportOption == TransportOption.WALK) {
+                    transportOption = null;
                 }
 
+                suppressTransportChange = false;
+            });
+
+            controller.getTransportModeCar().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                if (suppressTransportChange) return;
+
+                suppressTransportChange = true;
+
+                if (isSelected) {
+                    controller.getTransportModeWalking().setSelected(false);
+                    controller.getTransportModeBicycle().setSelected(false);
+                    transportOption = TransportOption.CAR;
+                } else if (transportOption == TransportOption.CAR) {
+                    transportOption = null;
+                }
                 suppressTransportChange = false;
             });
 
@@ -299,7 +310,7 @@ public class MapView {
                 way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
             }
 
-            if(route != null) {
+            if (route != null) {
                 for (Road road : route) {
                     road.draw(gc, model.getMapBound(), Color.PINK);
                 }
@@ -458,12 +469,18 @@ public class MapView {
         return totalZoomFactor;
     }
 
-    public void findRoute(TransportOption transportOption) {
+    public void findRoute() {
         System.out.println("Finding route ...");
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) {
             return;
         }
+
+        if(transportOption == null) {
+            transportOption = TransportOption.CAR;
+        }
+        System.out.println(transportOption.name());
+
         Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
         drawRoute(pathfinder.pathTo());
     }

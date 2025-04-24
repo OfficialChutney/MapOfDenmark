@@ -87,6 +87,9 @@ public class UIController {
     @FXML
     private CheckMenuItem transportModeBicycle;
 
+    @FXML
+    private CheckMenuItem transportModeCar;
+
     public Label getRouteMenu(){
         return findRoute;
     }
@@ -165,5 +168,9 @@ public class UIController {
 
     public CheckMenuItem getTransportModeBicycle() {
         return transportModeBicycle;
+    }
+
+    public CheckMenuItem getTransportModeCar() {
+        return transportModeCar;
     }
 }

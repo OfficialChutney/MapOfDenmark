@@ -5,8 +5,8 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import javafx.geometry.Point2D;
 
+import java.awt.geom.Point2D;
 import java.util.Stack;
 
 public class Pathfinder {
@@ -40,8 +40,8 @@ public class Pathfinder {
 
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
-        target = new Point2D(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
-        Point2D source = new Point2D(roadFrom.coords()[0], roadFrom.coords()[1]);
+        target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
+        Point2D.Float source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
 
         int s = roadFrom.from();
@@ -57,7 +57,7 @@ public class Pathfinder {
 
         // relax vertices in order of distance from s
         pq = new IndexMinPQ<>(G.V());
-        pq.insert(s, distTo[s] + heuristics(source));
+        pq.insert(s, distTo[s] + heuristics(source, transportOption));
         while (!pq.isEmpty()) {
 
             int v = pq.delMin();
@@ -77,13 +77,31 @@ public class Pathfinder {
     // relax edge e and update pq if changed
     private void relax(Road r, TransportOption transportOption) {
         int v = r.from(), w = r.to();
-        double tentativeG = distTo[v] + r.weight();
-        if(transportOption == TransportOption.CAR && !r.isCar()) {
-            tentativeG = Double.POSITIVE_INFINITY;
-        } else if(transportOption == TransportOption.BIKE && !r.isBike()) {
-            tentativeG = Double.POSITIVE_INFINITY;
-        } else if(transportOption == TransportOption.WALK && !r.isWalk()) {
-            tentativeG = Double.POSITIVE_INFINITY;
+        double tentativeG;
+
+
+        switch (transportOption) {
+            case BIKE -> {
+                if(r.isBike()) {
+                    tentativeG = distTo[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            case WALK -> {
+                if(r.isWalk()) {
+                    tentativeG = distTo[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            default -> {
+                if(r.isCar()) {
+                    tentativeG = distTo[v] + r.weight();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
         }
 
         if (tentativeG < distTo[w]) {
@@ -91,8 +109,8 @@ public class Pathfinder {
             roadsTo[w] = r;
 
             float[] c = r.coords();
-            Point2D wCoord = new Point2D(c[c.length - 2], c[c.length - 1]);
-            double crowFlight = heuristics(wCoord);
+            Point2D.Float wCoord = new Point2D.Float(c[c.length - 2], c[c.length - 1]);
+            double crowFlight = heuristics(wCoord, transportOption);
 
             double priority = distTo[w] + crowFlight;
 
@@ -109,11 +127,16 @@ public class Pathfinder {
         }
     }
 
-    private double heuristics(Point2D source){
-
+    private double heuristics(Point2D.Float source, TransportOption transportOption){
 
         double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
-        return distance / maxSpeed;
+        if(!(transportOption == TransportOption.CAR)) {
+            return distance;
+        } else {
+            return distance / maxSpeed;
+        }
+
+
     }
 
     /**
