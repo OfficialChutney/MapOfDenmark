@@ -46,6 +46,7 @@ public class MapView {
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
+    private int nodeDecimationInterval = 1; // higher = more decimation
 
     private Color waterColor = Color.web("#aad3df");
 
@@ -210,7 +211,7 @@ public class MapView {
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
-                way.draw(gc, model.getMapBound(), color);
+                way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
             }
 
         }
@@ -322,14 +323,19 @@ public class MapView {
         } else if (currentZoomLevel <= 2) {
             return 17;
         } else if (currentZoomLevel <= 5) {
+            nodeDecimationInterval = 1;
             return 16;
         } else if (currentZoomLevel <= 10) {
+            nodeDecimationInterval = 2;
             return 15;
         } else if (currentZoomLevel <= 25) {
+            nodeDecimationInterval = 3;
             return 14;
         } else if (currentZoomLevel <= 50) {
+            nodeDecimationInterval = 10;
             return 13;
         } else if (currentZoomLevel <= 100) {
+            nodeDecimationInterval = 10;
             return 12;
         } else if (currentZoomLevel <= 200) {
             return 11;
