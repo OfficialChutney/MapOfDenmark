@@ -47,6 +47,7 @@ public class MapView {
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
+    private int nodeDecimationInterval = 1; // higher = more decimation
 
     //Random-Colors & Colors:
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
@@ -220,40 +221,25 @@ public class MapView {
 
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        //System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
+        System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        if (!randomColorBoolean.get()) {
-            for (ElementTypes elementType : ElementTypes.values()) {
+        for (ElementTypes elementType : ElementTypes.values()) {
 
-                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                    continue;
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
 
-                KDTree<Way> kdTree = model.getWayMap().get(elementType);
-                Color color = elementType.color;
+            KDTree<Way> kdTree = model.getWayMap().get(elementType);
 
-                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+            Color color = randomColorBoolean.get() ? randomColor() : elementType.color;
 
-                for (Way way : visibleWays) {
-                    way.draw(gc, model.getMapBound(), color);
-                }
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
+            for (Way way : visibleWays) {
+                way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
             }
-        } else {
-            for (ElementTypes elementType : ElementTypes.values()) {
 
-                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                    continue;
-
-                KDTree<Way> kdTree = model.getWayMap().get(elementType);
-                Color color = randomColor();
-
-                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
-
-                for (Way way : visibleWays) {
-                    way.draw(gc, model.getMapBound(), color);
-                }
-            }
         }
+
         if (showPins) {
             for (Pin p : pinList) {
                 p.drawPin();
@@ -361,14 +347,19 @@ public class MapView {
         } else if (currentZoomLevel <= 2) {
             return 17;
         } else if (currentZoomLevel <= 5) {
+            nodeDecimationInterval = 1;
             return 16;
         } else if (currentZoomLevel <= 10) {
+            nodeDecimationInterval = 2;
             return 15;
         } else if (currentZoomLevel <= 25) {
+            nodeDecimationInterval = 3;
             return 14;
         } else if (currentZoomLevel <= 50) {
+            nodeDecimationInterval = 10;
             return 13;
         } else if (currentZoomLevel <= 100) {
+            nodeDecimationInterval = 10;
             return 12;
         } else if (currentZoomLevel <= 200) {
             return 11;
