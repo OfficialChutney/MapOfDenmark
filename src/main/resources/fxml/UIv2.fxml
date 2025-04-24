@@ -66,7 +66,7 @@
                                         <ListView fx:id="fromListView" prefWidth="170.0" />
                                     </children>
                                 </VBox>
-                        <MenuBar layoutX="47.0" layoutY="341.0">
+                        <MenuBar layoutX="10.0" layoutY="340.0">
                           <menus>
                             <Menu mnemonicParsing="false" text="Pins">
                                  <items>
@@ -80,6 +80,11 @@
                                  <items>
                                               <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
                                  </items>
+                              </Menu>
+                              <Menu fx:id="findRoute" mnemonicParsing="false" text="Find Route">
+                                <items>
+                                  <MenuItem mnemonicParsing="false" text="Action 1" />
+                                </items>
                               </Menu>
                           </menus>
                         </MenuBar>
