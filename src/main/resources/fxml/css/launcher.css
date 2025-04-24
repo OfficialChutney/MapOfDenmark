@@ -4,7 +4,7 @@
 }
 
 /* Style all list cells */
-.list-cell:even {
+.list-cell:even,.list-cell:odd {
     -fx-background-color: #444b4d;
     -fx-text-fill: white;
     -fx-font-size: 20px;
