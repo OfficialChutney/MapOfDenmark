@@ -196,40 +196,25 @@ public class MapView {
 
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        //System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
+        System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
-        if (!randomColorBoolean.get()) {
-            for (ElementTypes elementType : ElementTypes.values()) {
+        for (ElementTypes elementType : ElementTypes.values()) {
 
-                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                    continue;
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
 
-                KDTree<Way> kdTree = model.getWayMap().get(elementType);
-                Color color = elementType.color;
+            KDTree<Way> kdTree = model.getWayMap().get(elementType);
 
-                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+            Color color = randomColorBoolean.get() ? randomColor() : elementType.color;
 
-                for (Way way : visibleWays) {
-                    way.draw(gc, model.getMapBound(), color);
-                }
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
+            for (Way way : visibleWays) {
+                way.draw(gc, model.getMapBound(), color);
             }
-        } else {
-            for (ElementTypes elementType : ElementTypes.values()) {
 
-                if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
-                    continue;
-
-                KDTree<Way> kdTree = model.getWayMap().get(elementType);
-                Color color = randomColor();
-
-                List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
-
-                for (Way way : visibleWays) {
-                    way.draw(gc, model.getMapBound(), color);
-                }
-            }
         }
+
         if (showPins) {
             for (Pin p : pinList) {
                 p.drawPin();
@@ -374,8 +359,6 @@ public class MapView {
     public double getTotalZoomFactor() {
         return totalZoomFactor;
     }
-
-
 
 
 }
