@@ -50,7 +50,7 @@ public class MapView {
 
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
-    private int nodeDecimationInterval = 1; // higher = more decimation
+    private int nodeDecimationInterval = 20; // higher = more decimation // initial is 20
 
     //Random-Colors & Colors:
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
@@ -74,6 +74,9 @@ public class MapView {
 
     public void screenShot() {
         stage.setOnShown(event -> {
+            waterColor = Color.web("#444B4D");
+            redraw();
+
             Canvas canvas = controller.getMapCanvas();
 
             double width = canvas.getWidth();
@@ -101,6 +104,8 @@ public class MapView {
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            waterColor = Color.web("#aad3df");
+            redraw();
         });
     }
 
@@ -360,18 +365,19 @@ public class MapView {
             nodeDecimationInterval = 1;
             return 16;
         } else if (currentZoomLevel <= 10) {
-            nodeDecimationInterval = 2;
+            nodeDecimationInterval = 1;
             return 15;
         } else if (currentZoomLevel <= 25) {
-            nodeDecimationInterval = 3;
+            nodeDecimationInterval = 2;
             return 14;
         } else if (currentZoomLevel <= 50) {
             nodeDecimationInterval = 10;
             return 13;
         } else if (currentZoomLevel <= 100) {
-            nodeDecimationInterval = 10;
+            nodeDecimationInterval = 20;
             return 12;
         } else if (currentZoomLevel <= 200) {
+            nodeDecimationInterval = 50;
             return 11;
         } else if (currentZoomLevel <= 400) {
             return 10;

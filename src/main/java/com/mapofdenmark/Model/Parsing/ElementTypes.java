@@ -5,9 +5,9 @@ import javafx.scene.paint.Color;
 public enum ElementTypes {
 
     // Boundary:
-    BOUNDARY_ISLAND(Color.web("FFF1BA"),1),
-    BOUNDARY_ISLET(Color.web("FFF1BA"),1),
-    BOUNDARY_JYLLAND(Color.web("FFF1BA"),1),
+    BOUNDARY_ISLAND(Color.web("#e9edd3"),1),
+    BOUNDARY_ISLET(Color.web("#e9edd3"),1),
+    BOUNDARY_JYLLAND(Color.web("#e9edd3"),1),
 
     // Aeroway:
 
@@ -29,7 +29,7 @@ public enum ElementTypes {
     LANDUSE_ALLOTMENTS(Color.web("C9E1BF"),16),		// Kolonihaver
     LANDUSE_CONSTRUCTION(Color.web("C7C7B4"),16),		// Byggeplads.
     LANDUSE_RAILWAY(Color.web("EBDBE8"),16),    		// Tog-område
-    LANDUSE_FARMLAND(Color.web("EEF0D5"),13),
+    LANDUSE_FARMLAND(Color.web("eff5d0"),13),
     LANDUSE_FARMYARD(Color.web("f5dcba"),16),	// Landbrug.
     LANDUSE_QUARRY(Color.web("c5c3c3"), 14),
 
@@ -39,7 +39,7 @@ public enum ElementTypes {
     LEISURE_PLAYGROUND(Color.web("ADD19E"),16),			// Legeplads.
     LEISURE_SPORT(Color.web("DBF7DE"),16),				// Sportsareal.
     LEISURE_SPORT_CENTRE(Color.web("dffde2"), 16),
-    LEISURE_NATURE_RESERVE(Color.web("bbd5b3"), 15),
+    LEISURE_NATURE_RESERVE(Color.web("bbd5b3", 0.4), 15),
 
     // Natural:
     NATURAL_COASTLINE(Color.web("FFF1BA"),0), 			// Kystlinje.

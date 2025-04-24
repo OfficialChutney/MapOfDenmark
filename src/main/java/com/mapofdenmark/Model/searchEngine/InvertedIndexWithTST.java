@@ -71,7 +71,7 @@ public class InvertedIndexWithTST implements Serializable {
         Set<Address> resultSet = null;
 
         for (String token : queryTokens) {
-            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 10000);
+            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 5000);
 
             Set<Address> addressesForToken = new HashSet<>();
             for (String completedToken : completedTokens) {
