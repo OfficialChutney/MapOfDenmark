@@ -57,6 +57,11 @@ public class MapView {
     private Random rand = new Random();
     private Color waterColor = Color.web("#aad3df");
 
+    //Transportation Mode
+    private boolean suppressTransportChange = false;
+    private boolean bicycleMode = false;
+    private boolean walkingMode = false;
+
 
     //Pins:
     private ArrayList<Pin> pinList = new ArrayList<>();
@@ -177,6 +182,7 @@ public class MapView {
                 redraw();
             });
 
+
             //deleteLastPin Listener:
             controller.getDeleteLastPin().setOnAction(e -> {
                 pinList.remove(pinList.size()-1);
@@ -200,13 +206,45 @@ public class MapView {
                 findRoute();
             });
 
+            //Transportation Listener:
+            // Bicycle toggle
+            controller.getTransportModeBicycle().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                if (suppressTransportChange) return;
 
+                suppressTransportChange = true;
+
+                if (isSelected) {
+                    bicycleMode = true;
+                    walkingMode = false;
+                    controller.getTransportModeWalking().setSelected(false);
+                } else {
+                    bicycleMode = false;
+                }
+
+                suppressTransportChange = false;
+            });
+
+// Walking toggle
+            controller.getTransportModeWalking().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                if (suppressTransportChange) return;
+
+                suppressTransportChange = true;
+
+                if (isSelected) {
+                    walkingMode = true;
+                    bicycleMode = false;
+                    controller.getTransportModeBicycle().setSelected(false);
+                } else {
+                    walkingMode = false;
+                }
+
+                suppressTransportChange = false;
+            });
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
-
 
     public void setUpApplication() {
         gc = controller.getMapCanvas().getGraphicsContext2D();

@@ -46,7 +46,7 @@
                         </MenuBar>
                     </top>
                     <left>
-                        <Pane fx:id="leftPane" opacity="0.2" prefHeight="426.0" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
+                        <Pane fx:id="leftPane" opacity="0.2" prefHeight="575.0" prefWidth="202.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
                                 <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.3136444091797">
                                     <font>
@@ -67,7 +67,7 @@
                                         <ListView fx:id="fromListView" prefWidth="170.0" />
                                     </children>
                                 </VBox>
-                        <MenuBar layoutX="10.0" layoutY="340.0">
+                        <MenuBar layoutX="47.0" layoutY="419.0" style="-fx-background-color: transparent;">
                           <menus>
                             <Menu mnemonicParsing="false" text="Pins">
                                  <items>
@@ -82,10 +82,20 @@
                                               <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
                                  </items>
                               </Menu>
+                          </menus>
+                        </MenuBar>
+                        <MenuBar layoutY="360.0" prefHeight="25.0" prefWidth="200.0" style="-fx-background-color: transparent;">
+                          <menus>
                               <Menu mnemonicParsing="false">
                                  <graphic>
                                     <Label fx:id="findRoute" text="Find Route" />
                                  </graphic></Menu>
+                              <Menu mnemonicParsing="false" text="Transport Mode">
+                                 <items>
+                                    <CheckMenuItem fx:id="transportModeBicycle" mnemonicParsing="false" text="Bicycle" />
+                                    <CheckMenuItem fx:id="transportModeWalking" mnemonicParsing="false" text="Walking" />
+                                 </items>
+                              </Menu>
                           </menus>
                         </MenuBar>
                             </children>

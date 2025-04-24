@@ -81,6 +81,12 @@ public class UIController {
     @FXML
     private CheckMenuItem hideLeftPane;
 
+    @FXML
+    private CheckMenuItem transportModeWalking;
+
+    @FXML
+    private CheckMenuItem transportModeBicycle;
+
     public Label getRouteMenu(){
         return findRoute;
     }
@@ -153,4 +159,11 @@ public class UIController {
         return leftPane;
     }
 
+    public CheckMenuItem getTransportModeWalking() {
+        return transportModeWalking;
+    }
+
+    public CheckMenuItem getTransportModeBicycle() {
+        return transportModeBicycle;
+    }
 }
