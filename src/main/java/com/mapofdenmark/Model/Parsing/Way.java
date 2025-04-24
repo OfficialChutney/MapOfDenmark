@@ -153,7 +153,8 @@ public class Way implements KDItem, Serializable, ProgressItem {
             // Draw the rest of the nodes with skipping
             for (int i = 1; i < numOfNodes(); i++) {
                 // Skip nodes according to skipInterval, but always include the last node
-                if (i == numOfNodes() - 1 || i % skipInterval == 0) {
+                int waySkipInterval = skipInterval == 1 ? 1 : skipInterval * 2;
+                if (i == numOfNodes() - 1 || i % (waySkipInterval) == 0) {
                     xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
                     yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
                     gc.lineTo(xOnMap, yOnMap);

@@ -5,9 +5,9 @@ import javafx.scene.paint.Color;
 public enum ElementTypes {
 
     // Boundary:
-    BOUNDARY_ISLAND(Color.web("#e9edd3"),1),
-    BOUNDARY_ISLET(Color.web("#e9edd3"),1),
-    BOUNDARY_JYLLAND(Color.web("#e9edd3"),1),
+    BOUNDARY_ISLAND(Color.web("#e9f3e1"),1),
+    BOUNDARY_ISLET(Color.web("#e9f3e1"),1),
+    BOUNDARY_JYLLAND(Color.web("#e9f3e1"),1),
 
     // Aeroway:
 
@@ -17,8 +17,8 @@ public enum ElementTypes {
     AEROWAY_RUNWAY(Color.web("bbbbcd"), 15),
 
     // Landuse:
-    LANDUSE_RESIDENTIAL(Color.web("E0DFDF"),16),		// Beboelsesområde
-    LANDUSE_FOREST(Color.web("ADD19E"),11), 			// Skov.
+    LANDUSE_RESIDENTIAL(Color.web("fbf8f3"),14),		// Beboelsesområde
+    LANDUSE_FOREST(Color.web("e0f0d1"),11), 			// Skov.
     LANDUSE_MEADOW(Color.web("C8D7AB"),15),			// Græs-eng.
     LANDUSE_INDUSTRIAL(Color.web("EBDBE8"),16),		// Industriområde.
     LANDUSE_GRASS(Color.web("DEF6C0"),15),			// Græs.
@@ -29,7 +29,7 @@ public enum ElementTypes {
     LANDUSE_ALLOTMENTS(Color.web("C9E1BF"),16),		// Kolonihaver
     LANDUSE_CONSTRUCTION(Color.web("C7C7B4"),16),		// Byggeplads.
     LANDUSE_RAILWAY(Color.web("EBDBE8"),16),    		// Tog-område
-    LANDUSE_FARMLAND(Color.web("eff5d0"),13),
+    LANDUSE_FARMLAND(Color.web("dfecd4"),13),
     LANDUSE_FARMYARD(Color.web("f5dcba"),16),	// Landbrug.
     LANDUSE_QUARRY(Color.web("c5c3c3"), 14),
 
@@ -45,11 +45,11 @@ public enum ElementTypes {
     NATURAL_COASTLINE(Color.web("FFF1BA"),0), 			// Kystlinje.
     NATURAL_SCRUB(Color.web("c8d7ab"),16),				// Krat.
     NATURAL_WOOD(Color.web("ADD19E"),15),				// Træer
-    NATURAL_WETLAND(Color.web("B3C6C9"),16),			// Vådområde.
+    NATURAL_WETLAND(Color.web("B3C6C9"),15),			// Vådområde.
     NATURAL_SAND(Color.web("FFF1BA"),16),				// Sand.
     NATURAL_HEATH(Color.web("d5d99f"),16),
     NATURAL_GRASSLAND(Color.web("cdebb0"), 16),
-    NATURAL_WATER(Color.web("AAD3DF"),13),				// Almindeligt vand.
+    NATURAL_WATER(Color.web("AAD3DF"),12),				// Almindeligt vand.
 
     // Amenity:
     AMENITY_PARKING(Color.web("ECECEC"),16),			// Parkering
@@ -73,12 +73,12 @@ public enum ElementTypes {
     PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),14),	// Et nabolag
 
     // Waterway:
-    WATERWAY_WATER_STREAM(Color.web("AAD3DF"),15),		// Bæk.
+    WATERWAY_WATER_STREAM(Color.web("AAD3DF"),14),		// Bæk.
     WATERWAY_WATER_RIVER(Color.web("AAD3DF"),12),		// Flod.
 
     // Building:
-    BUILDING_BUILDING(Color.web("d9d0c9"),16), 			// Bygning.
-    BUILDING_SCHOOL(Color.web("D9D0C9"),15),	        // Skole
+    BUILDING_BUILDING(Color.web("f7eadc"),17), 			// Bygning.
+    BUILDING_SCHOOL(Color.web("D9D0C9"),16),	        // Skole
     BUILDING_TRAIN_STATION(Color.web("DDDDE8"),16),		// Togstation.
     BUILDING_ROOF(Color.web("D8CFC8"),16),				// Tag
 
@@ -89,17 +89,17 @@ public enum ElementTypes {
 
 
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),11),    // Motorvej
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),8),    // Motorvej
     HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11),       // Motor-trafikvej.
     HIGHWAY_PRIMARY(Color.web("FDD7A1"),12),
-    HIGHWAY_SECONDARY(Color.web("F6FABB"),12),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),12),
-    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),14), // Vej i beboerområde.
-    HIGHWAY_CYCLEWAY(Color.web("95b1db"),13),	// Cykelsti.
-    HIGHWAY_FOOTWAY(Color.web("#c9b885"),13),	// Gangsti.
-    HIGHWAY_SERVICE(Color.web("FEFEFE"),14),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),12),	// Udefineret vej
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),13),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15),
+    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16), // Vej i beboerområde.
+    HIGHWAY_CYCLEWAY(Color.web("95b1db"),17),	// Cykelsti.
+    HIGHWAY_FOOTWAY(Color.web("#c9b885"),16),	// Gangsti.
+    HIGHWAY_SERVICE(Color.web("FEFEFE"),16),	// Serviceveje
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13),	// Udefineret vej
     HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15), // Mindre veje, ikke det samme som undefined
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15),	// Gå-gade
