@@ -67,7 +67,13 @@ public class UIController {
     private MenuItem deletePins;
 
     @FXML
-    private ToggleButton hideLeftPane;
+    private MenuItem deleteLastPin;
+
+    @FXML
+    private CheckMenuItem placePins;
+
+    @FXML
+    private CheckMenuItem hideLeftPane;
 
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -109,7 +115,7 @@ public class UIController {
         return toAddressBox;
     }
 
-    public ToggleButton getHideLeftPane() {
+    public CheckMenuItem getHideLeftPane() {
         return hideLeftPane;
     }
 
@@ -123,6 +129,14 @@ public class UIController {
 
     public MenuItem getDeletePins() {
         return deletePins;
+    }
+
+    public MenuItem getDeleteLastPin() {
+        return deleteLastPin;
+    }
+
+    public CheckMenuItem getPlacePins() {
+        return placePins;
     }
 
     public Pane getLeftPane() {

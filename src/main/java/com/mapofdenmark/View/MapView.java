@@ -12,6 +12,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
@@ -47,15 +48,16 @@ public class MapView {
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
 
-    private Color waterColor = Color.web("#aad3df");
-
-    //Colors:
+    //Random-Colors & Colors:
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
     private Random rand = new Random();
+    private Color waterColor = Color.web("#aad3df");
+
 
     //Pins:
     private ArrayList<Pin> pinList = new ArrayList<>();
     private boolean showPins = true;
+    private boolean placePins = false;
 
 
     public MapView(Model model) {
@@ -138,16 +140,20 @@ public class MapView {
             });
 
             //mapCanvas Listener - Pins:
-            controller.getMapCanvas().setOnMouseClicked(e -> {
-                double clickX = e.getX();
-                double clickY = e.getY();
-                Point2D.Float point = canvasToLatLon(clickX, clickY);
-                System.out.println(point);
+                controller.getMapCanvas().setOnMouseClicked(e -> {
+                    System.out.println("Canvas clicked");
+                    if (placePins == true) {
+                        System.out.println("Placing pin!");
+                        double clickX = e.getX();
+                        double clickY = e.getY();
+                        Point2D.Float point = canvasToLatLon(clickX, clickY);
+                        System.out.println(point);
 
-                Pin p = new Pin(randomColor(), point, gc, this);
-                pinList.add(p);
-                redraw();
-            });
+                        Pin p = new Pin(randomColor(), point, gc, this);
+                        pinList.add(p);
+                        redraw();
+                    }
+                });
 
             //hidePins Listener:
             controller.getHidePins().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
@@ -159,6 +165,24 @@ public class MapView {
             controller.getDeletePins().setOnAction(e -> {
                 pinList.clear();
                 redraw();
+            });
+
+            //deleteLastPin Listener:
+            controller.getDeleteLastPin().setOnAction(e -> {
+                pinList.remove(pinList.size()-1);
+                redraw();
+            });
+
+            //placePin Listener:
+            controller.getPlacePins().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+                placePins = isSelected;
+                if (placePins) {
+                    controller.getMapCanvas().setCursor(Cursor.CROSSHAIR);
+                } else {
+                    controller.getMapCanvas().setCursor(Cursor.DEFAULT);
+                }
+                System.out.println("placePins = " + placePins);
+
             });
 
 
@@ -179,7 +203,7 @@ public class MapView {
         controller.getMapCanvas().heightProperty().addListener(e -> redraw());
 
         //draw once
-        gc.setFill(Color.web("#aad3df"));
+        gc.setFill(waterColor);
         redraw();
     }
 
@@ -374,8 +398,6 @@ public class MapView {
     public double getTotalZoomFactor() {
         return totalZoomFactor;
     }
-
-
 
 
 }

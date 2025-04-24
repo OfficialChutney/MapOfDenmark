@@ -26,34 +26,35 @@ public class Pin {
         float y = base.y;
 
         // Dynamisk scale
-        float baseRadius = 5;
-        float zoomFactor = (float)(1.0 / mapView.getTotalZoomFactor());
-        float scaledRadius = baseRadius * zoomFactor;
-        float radius;
+        float baseRadius = 6;
+        float baseLinjeBredde = 2.5f;
+        float zoomFactor = (float) mapView.getTotalZoomFactor();
+        //Cirkel
 
-        if (scaledRadius < 3) {
-            radius = 3;
-        } else if (scaledRadius > 12) {
-            radius = 12;
-        } else {
-            radius = scaledRadius;
-        }        float stemHeight = 20 * zoomFactor;
+        float radius = baseRadius / zoomFactor;
+        if (radius > 14) radius = 14;
+        //Linje
 
+        float linjeBredde = baseLinjeBredde / zoomFactor;
+        if (linjeBredde > 6) linjeBredde = 6;
+
+
+        float stemHeight = radius * 4;
         float centerY = y - stemHeight - radius;
 
         // Cirkel
         Color originalFill = (Color) gc.getFill();
         gc.setFill(pinColor);
         gc.setStroke(Color.BLACK);
-        gc.setLineWidth(2);
+        gc.setLineWidth(linjeBredde);
         gc.fillOval(x - radius, centerY - radius, radius * 2, radius * 2);
         gc.strokeOval(x - radius, centerY - radius, radius * 2, radius * 2);
         gc.setFill(originalFill);
 
         // Linje
         gc.setStroke(Color.BLACK);
-        gc.setLineWidth(4);
-        gc.strokeLine(x, y, x, centerY + radius);
+        gc.setLineWidth(linjeBredde);
+        gc.strokeLine(x, y, x, y - stemHeight);
     }
 
     public Color getPinColor() {

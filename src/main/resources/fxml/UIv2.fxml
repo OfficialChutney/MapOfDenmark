@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.canvas.Canvas?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.Pane?>
@@ -38,20 +36,10 @@
                     <top>
                         <MenuBar prefHeight="15.0" prefWidth="720.0" style="-fx-background-color: #b2bec3;" BorderPane.alignment="CENTER">
                             <menus>
-                                <Menu mnemonicParsing="false">
-                                    <items>
-                                        <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
-                                        <CheckMenuItem fx:id="hidePins" mnemonicParsing="false" text="Hide Pins" />
-                                        <MenuItem fx:id="deletePins" mnemonicParsing="false" text="Delete Pins" />
-                                    </items>
-                                    <graphic>
-                                        <Button mnemonicParsing="false" text="Edit" />
-                                    </graphic>
-                                </Menu>
-                                <Menu mnemonicParsing="false">
-                                    <graphic>
-                                        <ToggleButton fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
-                                    </graphic>
+                                <Menu mnemonicParsing="false" text="Edit">
+                           <items>
+                              <CheckMenuItem fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
+                           </items>
                                 </Menu>
                             </menus>
                         </MenuBar>
@@ -78,6 +66,23 @@
                                         <ListView fx:id="fromListView" prefWidth="170.0" />
                                     </children>
                                 </VBox>
+                        <MenuBar layoutX="47.0" layoutY="341.0">
+                          <menus>
+                            <Menu mnemonicParsing="false" text="Pins">
+                                 <items>
+                                    <MenuItem fx:id="deleteLastPin" mnemonicParsing="false" text="Delete Last Pin" />
+                                              <MenuItem fx:id="deletePins" mnemonicParsing="false" text="Delete All Pins" />
+                                              <CheckMenuItem fx:id="hidePins" mnemonicParsing="false" text="Hide Pins" />
+                                    <CheckMenuItem fx:id="placePins" mnemonicParsing="false" text="Place Pins" />
+                                 </items>
+                            </Menu>
+                              <Menu mnemonicParsing="false" text="Colors">
+                                 <items>
+                                              <CheckMenuItem fx:id="randomColor" mnemonicParsing="false" text="Random Colors (Warning: Epilepsy) " />
+                                 </items>
+                              </Menu>
+                          </menus>
+                        </MenuBar>
                             </children>
                         </Pane>
                     </left>
