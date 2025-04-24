@@ -1,5 +1,6 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.scene.canvas.Canvas;
@@ -22,11 +23,10 @@ public class UI {
         this.model = model;
         this.controller = controller;
         zoomText = controller.getZoomText();
-        SearchBar toAddreas = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
-        SearchBar fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
+        toAddress = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
+        fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
         zoomBarCanvas = controller.getZoomBarCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
-
     }
 
 
@@ -34,7 +34,7 @@ public class UI {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-        double pixelsPerKm = canvasWidth / mapWidthKm;
+        double pixelsPerKm = 640 / mapWidthKm;
 
         double[] niceScales = {0.01, // 10 meters
                 0.001,// 1 meter
@@ -76,6 +76,13 @@ public class UI {
             label = String.format("%.0f km", scaleLengthKm);
         }
         zoomText.setText(label + "           ");
+    }
+
+    public Address[] getAddresses() {
+        Address[] addressFromTo = new Address[2];
+        addressFromTo[0] = fromAddress.getSelectedAddress();
+        addressFromTo[1] = toAddress.getSelectedAddress();
+        return addressFromTo;
     }
 }
 

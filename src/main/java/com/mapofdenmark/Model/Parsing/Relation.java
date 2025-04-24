@@ -8,10 +8,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
 public class Relation extends Way implements KDItem, Serializable {
+    @Serial
+    private static final long serialVersionUID = -4424098763049416488L;
+
     private List<Way> inner;
     private List<Way> outer;
     private List<Way> other;

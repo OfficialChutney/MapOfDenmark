@@ -1,10 +1,14 @@
 package com.mapofdenmark.Model.searchEngine;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TernarySearchTree implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -7391929236686747778L;
+
     private BaseTSTNode root;
 
     public void insert(String word) {

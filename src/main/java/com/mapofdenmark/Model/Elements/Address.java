@@ -3,10 +3,13 @@ package com.mapofdenmark.Model.Elements;
 import com.mapofdenmark.Model.Parsing.ProgressItem;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
 public class Address extends Point2D.Float implements Comparable<Address>, Serializable, ProgressItem {
+    @Serial
+    private static final long serialVersionUID = 1864786018211958564L;
     private String city;
     private String street;
     private String houseNumber;

@@ -1,7 +1,10 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Graph.Pathfinder;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
@@ -58,6 +61,7 @@ public class MapView {
     //Pins:
     private ArrayList<Pin> pinList = new ArrayList<>();
     private boolean showPins = true;
+    private Iterable<Road> route;
     private boolean placePins = false;
 
 
@@ -118,6 +122,7 @@ public class MapView {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             controller = fxmlLoader.getController();
+            controller.setMapView(this);
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
@@ -236,6 +241,11 @@ public class MapView {
 
             for (Way way : visibleWays) {
                 way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
+
+            if(route != null) {
+                for (Road road : route) {
+                    road.draw(gc, model.getMapBound(), Color.PINK);
+                }
             }
 
         }
@@ -388,6 +398,23 @@ public class MapView {
 
     public double getTotalZoomFactor() {
         return totalZoomFactor;
+    }
+
+    public void findRoute() {
+        Address[] addressFromTo = ui.getAddresses();
+        if (addressFromTo[0] == null || addressFromTo[1] == null) {
+            return;
+        }
+        Pathfinder pathfinder = model.pathfind(addressFromTo);
+        drawRoute(pathfinder.pathTo());
+    }
+
+    public void drawRoute(Iterable<Road> iterator) {
+        route = iterator;
+        if (route == null) {
+            System.out.println("No route found");
+        }
+        redraw();
     }
 
 

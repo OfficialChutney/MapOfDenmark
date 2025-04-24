@@ -1,8 +1,13 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.Iterator;
 
-public class Bag<Item> implements Iterable<Item> {
+public class Bag<Item> implements Iterable<Item>, Serializable {
+    @Serial
+    private static final long serialVersionUID = 3318245483526764327L;
+
     private Node first;
 
     private class Node {

@@ -4,18 +4,27 @@ import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -8240354512639552172L;
+
     float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
 
     public KDNode(List<T> items) {
         super(0);
         treeDepth = makeTree(convertToArray(items), 25);
+    }
+
+    public KDNode(List<T> items, int leafSize) {
+        super(0);
+        treeDepth = makeTree(convertToArray(items), leafSize);
     }
 
     public KDNode(List<T> items, String informationText){

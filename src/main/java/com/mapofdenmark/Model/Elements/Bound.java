@@ -3,10 +3,12 @@ package com.mapofdenmark.Model.Elements;
 import com.mapofdenmark.Model.Parsing.ProgressItem;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 
 public class Bound implements Serializable, ProgressItem {
-
+    @Serial
+    private static final long serialVersionUID = -1732961369779901859L;
     private float minLat;
     private float minLon;
     private float maxLat;

@@ -3,6 +3,8 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphHandler;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
@@ -52,6 +54,8 @@ public class OSMParser extends OSMContentHandler {
     private long timeStart;
     private final String fileName;
     private LoadingController lc;
+    private GraphHandler graphHandler;
+    private List<Way> highways;
 
     public OSMParser(OSMReader reader, String fileName, LoadingController lc) {
         this.reader = reader;
@@ -80,6 +84,8 @@ public class OSMParser extends OSMContentHandler {
         enumMap = new EnumMap<>(ElementTypes.class);
         InvertedIndexMap = new InvertedIndexWithTST();
         coastlines = new HashSet<>();
+        graphHandler = new GraphHandler();
+        highways = new LinkedList<>();
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
@@ -111,32 +117,33 @@ public class OSMParser extends OSMContentHandler {
 
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
-        ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
-        List<Future<?>> kdTreeFutures = new ArrayList<>();
-
+//        ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+//        List<Future<?>> kdTreeFutures = new ArrayList<>();
 
         for (ElementTypes values : ElementTypes.values()) {
+            List<Way> items = enumMap.get(values);
 
-            Future<?> future = kdTreeExecutor.submit(() -> {
-                List<Way> items = enumMap.get(values);
-                enumMap.remove(values);
+//            Future<?> future = kdTreeExecutor.submit(() -> {
+
                 if (!items.isEmpty()) {
                     KDtreemap.put(values, new KDNode<>(items, values.name()));
                     lc.updateInfoText(KDtreemap.get(values).informationText(), true);
+                    lc.updateKDOffset();
                 }
-            });
-            kdTreeFutures.add(future);
+//            });
+//            kdTreeFutures.add(future);
         }
 
-        for (Future<?> future : kdTreeFutures) {
-            try {
-                future.get();
-                lc.updateKDOffset();
-            } catch (InterruptedException | ExecutionException e) {
-                e.printStackTrace();
-            }
-        }
+//        for (Future<?> future : kdTreeFutures) {
+//            try {
+//                future.get();
+//
+//            } catch (InterruptedException | ExecutionException e) {
+//                e.printStackTrace();
+//            }
+//        }
 
+        Graph graph = graphHandler.constructGraph(highways);
 
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
@@ -146,6 +153,9 @@ public class OSMParser extends OSMContentHandler {
 
         }
 
+        graph.purgeToCoords();
+
+
 
         enumMap = null;
 
@@ -154,6 +164,7 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(InvertedIndexMap);
+        contentWrapper.setGraph(graph);
 
         try {
             makeObjectFile(contentWrapper);
@@ -185,6 +196,8 @@ public class OSMParser extends OSMContentHandler {
         ObjectFileMaker objMaker = new ObjectFileMaker(contentWrapper, fileName);
         objMaker.start();
     }
+
+
 
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
@@ -308,11 +321,27 @@ public class OSMParser extends OSMContentHandler {
 
     public void formatItem() {
         addNodesToCurrentElement();
+        addToGraph();
         sortRelationIfNecessary();
         assignElementType();
         addElementToEnumMap();
         updateAndIndexAddress();
         clearValues();
+    }
+
+    private void addToGraph() {
+        if (isHighway && currentWay != null) {
+
+            graphHandler.addIntersections(currentNodes.size());
+
+            if (maxSpeed == 0) {
+                maxSpeed = getMaxSpeed(elementType);
+            }
+
+            highways.add(currentWay);
+
+            graphHandler.addToRoadMap(currentWay, maxSpeed, isBikeable, isDriveable, isWalkable, forwardDirection, backwardDirection);
+        }
     }
 
     private void addNodesToCurrentElement() {
@@ -459,8 +488,9 @@ public class OSMParser extends OSMContentHandler {
                     isHighway = true;
                 }
                 switch (value) {
-                    case "motorway", "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY;
-                    case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
+                    case "motorway"-> elementType = ElementTypes.HIGHWAY_MOTORWAY;
+                    case "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY_LINK;
+                        case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
                     case "primary", "primary_link" -> elementType = ElementTypes.HIGHWAY_PRIMARY;
                     case "secondary", "secondary_link" -> elementType = ElementTypes.HIGHWAY_SECONDARY;
                     case "tertiary", "tertiary_link" -> elementType = ElementTypes.HIGHWAY_TERTIARY;
@@ -652,6 +682,23 @@ public class OSMParser extends OSMContentHandler {
                 switch (value) {
                     case "multipolygon" -> multipolygon = true;
                 }
+            }
+        }
+    }
+
+    public int getMaxSpeed(ElementTypes highwayType) {
+        switch (highwayType) {
+            case HIGHWAY_MOTORWAY -> {
+                return 130;
+            }
+            case HIGHWAY_RESIDENTIAL, HIGHWAY_SERVICE -> {
+                return 50;
+            }
+            case HIGHWAY_PEDESTRIAN, HIGHWAY_CYCLEWAY, HIGHWAY_PATH -> {
+                return 20;
+            }
+            default -> {
+                return 80;
             }
         }
     }

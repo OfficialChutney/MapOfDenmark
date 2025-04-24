@@ -1,7 +1,11 @@
 package com.mapofdenmark.Model;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Graph.Pathfinder;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
@@ -23,6 +27,7 @@ public class Model {
     private EnumMap<ElementTypes, KDTree<Way>> wayMap;
     private Bound mapBound;
     private Controller controller;
+    private Graph graph;
     private String filename;
 
     public Model(Controller controller) {
@@ -41,6 +46,7 @@ public class Model {
             wayMap = contentWrapper.getEnumMap();
             addressMap = contentWrapper.getInvertedIndexMap();
             mapBound = contentWrapper.getBound();
+            graph = contentWrapper.getGraph();
             controller.parsingDone();
         });
     }
@@ -57,10 +63,12 @@ public class Model {
         return addressMap;
     }
 
+    public Pathfinder pathfind(Address[] addressFromTo) {
+        return new Pathfinder(graph, addressFromTo);
+    }
+
     public String getFilename() {
         String nameWithExtension = Paths.get(filename).getFileName().toString();
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
-
 }
-

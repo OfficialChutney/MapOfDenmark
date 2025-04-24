@@ -1,6 +1,8 @@
 package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.View.MapView;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
@@ -11,6 +13,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
 public class UIController {
+
+    private MapView mapView;
 
     @FXML
     private ListView<Address> fromListView;
@@ -141,5 +145,13 @@ public class UIController {
 
     public Pane getLeftPane() {
         return leftPane;
+    }
+
+    public void findRoute(ActionEvent actionEvent) {
+        mapView.findRoute();
+    }
+
+    public void setMapView(MapView mapView) {
+        this.mapView = mapView;
     }
 }

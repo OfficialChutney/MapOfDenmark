@@ -2,6 +2,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 
@@ -14,6 +15,7 @@ public class ContentWrapper implements Serializable {
     private volatile EnumMap<ElementTypes, KDTree<Way>> enumMap;
     private volatile Bound bound;
     private volatile InvertedIndexWithTST invertedIndexWithTST;
+    private volatile Graph graph;
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -37,5 +39,13 @@ public class ContentWrapper implements Serializable {
 
     public void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
         this.invertedIndexWithTST = invertedIndexWithTST;
+    }
+
+    public Graph getGraph() {
+        return graph;
+    }
+
+    public void setGraph(Graph graph) {
+        this.graph = graph;
     }
 }

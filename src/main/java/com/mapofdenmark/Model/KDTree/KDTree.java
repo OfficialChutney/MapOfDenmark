@@ -5,12 +5,15 @@ import com.mapofdenmark.Model.Parsing.ProgressItem;
 import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 public abstract class KDTree<T extends KDItem> implements Serializable, ProgressItem {
+    @Serial
+    private static final long serialVersionUID = -1697068511182050702L;
 
     int currentDepth;
     int treeDepth;
