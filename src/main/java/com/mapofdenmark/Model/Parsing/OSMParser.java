@@ -153,6 +153,8 @@ public class OSMParser extends OSMContentHandler {
 
         }
 
+        graph.purgeToCoords();
+
 
 
         enumMap = null;
@@ -162,6 +164,7 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(InvertedIndexMap);
+        contentWrapper.setGraph(graph);
 
         try {
             makeObjectFile(contentWrapper);

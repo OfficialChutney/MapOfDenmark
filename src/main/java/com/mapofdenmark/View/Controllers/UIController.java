@@ -5,9 +5,7 @@ import com.mapofdenmark.View.MapView;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.Button;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -64,12 +62,16 @@ public class UIController {
     private StackPane mapCanvasPane;
 
     @FXML
-    private Button findRouteButton;
+    private CheckMenuItem randomColor;
 
     @FXML
-    void findRoute(ActionEvent event) {
-        mapView.findRoute();
-    }
+    private CheckMenuItem hidePins;
+
+    @FXML
+    private MenuItem deletePins;
+
+    @FXML
+    private ToggleButton hideLeftPane;
 
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -109,6 +111,30 @@ public class UIController {
 
     public VBox getToAddressBox() {
         return toAddressBox;
+    }
+
+    public ToggleButton getHideLeftPane() {
+        return hideLeftPane;
+    }
+
+    public CheckMenuItem getRandomColor() {
+        return randomColor;
+    }
+
+    public CheckMenuItem getHidePins() {
+        return hidePins;
+    }
+
+    public MenuItem getDeletePins() {
+        return deletePins;
+    }
+
+    public Pane getLeftPane() {
+        return leftPane;
+    }
+
+    public void findRoute(ActionEvent actionEvent) {
+        mapView.findRoute();
     }
 
     public void setMapView(MapView mapView) {

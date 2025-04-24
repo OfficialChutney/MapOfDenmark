@@ -1,7 +1,6 @@
 package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Graph.GraphADT.Bag;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
@@ -10,32 +9,35 @@ import java.util.Stack;
 
 public class Pathfinder {
     private double[] distTo;          // distTo[v] = distance  of shortest s->v path
-    private Road[] roadTo;    // edgeTo[v] = last edge on shortest s->v path
+    private Road[] roadsTo;    // edgeTo[v] = last edge on shortest s->v path
     private IndexMinPQ<Double> pq;    // priority queue of vertices
     private Graph G;
+    private Road roadFrom;
+    private Road roadTo;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
      * vertex in the edge-weighted digraph {@code G}.
      *
      * @param G           the edge-weighted digraph
-     * @param addressFrom the source vertex
+     * @param addressFromTo the source vertex
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Pathfinder(Graph G, Address addressFrom) {
+    public Pathfinder(Graph G, Address[] addressFromTo) {
         this.G = G;
         for (Road r : G.edges()) {
             if (r.weight() < 0)
                 throw new IllegalArgumentException("edge " + r + " has negative weight");
         }
 
-        Road sRoad = G.getRoad(addressFrom);
-        System.out.println(sRoad);
-        int s = sRoad.from();
+        roadFrom = G.getRoad(addressFromTo[0]);
+        roadTo = G.getRoad(addressFromTo[1]);
+
+        int s = roadFrom.from();
 
         distTo = new double[G.V()];
-        roadTo = new Road[G.V()];
+        roadsTo = new Road[G.V()];
 
         validateVertex(s);
 
@@ -47,7 +49,12 @@ public class Pathfinder {
         pq = new IndexMinPQ<>(G.V());
         pq.insert(s, distTo[s]);
         while (!pq.isEmpty()) {
+
             int v = pq.delMin();
+            if(v == roadTo.to()) {
+                break;
+            }
+
             for (Road e : G.adj(v)) {
                 relax(e);
             }
@@ -62,7 +69,7 @@ public class Pathfinder {
         int v = r.from(), w = r.to();
         if (distTo[w] > distTo[v] + r.weight()) {
             distTo[w] = distTo[v] + r.weight();
-            roadTo[w] = r;
+            roadsTo[w] = r;
 
 //            System.out.println("Relaxing road: " + r + " from: " + v + " to: " + w);
 //            System.out.println("Old distTo[" + w + "] = " + distTo[w]);
@@ -108,17 +115,16 @@ public class Pathfinder {
     /**
      * Returns a shortest path from the source vertex {@code s} to vertex {@code v}.
      *
-     * @param addressTo the destination vertex
      * @return a shortest path from the source vertex {@code s} to vertex {@code v}
      * as an iterable of edges, and {@code null} if no such path
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
-    public Iterable<Road> pathTo(Address addressTo) {
-        int v = G.getRoad(addressTo).from();
+    public Iterable<Road> pathTo() {
+        int v = roadTo.to();
         validateVertex(v);
         if (!hasPathTo(v)) return null;
         Stack<Road> path = new Stack<>();
-        for (Road e = roadTo[v]; e != null; e = roadTo[e.from()]) {
+        for (Road e = roadsTo[v]; e != null; e = roadsTo[e.from()]) {
             path.push(e);
         }
         return path;
@@ -139,13 +145,13 @@ public class Pathfinder {
         }
 
         // check that distTo[v] and edgeTo[v] are consistent
-        if (distTo[s] != 0.0 || roadTo[s] != null) {
+        if (distTo[s] != 0.0 || roadsTo[s] != null) {
             System.err.println("distTo[s] and edgeTo[s] inconsistent");
             return false;
         }
         for (int v = 0; v < G.V(); v++) {
             if (v == s) continue;
-            if (roadTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {
+            if (roadsTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {
                 System.err.println("distTo[] and edgeTo[] inconsistent");
                 return false;
             }
@@ -164,8 +170,8 @@ public class Pathfinder {
 
         // check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()
         for (int w = 0; w < G.V(); w++) {
-            if (roadTo[w] == null) continue;
-            Road r = roadTo[w];
+            if (roadsTo[w] == null) continue;
+            Road r = roadsTo[w];
             int v = r.from();
             if (w != r.to()) return false;
             if (distTo[v] + r.weight() != distTo[w]) {
