@@ -25,7 +25,7 @@ public class ObjectFileMaker extends Thread {
             oos.close();
             System.out.println("Done making OBJ FILE");
         } catch(IOException e) {
-            throw new RuntimeException("Unable to make OBJ file");
+            e.printStackTrace();
         }
     }
 }

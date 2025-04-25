@@ -8,10 +8,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
 public class Relation extends Way implements KDItem, Serializable {
+    @Serial
+    private static final long serialVersionUID = -4424098763049416488L;
+
     private List<Way> inner;
     private List<Way> outer;
     private List<Way> other;
@@ -66,6 +70,7 @@ public class Relation extends Way implements KDItem, Serializable {
             List<Node> outerNodes = way.getNodes();
             nodes.addAll(outerNodes);
         }
+
         return nodes;
 
     }
@@ -131,60 +136,78 @@ public class Relation extends Way implements KDItem, Serializable {
         return "RELATION";
     }
 
-    public void draw(GraphicsContext gc, Bound bound, Color color) {
+    public void draw(GraphicsContext gc, Bound bound, Color color){
+        draw(gc,bound,color,10);
+    }
 
-
+    public void draw(GraphicsContext gc, Bound bound, Color color, int skipInterval) {
+        if (skipInterval < 1) {
+            skipInterval = 1;
+        }
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        double scale = 640;
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
 
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
         gc.setFillRule(FillRule.EVEN_ODD);
         gc.beginPath();  // Start a single path for all shapes
+
+        // Draw outer ways with node skipping
         for (Way way : outer) {
+            if (way.numOfNodes() == 0) continue;
 
-            // Compute the first node's coordinates with uniform scaling and offsets.
-            float xOnMap = ((bound.getMaxLon() - way.coords()[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-            float yOnMap = (way.coords()[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
-
+            // Always draw first node
+            float xOnMap = (float) ((bound.getMaxLon() - way.coords[0]) * scale + offsetX);
+            float yOnMap = (float) ((way.coords[1] - bound.getMinLat()) * scale + offsetY);
             gc.moveTo(xOnMap, yOnMap);
+
+            // Draw remaining nodes with skipping
             for (int i = 1; i < way.numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - way.coords()[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                yOnMap = (way.coords()[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
-                gc.lineTo(xOnMap, yOnMap);
+                // Include node if it's the last one or matches skip interval
+                if (i == way.numOfNodes() - 1 || i % skipInterval == 0) {
+                    xOnMap = (float) ((bound.getMaxLon() - way.coords()[i * 2]) * scale + offsetX);
+                    yOnMap = (float) ((way.coords()[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
+                    gc.lineTo(xOnMap, yOnMap);
+                }
             }
             gc.closePath();
         }
 
-// Then draw all inner paths (without beginPath)
+        // Draw inner ways with node skipping
         for (Way way : inner) {
+            if (way.numOfNodes() == 0) continue;
 
-            // Compute the first node's coordinates with uniform scaling and offsets.
-            float xOnMap = ((bound.getMaxLon() - way.coords()[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-            float yOnMap = (way.coords()[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
-
+            // Always draw first node
+            float xOnMap = (float) ((bound.getMaxLon() - way.coords()[0]) * scale + offsetX);
+            float yOnMap = (float) ((way.coords[1] - bound.getMinLat()) * scale + offsetY);
             gc.moveTo(xOnMap, yOnMap);
+
+            // Draw remaining nodes with skipping
             for (int i = 1; i < way.numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - way.coords()[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float) scale + (float) offsetX;
-                yOnMap = (way.coords()[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float) scale + (float) offsetY;
-                gc.lineTo(xOnMap, yOnMap);
+                // Include node if it's the last one or matches skip interval
+                if (i == way.numOfNodes() - 1 || i % skipInterval == 0) {
+                    xOnMap = (float) ((bound.getMaxLon() - way.coords()[i * 2]) * scale + offsetX);
+                    yOnMap = (float) ((way.coords()[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
+                    gc.lineTo(xOnMap, yOnMap);
+                }
             }
             gc.closePath();
-
         }
 
+        // Draw other ways (delegate to their own draw methods with skipInterval)
         for (Way way : other) {
-            way.draw(gc, bound, color);
+            way.draw(gc, bound, color, skipInterval);
         }
 
-
-// Fill everything at once
+        // Fill everything at once
         gc.setFill(color);
         gc.fill();
-
     }
 
     public void sort() {

@@ -8,6 +8,7 @@ import javafx.scene.paint.Color;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,7 +16,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static com.mapofdenmark.Model.Parsing.ParserUtil.pointsEqual;
+
 public class Way implements KDItem, Serializable, ProgressItem {
+    @Serial
+    private static final long serialVersionUID = -3398048291995388679L;
+
     protected List<Node> nodes;
     protected float[] coords;
     protected long id;
@@ -32,13 +38,12 @@ public class Way implements KDItem, Serializable, ProgressItem {
         informationText = "Generating Way ID: " + id;
     }
 
-
     public void setName(String name) {
         this.name = name;
     }
 
     public void addNodes(List<Node> nodeList) {
-        if(nodeList.isEmpty()) {
+        if (nodeList.isEmpty()) {
             return;
         }
 
@@ -62,18 +67,19 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
     @Override
     public Point2D.Float getFirstNode() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.getFirst();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return new Point2D.Float(coords[0], coords[1]);
         }
         return null;
     }
+
     @Override
     public Point2D.Float getLastNode() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.getLast();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return new Point2D.Float(coords[coords.length - 2], coords[coords.length - 1]);
         }
         return null;
@@ -81,9 +87,9 @@ public class Way implements KDItem, Serializable, ProgressItem {
 
     @Override
     public int numOfNodes() {
-        if(nodes != null) {
+        if (nodes != null) {
             return nodes.size();
-        } else if(coords != null) {
+        } else if (coords != null) {
             return coords.length / 2;
         } else {
             throw new RuntimeException("This way is null: " + id);
@@ -113,53 +119,67 @@ public class Way implements KDItem, Serializable, ProgressItem {
     }
 
 
-
     public void draw(GraphicsContext gc, Bound bound, Color color) {
+        draw(gc, bound, color, 1);
+    }
+
+    public void draw(GraphicsContext gc, Bound bound, Color color, int skipInterval) {
+        if (skipInterval < 1) {
+            skipInterval = 1;
+        }
+
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        double scale = 640;
+        double scaleX = canvasWidth / (bound.getMaxLon() - bound.getMinLon());
+        double scaleY = canvasHeight / (bound.getMaxLat() - bound.getMinLat());
+
+        double scale = Math.min(scaleX, scaleY);
 
         double offsetX = (canvasWidth - (bound.getMaxLon() - bound.getMinLon()) * scale) / 2;
         double offsetY = (canvasHeight - (bound.getMaxLat() - bound.getMinLat()) * scale) / 2;
 
         gc.beginPath();
 
-        // Compute the first node's coordinates with uniform scaling and offsets.
-        float xOnMap = ((bound.getMaxLon() - coords[0])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-        float yOnMap = (coords[1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
+        // Always draw the first node
+        float xOnMap = (float) ((bound.getMaxLon() - coords[0]) * scale + offsetX);
+        float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
-        if(!pointsEqual(getFirstNode(), getLastNode())) {
+        if (!pointsEqual(getFirstNode(), getLastNode())) {
             gc.setStroke(color);
             gc.moveTo(xOnMap, yOnMap);
-            // Draw the rest of the nodes.
+
+            // Draw the rest of the nodes with skipping
             for (int i = 1; i < numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
-                gc.lineTo(xOnMap, yOnMap);
+                // Skip nodes according to skipInterval, but always include the last node
+                if (i == numOfNodes() - 1 || i % skipInterval == 0) {
+                    xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
+                    yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
+                    gc.lineTo(xOnMap, yOnMap);
+                }
             }
             gc.stroke();
-
         } else {
-
             gc.setFill(color);
             gc.moveTo(xOnMap, yOnMap);
-            for (int i = 1; i < numOfNodes(); i++) {
-                xOnMap = ((bound.getMaxLon() - coords[i * 2])) / (bound.getMaxLon() - bound.getMinLon()) * (float)scale + (float)offsetX;
-                yOnMap = (coords[i * 2 + 1] - bound.getMinLat()) / (bound.getMaxLat() - bound.getMinLat()) * (float)scale + (float)offsetY;
-                gc.lineTo(xOnMap, yOnMap);
-            }
 
+            // Draw the rest of the nodes with skipping for filled shapes
+            for (int i = 1; i < numOfNodes(); i++) {
+                // Skip nodes according to skipInterval, but always include the last node
+                if (i == numOfNodes() - 1 || i % skipInterval == 0) {
+                    xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
+                    yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
+                    gc.lineTo(xOnMap, yOnMap);
+                }
+            }
             gc.closePath();
             gc.fill();
-
         }
-
     }
 
     @Override
     public void purgeToCoords() {
-        if(nodes == null) return;
+        if (nodes == null) return;
         coords = new float[nodes.size() * 2];
 
         for (int i = 0; i < nodes.size(); i++) {

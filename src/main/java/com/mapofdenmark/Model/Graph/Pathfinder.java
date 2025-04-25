@@ -1,44 +1,246 @@
 package com.mapofdenmark.Model.Graph;
 
-import com.mapofdenmark.Model.ADT.OurMinPQ;
+import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphADT.Intersection;
+import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
-import java.util.PriorityQueue;
+import java.util.Stack;
 
 public class Pathfinder {
-    private Road[] roadTo;
-    private double[] distTo;
-    private OurMinPQ<Double> pq;
+    private double[] distTo;          // distTo[v] = distance  of shortest s->v path
+    private Road[] roadsTo;    // edgeTo[v] = last edge on shortest s->v path
+    private IndexMinPQ<Double> pq;    // priority queue of vertices
+    private Graph G;
+    private Road roadFrom;
+    private Road roadTo;
+    private Point2D target;
+    private int maxSpeed;
 
-    public Pathfinder(Graph graph, int s) {
-        roadTo = new Road[graph.V()];
-        distTo = new double[graph.V()];
-        pq = new OurMinPQ<Double>(graph.V());
+    /**
+     * Computes a shortest-paths tree from the source vertex {@code s} to every other
+     * vertex in the edge-weighted digraph {@code G}.
+     *
+     * @param G           the edge-weighted digraph
+     * @param addressFromTo the source vertex
+     * @throws IllegalArgumentException if an edge weight is negative
+     * @throws IllegalArgumentException unless {@code 0 <= s < V}
+     */
+    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption) {
+        this.G = G;
+        maxSpeed = 0;
+        for (Road r : G.edges()) {
+            if (r.weight() < 0) {
+                throw new IllegalArgumentException("edge " + r + " has negative weight");
+            }
+            maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
+        }
 
-        for (int i = 0; i < graph.V(); i++) distTo[i] = Double.POSITIVE_INFINITY;
+        roadFrom = G.getRoad(addressFromTo[0]);
+        roadTo = G.getRoad(addressFromTo[1]);
+        target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
+        Point2D.Float source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
+
+        int s = roadFrom.from();
+
+        distTo = new double[G.V()];
+        roadsTo = new Road[G.V()];
+
+        validateVertex(s);
+
+        for (int v = 0; v < G.V(); v++)
+            distTo[v] = Double.POSITIVE_INFINITY;
         distTo[s] = 0.0;
 
-        pq.insert(s, 0.0);
+        // relax vertices in order of distance from s
+        pq = new IndexMinPQ<>(G.V());
+        pq.insert(s, distTo[s] + heuristics(source, transportOption));
         while (!pq.isEmpty()) {
-            relax(graph, pq.delMin());
+
+            int v = pq.delMin();
+            if(v == roadTo.to()) {
+                break;
+            }
+
+            for (Road e : G.adj(v)) {
+                relax(e, transportOption);
+            }
+        }
+
+        // check optimality conditions
+        assert check(G, s);
+    }
+
+    // relax edge e and update pq if changed
+    private void relax(Road r, TransportOption transportOption) {
+        int v = r.from(), w = r.to();
+        double tentativeG;
+
+
+        switch (transportOption) {
+            case BIKE -> {
+                if(r.isBike()) {
+                    tentativeG = distTo[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            case WALK -> {
+                if(r.isWalk()) {
+                    tentativeG = distTo[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            default -> {
+                if(r.isCar()) {
+                    tentativeG = distTo[v] + r.weight();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+        }
+
+        if (tentativeG < distTo[w]) {
+            distTo[w] = tentativeG;
+            roadsTo[w] = r;
+
+            float[] c = r.coords();
+            Point2D.Float wCoord = new Point2D.Float(c[c.length - 2], c[c.length - 1]);
+            double crowFlight = heuristics(wCoord, transportOption);
+
+            double priority = distTo[w] + crowFlight;
+
+            if (pq.contains(w)) {
+                double oldF = pq.keyOf(w);
+                if (priority < oldF) {
+                    pq.decreaseKey(w, priority);
+                }
+                // else: the PQ already has a better-or-equal entry for w, so do nothing
+            } else {
+                pq.insert(w, priority);
+            }
+
         }
     }
 
-    private void relax(Graph graph, int i) {
-        for (Road road : graph.adj(i)) {
-            int w = road.to().getId();
-            if (distTo[w] > distTo[i] + road.getWeight()) {
-                distTo[w] = distTo[i] + road.getWeight();
-                roadTo[w] = road;
-                if (pq.contains(w)) pq.change(w, distTo[w]);
-                else                pq.insert(w, distTo[w]);
+    private double heuristics(Point2D.Float source, TransportOption transportOption){
+
+        double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
+        if(!(transportOption == TransportOption.CAR)) {
+            return distance;
+        } else {
+            return distance / maxSpeed;
+        }
+
+
+    }
+
+    /**
+     * Returns the length of a shortest path from the source vertex {@code s} to vertex {@code v}.
+     *
+     * @param v the destination vertex
+     * @return the length of a shortest path from the source vertex {@code s} to vertex {@code v};
+     * {@code Double.POSITIVE_INFINITY} if no such path
+     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     */
+    public double distTo(int v) {
+        validateVertex(v);
+        return distTo[v];
+    }
+
+    /**
+     * Returns true if there is a path from the source vertex {@code s} to vertex {@code v}.
+     *
+     * @param v the destination vertex
+     * @return {@code true} if there is a path from the source vertex
+     * {@code s} to vertex {@code v}; {@code false} otherwise
+     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     */
+    public boolean hasPathTo(int v) {
+        validateVertex(v);
+        return distTo[v] < Double.POSITIVE_INFINITY;
+    }
+
+    /**
+     * Returns a shortest path from the source vertex {@code s} to vertex {@code v}.
+     *
+     * @return a shortest path from the source vertex {@code s} to vertex {@code v}
+     * as an iterable of edges, and {@code null} if no such path
+     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     */
+    public Iterable<Road> pathTo() {
+        int v = roadTo.to();
+        validateVertex(v);
+        if (!hasPathTo(v)) return null;
+        Stack<Road> path = new Stack<>();
+        for (Road e = roadsTo[v]; e != null; e = roadsTo[e.from()]) {
+            path.push(e);
+        }
+        return path;
+    }
+
+
+    // check optimality conditions:
+    // (i) for all edges e:            distTo[e.to()] <= distTo[e.from()] + e.weight()
+    // (ii) for all edge e on the SPT: distTo[e.to()] == distTo[e.from()] + e.weight()
+    private boolean check(Graph G, int s) {
+
+        // check that edge weights are non-negative
+        for (Road r : G.edges()) {
+            if (r.weight() < 0) {
+                System.err.println("negative edge weight detected");
+                return false;
             }
         }
+
+        // check that distTo[v] and edgeTo[v] are consistent
+        if (distTo[s] != 0.0 || roadsTo[s] != null) {
+            System.err.println("distTo[s] and edgeTo[s] inconsistent");
+            return false;
+        }
+        for (int v = 0; v < G.V(); v++) {
+            if (v == s) continue;
+            if (roadsTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {
+                System.err.println("distTo[] and edgeTo[] inconsistent");
+                return false;
+            }
+        }
+
+        // check that all edges e = v->w satisfy distTo[w] <= distTo[v] + e.weight()
+        for (int v = 0; v < G.V(); v++) {
+            for (Road r : G.adj(v)) {
+                int w = r.to();
+                if (distTo[v] + r.weight() < distTo[w]) {
+                    System.err.println("edge " + r + " not relaxed");
+                    return false;
+                }
+            }
+        }
+
+        // check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()
+        for (int w = 0; w < G.V(); w++) {
+            if (roadsTo[w] == null) continue;
+            Road r = roadsTo[w];
+            int v = r.from();
+            if (w != r.to()) return false;
+            if (distTo[v] + r.weight() != distTo[w]) {
+                System.err.println("edge " + r + " on shortest path not tight");
+                return false;
+            }
+        }
+        return true;
     }
+
+    // throw an IllegalArgumentException unless {@code 0 <= v < V}
+    private void validateVertex(int v) {
+        int V = distTo.length;
+        if (v < 0 || v >= V)
+            throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+    }
+
 }
+

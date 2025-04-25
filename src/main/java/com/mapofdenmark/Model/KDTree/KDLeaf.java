@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,6 +13,8 @@ import java.util.List;
 import java.util.Set;
 
 public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -3912732219861606929L;
 
     T[] array;
     Bound bound;

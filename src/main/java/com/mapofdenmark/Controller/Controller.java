@@ -9,17 +9,17 @@ import javafx.geometry.Point2D;
 public class Controller {
     private double lastX;
     private double lastY;
-    private View view;
+    private View View;
     private Model model;
 
     public Controller() {
         model = new Model(this);
-        view = new View(this);
+        View = new View(this);
     }
 
 
     private void initializeProgram() {
-        MapView mapview = view.startMapApplication();
+        MapView mapview = View.startMapApplication();
         initializePan(mapview);
         initializeZoom(mapview);
 
@@ -29,7 +29,6 @@ public class Controller {
         mapView.getMapCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
-            System.out.println(mapView.canvasToLatLon(lastX, lastY));
         });
 
         mapView.getMapCanvas().setOnMouseDragged(e -> {
@@ -53,16 +52,16 @@ public class Controller {
     }
 
     public void startParsing(String file) {
-        model.startParsing(view.startLoader(), file);
+        model.startParsing(View.startLoader(), file);
     }
 
     public void parsingDone() {
-        view.stopLoader();
+        View.stopLoader();
         initializeProgram();
     }
 
     public void start() {
-        view.startLauncher();
+        View.startLauncher();
     }
 
     public Model getModel() {

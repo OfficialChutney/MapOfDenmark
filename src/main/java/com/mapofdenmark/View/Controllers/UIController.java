@@ -1,10 +1,11 @@
 package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.View.MapView;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -12,6 +13,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
 public class UIController {
+
 
     @FXML
     private ListView<Address> fromListView;
@@ -58,6 +60,40 @@ public class UIController {
     @FXML
     private StackPane mapCanvasPane;
 
+    @FXML
+    private CheckMenuItem randomColor;
+
+    @FXML
+    private CheckMenuItem hidePins;
+
+    @FXML
+    private MenuItem deletePins;
+
+    @FXML
+    private MenuItem deleteLastPin;
+
+    @FXML
+    private Label findRoute;
+
+    @FXML
+    private CheckMenuItem placePins;
+
+    @FXML
+    private CheckMenuItem hideLeftPane;
+
+    @FXML
+    private CheckMenuItem transportModeWalking;
+
+    @FXML
+    private CheckMenuItem transportModeBicycle;
+
+    @FXML
+    private CheckMenuItem transportModeCar;
+
+    public Label getRouteMenu(){
+        return findRoute;
+    }
+
     public Canvas getMapCanvas() {
         return mapCanvas;
     }
@@ -98,4 +134,43 @@ public class UIController {
         return toAddressBox;
     }
 
+    public CheckMenuItem getHideLeftPane() {
+        return hideLeftPane;
+    }
+
+    public CheckMenuItem getRandomColor() {
+        return randomColor;
+    }
+
+    public CheckMenuItem getHidePins() {
+        return hidePins;
+    }
+
+    public MenuItem getDeletePins() {
+        return deletePins;
+    }
+
+    public MenuItem getDeleteLastPin() {
+        return deleteLastPin;
+    }
+
+    public CheckMenuItem getPlacePins() {
+        return placePins;
+    }
+
+    public Pane getLeftPane() {
+        return leftPane;
+    }
+
+    public CheckMenuItem getTransportModeWalking() {
+        return transportModeWalking;
+    }
+
+    public CheckMenuItem getTransportModeBicycle() {
+        return transportModeBicycle;
+    }
+
+    public CheckMenuItem getTransportModeCar() {
+        return transportModeCar;
+    }
 }

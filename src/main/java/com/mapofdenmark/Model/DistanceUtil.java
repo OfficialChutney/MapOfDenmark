@@ -3,6 +3,7 @@ package com.mapofdenmark.Model;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.Parsing.Node;
+import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
 import java.util.List;
@@ -91,6 +92,20 @@ public class DistanceUtil {
                 (1 - Math.cos((lon2 - lon1) * p)) / 2;
 
         return 2 * r * Math.asin(Math.sqrt(a));
+    }
+
+    public static double distance(List<Node> nodes) {
+        double length = 0;
+        for (int i = 0; i < nodes.size() - 1; i++) {
+
+            length += distance(nodes.get(i).y, nodes.get(i).x, nodes.get(i + 1).y, nodes.get(i + 1).x);
+
+        }
+        return length;
+    }
+
+    public static double distance(Way way) {
+        return distance(way.getNodes());
     }
 
 

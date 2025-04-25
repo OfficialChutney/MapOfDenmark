@@ -1,9 +1,13 @@
 package com.mapofdenmark.Model.Parsing;
 
 import java.awt.geom.Point2D;
+import java.io.Serial;
 import java.io.Serializable;
 
 public class Node extends Point2D.Float implements Serializable, ProgressItem {
+    @Serial
+    private static final long serialVersionUID =  972913266201328246L;
+
     private Node next;
     private long id;
     private int linkCounter;

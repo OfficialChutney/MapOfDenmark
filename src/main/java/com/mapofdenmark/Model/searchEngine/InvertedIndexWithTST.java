@@ -2,10 +2,14 @@ package com.mapofdenmark.Model.searchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
 public class InvertedIndexWithTST implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 3820720795947683801L;
+
     private Map<String, Set<Address>> tokenMap;
     private TernarySearchTree tst;
 
@@ -67,7 +71,7 @@ public class InvertedIndexWithTST implements Serializable {
         Set<Address> resultSet = null;
 
         for (String token : queryTokens) {
-            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 10000);
+            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 5000);
 
             Set<Address> addressesForToken = new HashSet<>();
             for (String completedToken : completedTokens) {

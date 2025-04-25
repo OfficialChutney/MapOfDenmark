@@ -1,5 +1,6 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.scene.canvas.Canvas;
@@ -22,11 +23,10 @@ public class UI {
         this.model = model;
         this.controller = controller;
         zoomText = controller.getZoomText();
-        SearchBar toAddreas = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
-        SearchBar fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
+        toAddress = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
+        fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
         zoomBarCanvas = controller.getZoomBarCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
-
     }
 
 
@@ -76,6 +76,13 @@ public class UI {
             label = String.format("%.0f km", scaleLengthKm);
         }
         zoomText.setText(label + "           ");
+    }
+
+    public Address[] getAddresses() {
+        Address[] addressFromTo = new Address[2];
+        addressFromTo[0] = fromAddress.getSelectedAddress();
+        addressFromTo[1] = toAddress.getSelectedAddress();
+        return addressFromTo;
     }
 }
 
