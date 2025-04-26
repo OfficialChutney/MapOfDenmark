@@ -246,9 +246,9 @@ public class MapView {
 
             KDTree<Way> kdTree = model.getWayMap().get(elementType);
 
-            Color color = randomColorBoolean.get() ? randomColor() : elementType.color;
-
-            gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * elementType.wayWidth);
+            double baseWidth = 1 / Math.sqrt(trans.determinant()) * elementType.width;
+            double lineWidth = elementType.width >= 2 ? Math.max(baseWidth, 0.08) : baseWidth;
+            gc.setLineWidth(lineWidth);
 
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 

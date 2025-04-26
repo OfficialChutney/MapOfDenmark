@@ -76,12 +76,6 @@ public enum ElementTypes {
     WATERWAY_WATER_STREAM(Color.web("AAD3DF"),14,1),		// Bæk.
     WATERWAY_WATER_RIVER(Color.web("AAD3DF"),12,1),		// Flod.
 
-    // Building:
-    BUILDING_BUILDING(Color.web("f7eadc"),17,1), 			// Bygning.
-    BUILDING_SCHOOL(Color.web("D9D0C9"),16,1),	        // Skole
-    BUILDING_TRAIN_STATION(Color.web("DDDDE8"),16,1),		// Togstation.
-    BUILDING_ROOF(Color.web("D8CFC8"),16,1),				// Tag
-
     // Railway:
     RAILWAY_RAIL(Color.web("999794"),13,1),				// Intercity tog (vidst nok).
     RAILWAY_LIGHT_RAIL(Color.web("999794"),13,1),			// S-tog, og lignende tog
@@ -89,22 +83,28 @@ public enum ElementTypes {
 
 
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,1),    // Motorvej
-    HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,1),
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,3),    // Motorvej
+    HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,3),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11,1),       // Motor-trafikvej.
-    HIGHWAY_PRIMARY(Color.web("FDD7A1"),12,1),
-    HIGHWAY_SECONDARY(Color.web("F6FABB"),13,1),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,1),
-    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16,1), // Vej i beboerområde.
-    HIGHWAY_CYCLEWAY(Color.web("95b1db"),17,1),	// Cykelsti.
-    HIGHWAY_FOOTWAY(Color.web("#c9b885"),16,1),	// Gangsti.
-    HIGHWAY_SERVICE(Color.web("FEFEFE"),16,1),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,1),	// Udefineret vej
-    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,1), // Mindre veje, ikke det samme som undefined
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),12,3),
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),13,2),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,2),
+    HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16,2), // Vej i beboerområde.
+    HIGHWAY_CYCLEWAY(Color.web("95b1db",0),17,1),	// Cykelsti.
+    HIGHWAY_FOOTWAY(Color.web("#edebe8"),16,2),	// Gangsti.
+    HIGHWAY_SERVICE(Color.web("FEFEFE"),16,2),	// Serviceveje
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,2),	// Udefineret vej
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,2), // Mindre veje, ikke det samme som undefined
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15,1),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15,1),	// Gå-gade
     HIGHWAY_PATH(Color.web("#e8d8a7"),15,1),
     HIGHWAY_TRACK(Color.web("#d6c796"),15,1),
+
+    // Building:
+    BUILDING_BUILDING(Color.web("f7eadc"),17,1), 			// Bygning.
+    BUILDING_SCHOOL(Color.web("D9D0C9"),16,1),	        // Skole
+    BUILDING_TRAIN_STATION(Color.web("DDDDE8"),16,1),		// Togstation.
+    BUILDING_ROOF(Color.web("D8CFC8"),16,1),				// Tag
 
     ROUTE(Color.web("#fc149c"), 1,1);
 
