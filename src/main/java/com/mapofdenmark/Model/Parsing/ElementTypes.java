@@ -103,8 +103,10 @@ public enum ElementTypes {
     HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15), // Mindre veje, ikke det samme som undefined
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15),	// Gå-gade
-    HIGHWAY_PATH(Color.web("#dbc276"),15),
-    HIGHWAY_TRACK(Color.web("#d1bc7b"),15);
+    HIGHWAY_PATH(Color.web("#e8d8a7"),15),
+    HIGHWAY_TRACK(Color.web("#d6c796"),15),
+
+    ROUTE(Color.web("#fc149c"), 1);
 
 
     // Ikke i brug lige nu, af forskellige grunde

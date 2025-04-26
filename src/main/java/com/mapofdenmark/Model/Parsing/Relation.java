@@ -136,11 +136,11 @@ public class Relation extends Way implements KDItem, Serializable {
         return "RELATION";
     }
 
-    public void draw(GraphicsContext gc, Bound bound, Color color){
-        draw(gc,bound,color,10);
+    public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType){
+        draw(gc,bound,elementType,1);
     }
 
-    public void draw(GraphicsContext gc, Bound bound, Color color, int skipInterval) {
+    public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
         if (skipInterval < 1) {
             skipInterval = 1;
         }
@@ -202,11 +202,11 @@ public class Relation extends Way implements KDItem, Serializable {
 
         // Draw other ways (delegate to their own draw methods with skipInterval)
         for (Way way : other) {
-            way.draw(gc, bound, color, skipInterval);
+            way.draw(gc, bound, elementType, skipInterval);
         }
 
         // Fill everything at once
-        gc.setFill(color);
+        gc.setFill(elementType.color);
         gc.fill();
     }
 

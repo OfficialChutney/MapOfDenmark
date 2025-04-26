@@ -251,12 +251,12 @@ public class MapView {
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
-                way.draw(gc, model.getMapBound(), color, nodeDecimationInterval);
+                way.draw(gc, model.getMapBound(), elementType, nodeDecimationInterval);
             }
 
             if(route != null) {
                 for (Road road : route) {
-                    road.draw(gc, model.getMapBound(), Color.PINK);
+                    road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
                 }
             }
 
