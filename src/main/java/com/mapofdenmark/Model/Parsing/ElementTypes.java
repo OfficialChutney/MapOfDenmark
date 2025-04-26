@@ -17,7 +17,7 @@ public enum ElementTypes {
     AEROWAY_RUNWAY(Color.web("bbbbcd"), 15),
 
     // Landuse:
-    LANDUSE_RESIDENTIAL(Color.web("fbf8f3"),14),		// Beboelsesområde
+    LANDUSE_RESIDENTIAL(Color.web("fbf8f3"),11),		// Beboelsesområde
     LANDUSE_FOREST(Color.web("e0f0d1"),11), 			// Skov.
     LANDUSE_MEADOW(Color.web("C8D7AB"),15),			// Græs-eng.
     LANDUSE_INDUSTRIAL(Color.web("EBDBE8"),16),		// Industriområde.
@@ -31,7 +31,7 @@ public enum ElementTypes {
     LANDUSE_RAILWAY(Color.web("EBDBE8"),16),    		// Tog-område
     LANDUSE_FARMLAND(Color.web("dfecd4"),13),
     LANDUSE_FARMYARD(Color.web("f5dcba"),16),	// Landbrug.
-    LANDUSE_QUARRY(Color.web("c5c3c3"), 14),
+    LANDUSE_QUARRY(Color.web("e3dcd5"), 16),
 
     // Leisure:
     LEISURE_STADIUM(Color.web("85DBBA"),16),			// Stadion

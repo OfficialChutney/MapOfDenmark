@@ -375,16 +375,16 @@ public class MapView {
             nodeDecimationInterval = 1;
             return 15;
         } else if (currentZoomLevel <= 25) {
-            nodeDecimationInterval = 2;
+            nodeDecimationInterval = 5;
             return 14;
         } else if (currentZoomLevel <= 50) {
             nodeDecimationInterval = 10;
             return 13;
         } else if (currentZoomLevel <= 100) {
-            nodeDecimationInterval = 20;
+            nodeDecimationInterval = 50;
             return 12;
         } else if (currentZoomLevel <= 200) {
-            nodeDecimationInterval = 50;
+            nodeDecimationInterval = 75;
             return 11;
         } else if (currentZoomLevel <= 400) {
             return 10;
