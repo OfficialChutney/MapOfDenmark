@@ -248,6 +248,8 @@ public class MapView {
 
             Color color = randomColorBoolean.get() ? randomColor() : elementType.color;
 
+            gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * elementType.wayWidth);
+
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
