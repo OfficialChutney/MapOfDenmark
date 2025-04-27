@@ -57,10 +57,21 @@ public class Address extends Point2D.Float implements Comparable<Address>, Seria
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Address address)) return false;
-        return city == address.city &&
-                street == address.street &&
-                houseNumber == address.houseNumber;
+        return Arrays.equals(city, address.city) &&
+                Arrays.equals(street, address.street) &&
+                Arrays.equals(houseNumber, address.houseNumber) &&
+                Arrays.equals(postalCode, address.postalCode);
     }
+
+    @Override
+    public int hashCode() {
+        int result = Arrays.hashCode(city);
+        result = 31 * result + Arrays.hashCode(street);
+        result = 31 * result + Arrays.hashCode(houseNumber);
+        result = 31 * result + Arrays.hashCode(postalCode);
+        return result;
+    }
+
 
 
     @Override
