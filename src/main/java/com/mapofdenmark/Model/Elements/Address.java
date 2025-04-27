@@ -1,20 +1,30 @@
 package com.mapofdenmark.Model.Elements;
 
+import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.StringDictionary;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
-public class Address extends Point2D.Float implements Comparable<Address>, Serializable {
+public class Address extends Node implements Comparable<Address>, Serializable {
     @Serial
     private static final long serialVersionUID = 1864786018211958564L;
     private byte[] city;
     private byte[] street;
     private byte[] houseNumber;
     private byte[] postalCode;
+
+    public Address(Node n) {
+        super(n.getID(), n.x, n.y);
+    }
+
+    public Address(float lon, float lat) {
+        super(lon, lat);
+    }
 
     public byte[] getCity() {
         return city;
@@ -77,5 +87,11 @@ public class Address extends Point2D.Float implements Comparable<Address>, Seria
     @Override
     public int compareTo(Address o) {
         return this.toString().compareTo(o.toString());
+    }
+
+    @Override
+    public void purgeReferences(List<Address> addreses) {
+        addreses.add(this);
+        super.purgeReferences(addreses);
     }
 }

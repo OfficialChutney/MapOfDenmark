@@ -1,8 +1,5 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
-import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Graph.GraphADT.Bag;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 
@@ -39,7 +36,7 @@ public class Graph implements Serializable {
         return highways.nearest(address);
     }
 
-    public void purgeToCoords() {
+    public void nodesToCoords() {
         highways.nodesToCoords();
     }
 

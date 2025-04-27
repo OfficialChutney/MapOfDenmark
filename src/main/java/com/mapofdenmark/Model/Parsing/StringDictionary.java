@@ -20,26 +20,26 @@ public class StringDictionary {
         for (int i = 0; i < charArray.length; i++) {
             char ch = charArray[i];
 
-            if (!alphabet.containsKey(ch)) {
-                if (Character.isAlphabetic(ch)) {
-                    alphabet.put(Character.toLowerCase(ch), value);
-                    alphabet.put(Character.toUpperCase(ch), value);
-                    reverseAlphabet.put(value, Character.toLowerCase(ch));
-                } else {
-                    alphabet.put(ch, value);
-                    reverseAlphabet.put(value, ch);
-                }
-                value++;
+            if (Character.isAlphabetic(ch)) {
+                ch = Character.toLowerCase(ch);
             }
 
+            if (!alphabet.containsKey(ch)) {
+                alphabet.put(ch, value);
+                reverseAlphabet.put(value, ch);
+
+                value++;
+            }
             byteArray[i] = alphabet.get(ch);
         }
-
         return byteArray;
     }
 
 
     public static String getString(byte[] bytes) {
+
+        if (bytes == null) return null;
+
         char[] charArray = new char[bytes.length];
 
         for (int i = 0; i < bytes.length; i++) {
@@ -76,6 +76,10 @@ public class StringDictionary {
 
     public static List<byte[]> split(String query) {
         return split(getByteChar(query));
+    }
+
+    public static int alphabetSize() {
+        return alphabet.size();
     }
 
 }

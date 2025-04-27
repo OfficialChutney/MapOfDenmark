@@ -1,5 +1,10 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.Elements.Address;
+
+import java.util.LinkedList;
+import java.util.List;
+
 public class NodeStorage {
     private Node[] table;
     private int size;
@@ -20,9 +25,10 @@ public class NodeStorage {
         return Long.hashCode(id) & numOfBuckets;
     }
 
-    public void addNode(long id, float lon, float lat) {
-        int tableIndex = hashFunction(id);
-        table[tableIndex] = new Node(id, lon, lat, table[tableIndex]);
+    public void addNode(Node n) {
+        int tableIndex = hashFunction(n.getID());
+        n.setNext(table[tableIndex]);
+        table[tableIndex] = n;
         size++;
     }
 
@@ -35,14 +41,16 @@ public class NodeStorage {
         return null;
     }
 
-    public void purgeReferences() {
+    public List<Address> purgeReferences() {
+        List<Address> addresses = new LinkedList<>();
         for (int i = 0; i < table.length; i++) {
             if(table[i] != null) {
-                table[i].purgeReferences();
+                table[i].purgeReferences(addresses);
             }
             table[i] = null;
         }
         table = null;
+        return addresses;
     }
 
 

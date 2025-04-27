@@ -13,7 +13,6 @@ public class Pathfinder {
     private double[] distTo;          // distTo[v] = distance  of shortest s->v path
     private Road[] roadsTo;    // edgeTo[v] = last edge on shortest s->v path
     private IndexMinPQ<Double> pq;    // priority queue of vertices
-    private Graph G;
     private Road roadFrom;
     private Road roadTo;
     private Point2D target;
@@ -29,7 +28,6 @@ public class Pathfinder {
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
     public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption) {
-        this.G = G;
         maxSpeed = 0;
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
@@ -38,8 +36,14 @@ public class Pathfinder {
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
+        System.out.println("LON: " + addressFromTo[1].x + "lon: " + addressFromTo[1].y);
+        System.out.println("LON: " + addressFromTo[0].x + "lon: " + addressFromTo[0].y);
+
+
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
+
+
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         Point2D.Float source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 

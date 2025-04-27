@@ -1,8 +1,11 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.Elements.Address;
+
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 public class Node extends Point2D.Float implements Serializable {
     @Serial
@@ -12,10 +15,9 @@ public class Node extends Point2D.Float implements Serializable {
     private long id;
     private int linkCounter;
 
-    public Node(long id, float lon, float lat, Node next) {
+    public Node(long id, float lon, float lat) {
         super(lon, lat);
         this.id = id;
-        this.next = next;
         linkCounter = 0;
     }
 
@@ -31,10 +33,14 @@ public class Node extends Point2D.Float implements Serializable {
         return id;
     }
 
-    public void purgeReferences() {
+    public void purgeReferences(List<Address> addreses) {
         if(next == null) return;
-        next.purgeReferences();
+        next.purgeReferences(addreses);
         next = null;
+    }
+
+    public void setNext(Node next) {
+        this.next = next;
     }
 
     public int getLinkCounter() {
