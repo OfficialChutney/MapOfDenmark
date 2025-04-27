@@ -281,12 +281,12 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
     }
 
     @Override
-    public void nodesToCoords() {
+    public void nodesToCoords(boolean purgeHighways) {
         if(leftRef != null) {
-            leftRef.nodesToCoords();
+            leftRef.nodesToCoords(purgeHighways);
         }
         if(rightRef != null) {
-            rightRef.nodesToCoords();
+            rightRef.nodesToCoords(purgeHighways);
         }
     }
 }

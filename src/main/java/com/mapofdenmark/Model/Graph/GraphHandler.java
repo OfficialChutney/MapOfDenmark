@@ -11,34 +11,52 @@ import java.util.*;
 public class GraphHandler {
     private Map<Long, Integer> intersections;
     private Map<Long, RoadTagInfo> roadInfo;
-    private int numOfVertices;
-
 
     public GraphHandler() {
         roadInfo = new HashMap<>();
     }
 
     public Graph constructGraph(List<Way> highways) {
-        Graph graph = new Graph(numOfVertices);
-        intersections = new HashMap<>(numOfVertices);
+        Graph graph = new Graph();
+        intersections = new HashMap<>();
         List<Road> roads = new ArrayList<>();
-
 
         for (Way way : highways) {
             RoadTagInfo rti = roadInfo.get(way.getID());
-            for (int i = 0; i < way.getNodes().size() - 1; i++) {
-                Node firstNode = way.getNodes().get(i);
-                Node lastNode = way.getNodes().get(i + 1);
+            List<Node> nodes = way.getNodes();
+            int startIdx = 0;
 
-                if (!intersections.containsKey(firstNode.getID())) {
-                    intersections.put(firstNode.getID(), intersections.size());
+            while (startIdx < nodes.size() - 1) {
+                Node startNode = nodes.get(startIdx);
+
+                if (startNode.getLinkCounter() <= 1 && startIdx != 0) {
+                    startIdx++;
+                    continue;
                 }
-                if (!intersections.containsKey(lastNode.getID())) {
-                    intersections.put(lastNode.getID(), intersections.size());
+
+                List<Node> segmentNodes = new ArrayList<>();
+                segmentNodes.add(startNode);
+                int endIdx = startIdx + 1;
+
+                while (endIdx < nodes.size()) {
+                    Node currentNode = nodes.get(endIdx);
+                    segmentNodes.add(currentNode);
+
+                    if (currentNode.getLinkCounter() > 1 || endIdx == nodes.size() - 1) {
+                        break;
+                    }
+                    endIdx++;
                 }
+
+                Node firstNode = segmentNodes.getFirst();
+                Node lastNode = segmentNodes.getLast();
+
+                // Assign intersection IDs
+                intersections.putIfAbsent(firstNode.getID(), intersections.size());
+                intersections.putIfAbsent(lastNode.getID(), intersections.size());
 
                 if (rti.isForward()) {
-                    Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(List.of(firstNode, lastNode)));
+                    Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(segmentNodes));
                     forwardRoad.setFrom(intersections.get(firstNode.getID()));
                     forwardRoad.setTo(intersections.get(lastNode.getID()));
                     graph.addEdge(forwardRoad);
@@ -46,25 +64,33 @@ public class GraphHandler {
                 }
 
                 if (rti.isBackward()) {
-                    Road backwardRoad = new Road(way.getID(), rti, new ArrayList<>(List.of(lastNode, firstNode)));
+                    List<Node> reversedNodes = new ArrayList<>(segmentNodes);
+                    Collections.reverse(reversedNodes);
+                    Road backwardRoad = new Road(way.getID(), rti, reversedNodes);
                     backwardRoad.setFrom(intersections.get(lastNode.getID()));
                     backwardRoad.setTo(intersections.get(firstNode.getID()));
                     graph.addEdge(backwardRoad);
                     roads.add(backwardRoad);
                 }
+
+                startIdx = endIdx;
             }
         }
 
         graph.setTree(roads);
+        clean();
         return graph;
-    }
-
-    public void addIntersections(int vertices) {
-        numOfVertices += vertices;
     }
 
     public void addToRoadMap(Way way, int maxSpeed, boolean isBikeable, boolean isDriveable, boolean isWalkable, boolean forwardDirection, boolean backwardsDirection) {
         RoadTagInfo rti = new RoadTagInfo(isBikeable, isDriveable, isWalkable, forwardDirection, backwardsDirection, maxSpeed);
         roadInfo.put(way.getID(), rti);
+    }
+
+    public void clean() {
+        roadInfo.clear();
+        roadInfo = null;
+        intersections.clear();
+        intersections = null;
     }
 }

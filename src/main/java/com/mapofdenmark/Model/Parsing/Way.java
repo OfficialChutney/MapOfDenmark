@@ -28,12 +28,14 @@ public class Way implements KDItem, Serializable {
     protected long id;
     protected byte[] name;
     protected Bound bound;
+    protected boolean isHighway;
 
     public Way(long id) {
         this.id = id;
         nodes = null;
         name = null;
         coords = null;
+        isHighway = false;
         this.bound = new Bound();
     }
 
@@ -178,8 +180,9 @@ public class Way implements KDItem, Serializable {
     }
 
     @Override
-    public void purgeToCoords() {
-        if (nodes == null) return;
+    public void purgeToCoords(boolean purgeHighways) {
+
+        if (nodes == null || (!purgeHighways && isHighway)) return;
         coords = new float[nodes.size() * 2];
 
         for (int i = 0; i < nodes.size(); i++) {
@@ -199,5 +202,9 @@ public class Way implements KDItem, Serializable {
         float epsilon = 1e-5f;
 
         return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
+    }
+
+    public void setHighway(boolean highway) {
+        isHighway = highway;
     }
 }

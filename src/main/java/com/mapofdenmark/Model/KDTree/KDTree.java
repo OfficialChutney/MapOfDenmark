@@ -43,5 +43,8 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
 
     public abstract void purge();
 
-    public abstract void nodesToCoords();
+    public abstract void nodesToCoords(boolean purgeHighways);
+    public void nodesToCoords() {
+        nodesToCoords(false);
+    }
 }

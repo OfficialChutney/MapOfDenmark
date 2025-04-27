@@ -137,7 +137,6 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        Graph graph = graphHandler.constructGraph(highways);
 
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
@@ -145,8 +144,18 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        System.gc();
+
+        Graph graph = graphHandler.constructGraph(highways);
         graph.nodesToCoords();
 
+        for (ElementTypes values : ElementTypes.values()) {
+            if (KDtreemap.get(values) != null) {
+                KDtreemap.get(values).nodesToCoords(true);
+            }
+        }
+
+        System.gc();
 
         InvertedIndexWithTST addressMap = new InvertedIndexWithTST(addresses);
 
@@ -329,8 +338,7 @@ public class OSMParser extends OSMContentHandler {
 
     private void addToGraph() {
         if (isHighway && currentWay != null) {
-
-            graphHandler.addIntersections(currentNodes.size());
+            currentWay.setHighway(true);
 
             if (maxSpeed == 0) {
                 maxSpeed = getMaxSpeed(elementType);

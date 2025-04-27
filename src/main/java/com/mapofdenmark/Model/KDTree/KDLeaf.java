@@ -95,9 +95,10 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     }
 
     @Override
-    public void nodesToCoords() {
+    public void nodesToCoords(boolean purgeHighways) {
         for (T item : array) {
-            item.purgeToCoords();
+
+            item.purgeToCoords(purgeHighways);
         }
     }
 }

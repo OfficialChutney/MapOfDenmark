@@ -228,7 +228,7 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     @Override
-    public void purgeToCoords() {
+    public void purgeToCoords(boolean purgeHighways) {
         if (nodes != null) {
             coords = new float[nodes.size() * 2];
             for (int i = 0; i < nodes.size(); i++) {
@@ -240,15 +240,15 @@ public class Relation extends Way implements KDItem, Serializable {
         }
 
         for (Way way : outer) {
-            way.purgeToCoords();
+            way.purgeToCoords(purgeHighways);
         }
 
         for (Way way : inner) {
-            way.purgeToCoords();
+            way.purgeToCoords(purgeHighways);
         }
 
         for (Way way : other) {
-            way.purgeToCoords();
+            way.purgeToCoords(purgeHighways);
         }
 
     }
