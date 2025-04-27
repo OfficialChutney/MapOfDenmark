@@ -4,7 +4,7 @@ import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
 
-public class Node extends Point2D.Float implements Serializable, ProgressItem {
+public class Node extends Point2D.Float implements Serializable {
     @Serial
     private static final long serialVersionUID =  972913266201328246L;
 
@@ -45,8 +45,4 @@ public class Node extends Point2D.Float implements Serializable, ProgressItem {
         this.linkCounter++;
     }
 
-    @Override
-    public String informationText() {
-        return "Generating Node ID: " + id + "; LON: " + String.format("%.7f", x/-0.56) + "; LAT: " + String.format("%.7f",-y);
-    }
 }

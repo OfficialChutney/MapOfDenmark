@@ -1,90 +1,70 @@
 package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.Parsing.ProgressItem;
+import com.mapofdenmark.Model.Parsing.StringDictionary;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Objects;
 
-public class Address extends Point2D.Float implements Comparable<Address>, Serializable, ProgressItem {
+public class Address extends Point2D.Float implements Comparable<Address>, Serializable {
     @Serial
     private static final long serialVersionUID = 1864786018211958564L;
-    private String city;
-    private String street;
-    private String houseNumber;
-    private String postalCode;
+    private byte[] city;
+    private byte[] street;
+    private byte[] houseNumber;
+    private byte[] postalCode;
 
-    public Address(){
-
-    }
-
-    public Address(String city, String street, String houseNumber, String postalCode , Point2D location) {
-        this.city = city;
-        this.street = street;
-        this.houseNumber = houseNumber;
-        super.setLocation(location);
-    }
-
-    public String getCity() {
+    public byte[] getCity() {
         return city;
     }
 
-    public String getStreet() {
+    public byte[] getStreet() {
         return street;
     }
 
-    public String getHouseNumber() {
+    public byte[] getHouseNumber() {
         return houseNumber;
+    }
+
+    public byte[] getPostalCode() {
+        return postalCode;
     }
 
     @Override
     public String toString() {
-        return street + " " + houseNumber + ", " + city + " " + postalCode;
+        return StringDictionary.getString(street) + " " + StringDictionary.getString(houseNumber) + ", " + StringDictionary.getString(city) + " " + StringDictionary.getString(postalCode);
     }
 
     public void setHouseNumber(String houseNumber) {
-        this.houseNumber = houseNumber;
+        this.houseNumber = StringDictionary.getByteChar(houseNumber);
     }
 
     public void setStreet(String street) {
-        this.street = street;
+        this.street = StringDictionary.getByteChar(street);
     }
 
     public void setCity(String city) {
-        this.city = city;
+        this.city = StringDictionary.getByteChar(city);
     }
 
     public void setPostalCode(String postalCode) {
-        this.postalCode = postalCode;
-    }
-
-    public String getPostalCode() {
-        return postalCode;
+        this.postalCode = StringDictionary.getByteChar(postalCode);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Address)) return false;
-        Address address = (Address) o;
-        return Objects.equals(city, address.city) &&
-                Objects.equals(street, address.street) &&
-                Objects.equals(houseNumber, address.houseNumber);
+        if (!(o instanceof Address address)) return false;
+        return city == address.city &&
+                street == address.street &&
+                houseNumber == address.houseNumber;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(city, street, houseNumber);
-    }
 
     @Override
     public int compareTo(Address o) {
         return this.toString().compareTo(o.toString());
-    }
-
-    @Override
-    public String informationText() {
-        return "Added address: " + this;
     }
 }

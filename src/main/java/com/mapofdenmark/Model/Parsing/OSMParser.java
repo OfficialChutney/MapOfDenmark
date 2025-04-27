@@ -38,7 +38,7 @@ public class OSMParser extends OSMContentHandler {
     private Node currentNode;
     private Way currentWay;
     private Relation currentRelation;
-    String name;
+    private String name;
     private boolean isArea;
     private boolean forwardDirection;
     private boolean backwardDirection;
@@ -64,18 +64,12 @@ public class OSMParser extends OSMContentHandler {
         this.lc = lc;
     }
 
-    public void updateInfoText(ProgressItem item) {
-        updateInfoText(item.informationText());
-    }
 
-    public void updateInfoText(String text) {
-        lc.updateInfoText(text, false);
-    }
 
 
     @Override
     public void startDocument() throws SAXException {
-        updateInfoText("Parsing started");
+        lc.updateInfoText("Parsing started", true);
         timeStart = System.currentTimeMillis();
         nodeStorage = new NodeStorage();
         ways = new HashMap<>();
@@ -98,7 +92,7 @@ public class OSMParser extends OSMContentHandler {
         lc.updateInfoText("Parsing ended", true);
         clearValues();
 
-        updateInfoText("Removing duplicate coastlines.");
+        lc.updateInfoText("Removing duplicate coastlines.", true);
         for (ElementTypes type : ElementTypes.values()) {
             if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -126,8 +120,9 @@ public class OSMParser extends OSMContentHandler {
             Future<?> future = kdTreeExecutor.submit(() -> {
 
                 if (!items.isEmpty()) {
-                    KDtreemap.put(values, new KDNode<>(items, values.name()));
-                    lc.updateInfoText(KDtreemap.get(values).informationText(), true);
+                    lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                    KDTree<Way> kdtree = new KDNode<>(items);
+                    KDtreemap.put(values, kdtree);
                 }
             });
             kdTreeFutures.add(future);
@@ -147,13 +142,11 @@ public class OSMParser extends OSMContentHandler {
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
                 KDtreemap.get(values).nodesToCoords();
-                lc.updateInfoText(KDtreemap.get(values).informationText(), true);
             }
 
         }
 
         graph.purgeToCoords();
-
 
 
         enumMap = null;
@@ -197,7 +190,6 @@ public class OSMParser extends OSMContentHandler {
     }
 
 
-
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
 
@@ -213,7 +205,7 @@ public class OSMParser extends OSMContentHandler {
                 mapBound.setLon(maxLonBound * lonFactor);
                 mapBound.setLat(-minLatBound);
                 mapBound.setLat(-maxLatBound);
-                updateInfoText(mapBound);
+                lc.updateInfoText(mapBound, true);
 
             }
             case "node" -> {
@@ -222,18 +214,18 @@ public class OSMParser extends OSMContentHandler {
                 float lat = Float.parseFloat(atts.getValue("lat"));
                 nodeStorage.addNode(id, lonFactor * lon, -lat);
                 currentNode = nodeStorage.get(id);
-                updateInfoText(currentNode);
+                lc.updateInfoText(currentNode, false);
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
                 ways.put(currentWay.getID(), currentWay);
-                updateInfoText(currentWay);
+                lc.updateInfoText(currentWay, false);
 
             }
             case "relation" -> {
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
-                updateInfoText(currentRelation);
+                lc.updateInfoText(currentRelation, false);
             }
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
@@ -354,10 +346,8 @@ public class OSMParser extends OSMContentHandler {
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
-                currentRelation.setInformationText("Sorting Multipolygon relation ID: " + currentRelation.getID() + ", Name: " + ((currentRelation.getName() == null) ? "no name" : currentRelation.getName()));
-                updateInfoText(currentRelation);
+                lc.updateInfoText("Sorting boundary relation of ID " + currentRelation.getID(), true);
                 currentRelation.sort();
-
             }
         }
     }
@@ -387,7 +377,7 @@ public class OSMParser extends OSMContentHandler {
             currentAddress.x = currentNode.x;
             currentAddress.y = currentNode.y;
             InvertedIndexMap.addAddress(currentAddress);
-            updateInfoText(currentAddress);
+            lc.updateInfoText(currentAddress, false);
         }
     }
 
@@ -464,7 +454,7 @@ public class OSMParser extends OSMContentHandler {
                         currentAddress.setCity(value);
                     }
                 }
-                case "name" -> name = value;
+//                case "name" -> name = value;
                 case "place" -> {
                     switch (value) {
                         case "city" -> elementType = ElementTypes.PLACE_CITY;
@@ -487,9 +477,9 @@ public class OSMParser extends OSMContentHandler {
                     isHighway = true;
                 }
                 switch (value) {
-                    case "motorway"-> elementType = ElementTypes.HIGHWAY_MOTORWAY;
+                    case "motorway" -> elementType = ElementTypes.HIGHWAY_MOTORWAY;
                     case "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY_LINK;
-                        case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
+                    case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
                     case "primary", "primary_link" -> elementType = ElementTypes.HIGHWAY_PRIMARY;
                     case "secondary", "secondary_link" -> elementType = ElementTypes.HIGHWAY_SECONDARY;
                     case "tertiary", "tertiary_link" -> elementType = ElementTypes.HIGHWAY_TERTIARY;

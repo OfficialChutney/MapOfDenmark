@@ -8,10 +8,10 @@ abstract class BaseTSTNode implements Serializable {
     @Serial
     private static final long serialVersionUID = 6200867277545796282L;
 
-    char data;
+    byte data;
     BaseTSTNode left, equal, right;
 
-    BaseTSTNode(char data) {
+    BaseTSTNode(byte data) {
         this.data = data;
     }
 }
@@ -20,7 +20,7 @@ class StandardTSTNode extends BaseTSTNode implements Serializable {
     @Serial
     private static final long serialVersionUID = 1334015913462556765L;
 
-    StandardTSTNode(char data) {
+    StandardTSTNode(byte data) {
         super(data);
     }
 }
@@ -28,9 +28,9 @@ class StandardTSTNode extends BaseTSTNode implements Serializable {
 class TerminalTSTNode extends BaseTSTNode implements Serializable {
     @Serial
     private static final long serialVersionUID = -4700305951971871200L;
-    String token;
+    byte[] token;
 
-    TerminalTSTNode(char data, String token) {
+    TerminalTSTNode(byte data, byte[] token) {
         super(data);
         this.token = token;
     }

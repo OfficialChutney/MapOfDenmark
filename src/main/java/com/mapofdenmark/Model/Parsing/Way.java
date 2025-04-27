@@ -19,16 +19,15 @@ import java.util.List;
 
 import static com.mapofdenmark.Model.Parsing.ParserUtil.pointsEqual;
 
-public class Way implements KDItem, Serializable, ProgressItem {
+public class Way implements KDItem, Serializable {
     @Serial
     private static final long serialVersionUID = -3398048291995388679L;
 
     protected List<Node> nodes;
     protected float[] coords;
     protected long id;
-    protected String name;
+    protected byte[] name;
     protected Bound bound;
-    protected String informationText;
 
     public Way(long id) {
         this.id = id;
@@ -36,11 +35,10 @@ public class Way implements KDItem, Serializable, ProgressItem {
         name = null;
         coords = null;
         this.bound = new Bound();
-        informationText = "Generating Way ID: " + id;
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = StringDictionary.getByteChar(name);
     }
 
     public void addNodes(List<Node> nodeList) {
@@ -58,7 +56,7 @@ public class Way implements KDItem, Serializable, ProgressItem {
     }
 
     public String getName() {
-        return name;
+        return StringDictionary.getString(name);
     }
 
     @Override
@@ -201,15 +199,5 @@ public class Way implements KDItem, Serializable, ProgressItem {
         float epsilon = 1e-5f;
 
         return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
-
-    }
-
-    @Override
-    public String informationText() {
-        return informationText;
-    }
-
-    public void setInformationText(String text) {
-        informationText = text;
     }
 }

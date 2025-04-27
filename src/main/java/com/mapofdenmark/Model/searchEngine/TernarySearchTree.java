@@ -1,5 +1,8 @@
 package com.mapofdenmark.Model.searchEngine;
 
+import it.unimi.dsi.fastutil.bytes.ByteArrayList;
+import it.unimi.dsi.fastutil.bytes.ByteList;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -11,13 +14,13 @@ public class TernarySearchTree implements Serializable {
 
     private BaseTSTNode root;
 
-    public void insert(String word) {
-        if (word == null || word.isEmpty()) return;
+    public void insert(byte[] word) {
+        if (word.length == 0) return;
         root = insert(root, word, 0);
     }
 
-    private BaseTSTNode insert(BaseTSTNode node, String word, int index) {
-        char ch = word.charAt(index);
+    private BaseTSTNode insert(BaseTSTNode node, byte[] word, int index) {
+        byte ch = word[index];
         if (node == null) {
             node = new StandardTSTNode(ch);
         }
@@ -27,7 +30,7 @@ public class TernarySearchTree implements Serializable {
         } else if (ch > node.data) {
             node.right = insert(node.right, word, index);
         } else {
-            if (index + 1 < word.length()) {
+            if (index + 1 < word.length) {
                 node.equal = insert(node.equal, word, index + 1);
             } else {
                 if (!(node instanceof TerminalTSTNode)) {
@@ -40,7 +43,7 @@ public class TernarySearchTree implements Serializable {
         return node;
     }
 
-    private BaseTSTNode replaceWithTerminal(BaseTSTNode node, String token) {
+    private BaseTSTNode replaceWithTerminal(BaseTSTNode node, byte[] token) {
         TerminalTSTNode terminalNode = new TerminalTSTNode(node.data, token);
         terminalNode.left = node.left;
         terminalNode.equal = node.equal;
@@ -48,7 +51,7 @@ public class TernarySearchTree implements Serializable {
         return terminalNode;
     }
 
-    public String get(String word) {
+    public byte[] get(String word) {
         BaseTSTNode node = searchNode(root, word, 0);
         if (node instanceof TerminalTSTNode) {
             return ((TerminalTSTNode) node).token;
@@ -71,9 +74,10 @@ public class TernarySearchTree implements Serializable {
         }
     }
 
-    public List<String> autocomplete(String prefix, int limit) {
-        List<String> suggestions = new ArrayList<>();
-        if (prefix == null || prefix.isEmpty()) {
+    public List<byte[]> autocomplete(byte[] prefix, int limit) {
+
+        List<byte[]> suggestions = new ArrayList<>();
+        if (prefix == null || prefix.length == 0) {
             return suggestions;
         }
         BaseTSTNode prefixNode = getPrefixNode(root, prefix, 0);
@@ -86,38 +90,38 @@ public class TernarySearchTree implements Serializable {
                 return suggestions;
             }
         }
-        collect(prefixNode.equal, new StringBuilder(prefix), suggestions, limit);
+        collect(prefixNode.equal, new ByteArrayList(), suggestions, limit);
         return suggestions;
     }
 
-    private BaseTSTNode getPrefixNode(BaseTSTNode node, String prefix, int index) {
+    private BaseTSTNode getPrefixNode(BaseTSTNode node, byte[] prefix, int index) {
         if (node == null) return null;
-        char ch = prefix.charAt(index);
+        byte ch = prefix[index];
         if (ch < node.data) {
             return getPrefixNode(node.left, prefix, index);
         } else if (ch > node.data) {
             return getPrefixNode(node.right, prefix, index);
         } else {
-            if (index == prefix.length() - 1) {
+            if (index == prefix.length - 1) {
                 return node;
             }
             return getPrefixNode(node.equal, prefix, index + 1);
         }
     }
 
-    private void collect(BaseTSTNode node, StringBuilder prefix, List<String> suggestions, int limit) {
+    private void collect(BaseTSTNode node, ByteList prefix, List<byte[]> suggestions, int limit) {
         if (node == null || suggestions.size() >= limit) return;
         collect(node.left, prefix, suggestions, limit);
-        prefix.append(node.data);
+        prefix.add(node.data);
         if (node instanceof TerminalTSTNode) {
             suggestions.add(((TerminalTSTNode) node).token);
             if (suggestions.size() >= limit) {
-                prefix.deleteCharAt(prefix.length() - 1);
+                prefix.removeLast();
                 return;
             }
         }
         collect(node.equal, prefix, suggestions, limit);
-        prefix.deleteCharAt(prefix.length() - 1);
+        prefix.removeLast();
         collect(node.right, prefix, suggestions, limit);
     }
 }
