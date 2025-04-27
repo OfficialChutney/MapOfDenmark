@@ -7,8 +7,6 @@ import java.util.Arrays;
 
 public class ByteArrayStrategy implements Hash.Strategy<byte[]>, Serializable {
 
-    private static final long serialVersionUID = -3820720795947683801L;
-
     @Override
     public int hashCode(byte[] data) {
         return Arrays.hashCode(data);

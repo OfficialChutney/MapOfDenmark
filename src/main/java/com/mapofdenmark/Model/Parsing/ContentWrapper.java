@@ -5,6 +5,10 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
+import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
+import it.unimi.dsi.fastutil.bytes.Byte2CharOpenHashMap;
+import it.unimi.dsi.fastutil.chars.Char2ByteMap;
+import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -16,6 +20,9 @@ public class ContentWrapper implements Serializable {
     private volatile Bound bound;
     private volatile InvertedIndexWithTST invertedIndexWithTST;
     private volatile Graph graph;
+    private Byte2CharMap reverseAlphabet;
+    private Char2ByteMap alphabet;
+
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -47,5 +54,21 @@ public class ContentWrapper implements Serializable {
 
     public void setGraph(Graph graph) {
         this.graph = graph;
+    }
+
+    public void setReverseAlphabet(Byte2CharMap reverseAlphabet) {
+        this.reverseAlphabet = reverseAlphabet;
+    }
+
+    public void setAlphabet(Char2ByteMap alphabet) {
+        this.alphabet = alphabet;
+    }
+
+    public Byte2CharMap getReverseAlphabet() {
+        return reverseAlphabet;
+    }
+
+    public Char2ByteMap getAlphabet() {
+        return alphabet;
     }
 }

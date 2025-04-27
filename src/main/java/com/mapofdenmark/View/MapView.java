@@ -3,6 +3,7 @@ package com.mapofdenmark.View;
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.BiPathFinder;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.Pathfinder;
 import com.mapofdenmark.Model.Graph.TransportOption;

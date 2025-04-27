@@ -3,15 +3,13 @@ package com.mapofdenmark.Model;
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.BiPathFinder;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.Pathfinder;
 import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Parsing.ContentWrapper;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.OSMReader;
-import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.Model.Parsing.*;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.View.Controllers.LauncherController;
 import com.mapofdenmark.View.Controllers.LoadingController;
@@ -48,6 +46,8 @@ public class Model {
             addressMap = contentWrapper.getInvertedIndexMap();
             mapBound = contentWrapper.getBound();
             graph = contentWrapper.getGraph();
+            StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
+            StringDictionary.setAlphabet(contentWrapper.getAlphabet());
             controller.parsingDone();
         });
     }

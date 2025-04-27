@@ -167,6 +167,8 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(addressMap);
         contentWrapper.setGraph(graph);
+        contentWrapper.setAlphabet(StringDictionary.getAlphabet());
+        contentWrapper.setReverseAlphabet(StringDictionary.getReverseAlphabet());
 
         try {
             makeObjectFile(contentWrapper);

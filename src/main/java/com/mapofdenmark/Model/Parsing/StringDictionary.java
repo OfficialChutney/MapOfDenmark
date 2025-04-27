@@ -3,13 +3,15 @@ package com.mapofdenmark.Model.Parsing;
 import it.unimi.dsi.fastutil.bytes.Byte2CharArrayMap;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.bytes.Byte2CharOpenHashMap;
+import it.unimi.dsi.fastutil.chars.Char2ByteMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
 
+import java.io.Serializable;
 import java.util.*;
 
 public class StringDictionary {
-    private static final Char2ByteOpenHashMap alphabet = new Char2ByteOpenHashMap();
-    private static final Byte2CharMap reverseAlphabet = new Byte2CharOpenHashMap();
+    private static Char2ByteMap alphabet = new Char2ByteOpenHashMap();
+    private static Byte2CharMap reverseAlphabet = new Byte2CharOpenHashMap();
 
     private static byte value = 1;
 
@@ -81,5 +83,23 @@ public class StringDictionary {
     public static int alphabetSize() {
         return alphabet.size();
     }
+
+    public static Char2ByteMap getAlphabet() {
+        return alphabet;
+    }
+
+    public static Byte2CharMap getReverseAlphabet() {
+        return reverseAlphabet;
+    }
+
+    public static void setAlphabet(Char2ByteMap alphabet) {
+        StringDictionary.alphabet = alphabet;
+    }
+    public static void setReverseAlphabet(Byte2CharMap reverseAlphabet) {
+        StringDictionary.reverseAlphabet = reverseAlphabet;
+    }
+
+
+
 
 }
