@@ -45,7 +45,7 @@ public class Controller {
 
     private void initializeZoom(MapView mapView) {
         mapView.getMapCanvas().setOnScroll(e -> {
-            double zoomFactor = (e.getDeltaY() > 0) ? 1.1 : 0.9;
+            double zoomFactor = (e.getDeltaY() > 0) ? 1.05 : 0.95;
             Point2D sceneCoords = mapView.getMapCanvas().localToScene(e.getX(), e.getY());
             mapView.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });

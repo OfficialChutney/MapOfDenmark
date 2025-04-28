@@ -10,6 +10,7 @@ import java.awt.*;
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
+import java.lang.annotation.ElementType;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -119,11 +120,11 @@ public class Way implements KDItem, Serializable, ProgressItem {
     }
 
 
-    public void draw(GraphicsContext gc, Bound bound, Color color) {
-        draw(gc, bound, color, 1);
+    public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType) {
+        draw(gc, bound, elementType, 1);
     }
 
-    public void draw(GraphicsContext gc, Bound bound, Color color, int skipInterval) {
+    public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
         if (skipInterval < 1) {
             skipInterval = 1;
         }
@@ -145,14 +146,15 @@ public class Way implements KDItem, Serializable, ProgressItem {
         float xOnMap = (float) ((bound.getMaxLon() - coords[0]) * scale + offsetX);
         float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
-        if (!pointsEqual(getFirstNode(), getLastNode())) {
-            gc.setStroke(color);
+        if (!pointsEqual(getFirstNode(), getLastNode()) || elementType == ElementTypes.HIGHWAY_PATH || elementType == ElementTypes.HIGHWAY_TRACK) {
+            gc.setStroke(elementType.color);
             gc.moveTo(xOnMap, yOnMap);
 
             // Draw the rest of the nodes with skipping
             for (int i = 1; i < numOfNodes(); i++) {
                 // Skip nodes according to skipInterval, but always include the last node
-                if (i == numOfNodes() - 1 || i % skipInterval == 0) {
+                int waySkipInterval = skipInterval == 1 ? 1 : skipInterval * 2;
+                if (i == numOfNodes() - 1 || i % (waySkipInterval) == 0) {
                     xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
                     yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
                     gc.lineTo(xOnMap, yOnMap);
@@ -160,7 +162,7 @@ public class Way implements KDItem, Serializable, ProgressItem {
             }
             gc.stroke();
         } else {
-            gc.setFill(color);
+            gc.setFill(elementType.color);
             gc.moveTo(xOnMap, yOnMap);
 
             // Draw the rest of the nodes with skipping for filled shapes
