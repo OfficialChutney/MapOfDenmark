@@ -293,7 +293,7 @@ public class MapView {
 
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        System.out.println(getZoomLevel(getCurrentZoom(totalZoomFactor)));
+        System.out.println("zoom level: "+getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
@@ -302,9 +302,11 @@ public class MapView {
 
             KDTree<Way> kdTree = model.getWayMap().get(elementType);
 
-            double baseWidth = 1 / Math.sqrt(trans.determinant()) * elementType.width;
-            double lineWidth = elementType.width >= 2 ? Math.max(baseWidth, 0.08) : baseWidth;
-            gc.setLineWidth(lineWidth);
+            double scaleFactor = 1 / Math.sqrt(trans.determinant());
+
+            double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
+
+            gc.setLineWidth(Math.max(elementType.width * scaleFactor, minPixelWidth));
 
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
@@ -312,12 +314,13 @@ public class MapView {
                 way.draw(gc, model.getMapBound(), elementType, nodeDecimationInterval);
             }
 
-            if (route != null) {
-                for (Road road : route) {
-                    road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
-                }
-            }
+        }
 
+        if (route != null) {
+            for (Road road : route) {
+                gc.setLineWidth(1/Math.sqrt(trans.determinant()) * 2);
+                road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
+            }
         }
 
         if (showPins) {
@@ -328,6 +331,19 @@ public class MapView {
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), controller.getMapCanvas().getWidth());
 
     }
+
+    public double getPixelsPerMeter() {
+        Bound currentBounds = getCurrentBound();
+
+        double widthMeters = DistanceUtil.distance(
+                currentBounds.getMinLat(), currentBounds.getMinLon(),
+                currentBounds.getMinLat(), currentBounds.getMaxLon()
+        );
+
+        // Calculate pixels per meter
+        return controller.getMapCanvas().getWidth() / (widthMeters * 1000);
+    }
+
 
     public void pan(double dx, double dy) {
         trans.prependTranslation(dx, dy);
@@ -371,7 +387,6 @@ public class MapView {
 
         return screenBound;
     }
-
 
     public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
         // Convert from view coordinates to base canvas coordinates
@@ -478,7 +493,7 @@ public class MapView {
             return;
         }
 
-        if(transportOption == null) {
+        if (transportOption == null) {
             transportOption = TransportOption.CAR;
         }
         System.out.println(transportOption.name());

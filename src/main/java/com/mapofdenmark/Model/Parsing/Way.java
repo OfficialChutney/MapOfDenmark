@@ -146,14 +146,12 @@ public class Way implements KDItem, Serializable, ProgressItem {
         float xOnMap = (float) ((bound.getMaxLon() - coords[0]) * scale + offsetX);
         float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
-        if (!pointsEqual(getFirstNode(), getLastNode()) || elementType == ElementTypes.HIGHWAY_PATH || elementType == ElementTypes.HIGHWAY_TRACK) {
+        if (!pointsEqual(getFirstNode(), getLastNode()) || elementType == ElementTypes.HIGHWAY_PATH || elementType == ElementTypes.HIGHWAY_TRACK || elementType == ElementTypes.HIGHWAY_PRIMARY) {
             gc.setStroke(elementType.color);
             gc.moveTo(xOnMap, yOnMap);
 
-            // Draw the rest of the nodes with skipping
             for (int i = 1; i < numOfNodes(); i++) {
-                // Skip nodes according to skipInterval, but always include the last node
-                int waySkipInterval = skipInterval == 1 ? 1 : skipInterval * 2;
+                int waySkipInterval = skipInterval == 1 ? 1 : (int) (skipInterval * 1.5);
                 if (i == numOfNodes() - 1 || i % (waySkipInterval) == 0) {
                     xOnMap = (float) ((bound.getMaxLon() - coords[i * 2]) * scale + offsetX);
                     yOnMap = (float) ((coords[i * 2 + 1] - bound.getMinLat()) * scale + offsetY);
