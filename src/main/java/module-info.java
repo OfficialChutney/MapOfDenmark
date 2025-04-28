@@ -9,7 +9,6 @@ module com.mapofdenmark {
     requires java.sql;
     requires it.unimi.dsi.fastutil;
 
-
     opens com.mapofdenmark to javafx.fxml;
     exports com.mapofdenmark;
     exports com.mapofdenmark.Model;

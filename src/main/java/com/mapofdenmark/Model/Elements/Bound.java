@@ -56,20 +56,4 @@ public class Bound implements Serializable {
                 '}';
     }
 
-    public Point2D.Float getRightTop() {
-        return new Point2D.Float(maxLon, maxLat);
-    }
-
-    public Point2D.Float getRightBottom() {
-        return new Point2D.Float(maxLon, minLat);
-    }
-
-    public Point2D.Float getLeftTop() {
-        return new Point2D.Float(minLon, maxLat);
-
-    }
-
-    public Point2D.Float getLeftBottom() {
-        return new Point2D.Float(minLon, minLat);
-    }
 }
