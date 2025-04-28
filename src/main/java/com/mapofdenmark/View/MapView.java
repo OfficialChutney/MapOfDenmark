@@ -162,7 +162,7 @@ public class MapView {
             });
 
             // Hover label setup for displaying nearest road name
-            hoverTimer = new PauseTransition(Duration.seconds(2));
+            hoverTimer = new PauseTransition(Duration.seconds(1));
             fadeIn = new FadeTransition(Duration.millis(300), controller.getHoverInfoLabel());
             fadeIn.setFromValue(0);
             fadeIn.setToValue(1);
@@ -245,7 +245,7 @@ public class MapView {
         gc.fillRect(0, 0, c.getWidth(), c.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        System.out.println("zoom level: "+getZoomLevel(getCurrentZoom(totalZoomFactor)));
+        System.out.println("zoom level: " + getZoomLevel(getCurrentZoom(totalZoomFactor)));
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
@@ -270,7 +270,7 @@ public class MapView {
 
         if (route != null) {
             for (Road road : route) {
-                gc.setLineWidth(1/Math.sqrt(trans.determinant()) * 2);
+                gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * 2);
                 road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
             }
         }
