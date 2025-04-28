@@ -39,7 +39,6 @@ dependencies {
     implementation('org.controlsfx:controlsfx:11.1.2')
     implementation('it.unimi.dsi:fastutil:8.5.13')
 
-
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
 
@@ -70,5 +69,4 @@ processResources {
     exclude '**/*.obj'    // exclude all .obj files
     exclude '**/*.osm'    // exclude all .obj files
     exclude '**/*.zip'    // exclude all .obj files
-
 }

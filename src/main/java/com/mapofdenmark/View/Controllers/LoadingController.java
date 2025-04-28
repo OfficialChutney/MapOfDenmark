@@ -2,7 +2,6 @@ package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.Relation;
@@ -51,16 +50,16 @@ public class LoadingController {
     private Text progressInformationText;
 
     private int updateCount;
-    private double kdTreeOffset;
+    private double offset;
     private double progress;
     private double scaling;
 
     public LoadingController() {
         numOfDots = 0;
         updateCount = 0;
-        kdTreeOffset = 0;
+        offset = 0;
         progress = 0;
-        scaling = 0.8;
+        scaling = 0.45;
     }
 
     public void setScaling(double scaling) {
@@ -69,9 +68,20 @@ public class LoadingController {
 
     public void updateKDOffset() {
         int steps = ElementTypes.values().length;
-        kdTreeOffset += 0.2 / steps;
+        offset += 0.15 / steps;
         updateProgressBar(progress);
     }
+    public void updateGraphOffset(int steps) {
+        offset += 0.35 / steps;
+        updateProgressBar(progress);
+    }
+
+    public void updateAddressOffset() {
+        offset += 0.05;
+        updateProgressBar(progress);
+    }
+
+
 
     public void updateProgressBar(double progress) {
         numOfDots++;
@@ -80,12 +90,15 @@ public class LoadingController {
         for (int i = 0; i < numOfDots; i++) {
             builder.append(".");
         }
-        loadingText.setText(builder.toString());
         this.progress = progress;
         double scaledProgress = (progress * scaling);
-        double totalProgress = Math.min(scaledProgress + kdTreeOffset, 1.0);
-        progressBar.setProgress(totalProgress);
-        procentageText.setText((int) (totalProgress * 100) + "%");
+        double totalProgress = Math.min(scaledProgress + offset, 1.0);
+
+        Platform.runLater(() -> {
+            loadingText.setText(builder.toString());
+            progressBar.setProgress(totalProgress);
+            procentageText.setText((int) (totalProgress * 100) + "%");
+        });
     }
 
 
@@ -104,7 +117,7 @@ public class LoadingController {
         if(o instanceof Bound b) {
             updateInfoText("Creating Bound Max Lon: " + (b.getMaxLon()/-0.56) + ", Max Lat: " + -b.getMaxLat() + ", Min Lon: " + (b.getMinLon()/-0.56) + " Min Lat: " + -b.getMinLat(), forceUpdate);
         } else if (o instanceof Node n) {
-            updateInfoText("Generating NODE ID: " + n.getID() + "; LON: " + n.x/-0.56 + "; LAT: " + -n.y, forceUpdate);
+            updateInfoText("Generating Node ID: " + n.getID() + "; LON: " + String.format("%.7f", n.x/-0.56) + "; LAT: " + String.format("%.7f",-n.y), forceUpdate);
         } else if (o instanceof Relation r) {
             updateInfoText("Generating RELATION ID: " + r.getID(), forceUpdate);
 
@@ -113,10 +126,6 @@ public class LoadingController {
         } else if(o instanceof Address a) {
             updateInfoText("Generating address: " + a, forceUpdate);
         }
-    }
-
-    public void updateInfotext(KDTree<?> tree, ElementTypes type, boolean forceUpdate) {
-        updateInfoText("Generating KDTree type: " + type, forceUpdate);
     }
 
 

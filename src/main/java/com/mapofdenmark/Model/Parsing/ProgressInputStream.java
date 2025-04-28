@@ -22,9 +22,9 @@ public class ProgressInputStream extends BufferedInputStream {
      * @param in the underlying input stream, or {@code null} if
      *           this instance is to be created without an underlying stream.
      */
-    protected ProgressInputStream(FileInputStream in, LoadingController lc) throws IOException {
+    protected ProgressInputStream(InputStream in, long totalBytes, LoadingController lc) throws IOException {
         super(in, BUFFER_SIZE);
-        totalBytes = in.getChannel().size();
+        this.totalBytes = totalBytes;
         this.lc = lc;
     }
 

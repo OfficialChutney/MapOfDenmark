@@ -84,8 +84,8 @@ public class OSMParser extends OSMContentHandler {
 
     @Override
     public void endDocument() throws SAXException {
+        System.out.println("Parsing took: " + (timeStart - System.currentTimeMillis()));
         lc.updateInfoText("Parsing ended", true);
-        System.out.println("Size of alphabet" + StringDictionary.alphabetSize());
 
         clearValues();
 
@@ -97,6 +97,8 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
         }
+
+
         lc.updateInfoText("Adding missing coastlines to map.", true);
         for (Way way : coastlines) {
             if (way.getFirstNode() == way.getLastNode()) {
@@ -104,7 +106,13 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        timeStart = System.currentTimeMillis();
+
         List<Address> addresses = clean();
+
+        System.out.println("Clean took: " + (timeStart - System.currentTimeMillis()));
+
+        timeStart = System.currentTimeMillis();
 
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
@@ -134,6 +142,11 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        System.out.println("KDTree took: " + (timeStart - System.currentTimeMillis()));
+
+
+        timeStart = System.currentTimeMillis();
+
 
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
@@ -141,9 +154,17 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        System.out.println("First Purge took: " + (timeStart - System.currentTimeMillis()));
+
         System.gc();
 
-        Graph graph = graphHandler.constructGraph(highways);
+        timeStart = System.currentTimeMillis();
+
+        Graph graph = graphHandler.constructGraph(highways, lc);
+
+        System.out.println("Graph Construction took: " + (timeStart - System.currentTimeMillis()));
+        timeStart = System.currentTimeMillis();
+
         graph.nodesToCoords();
 
         for (ElementTypes values : ElementTypes.values()) {
@@ -152,9 +173,16 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
+        System.out.println("Second purge took: " + (timeStart - System.currentTimeMillis()));
+
+
         System.gc();
 
-        InvertedIndexWithTST addressMap = new InvertedIndexWithTST(addresses);
+        timeStart = System.currentTimeMillis();
+
+
+        InvertedIndexWithTST addressMap = new InvertedIndexWithTST(addresses, lc);
+        System.out.println("Creating addresses took: " + (timeStart - System.currentTimeMillis()));
 
         enumMap = null;
 
@@ -384,7 +412,6 @@ public class OSMParser extends OSMContentHandler {
             enumMap.get(elementType).add(currentRelation);
         }
     }
-
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
         if (currentWay != null && node != null) {

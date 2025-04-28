@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.GraphADT.RoadTagInfo;
 import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.View.Controllers.LoadingController;
 
 import java.util.*;
 
@@ -16,10 +17,11 @@ public class GraphHandler {
         roadInfo = new HashMap<>();
     }
 
-    public Graph constructGraph(List<Way> highways) {
+    public Graph constructGraph(List<Way> highways, LoadingController lc) {
         Graph graph = new Graph();
         intersections = new HashMap<>();
         List<Road> roads = new ArrayList<>();
+        lc.updateInfoText("Creating Pathfinding graph...", true);
 
         for (Way way : highways) {
             RoadTagInfo rti = roadInfo.get(way.getID());
@@ -75,6 +77,7 @@ public class GraphHandler {
 
                 startIdx = endIdx;
             }
+            lc.updateGraphOffset(highways.size());
         }
 
         graph.setTree(roads);

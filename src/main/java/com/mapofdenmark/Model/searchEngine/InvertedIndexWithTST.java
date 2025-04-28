@@ -2,6 +2,7 @@ package com.mapofdenmark.Model.searchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Parsing.StringDictionary;
+import com.mapofdenmark.View.Controllers.LoadingController;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import java.io.Serial;
@@ -15,13 +16,15 @@ public class InvertedIndexWithTST implements Serializable {
     private Object2ObjectOpenCustomHashMap<byte[], Set<Address>> tokenMap;
     private TernarySearchTree tst;
 
-    public InvertedIndexWithTST(List<Address> addresses) {
+    public InvertedIndexWithTST(List<Address> addresses, LoadingController lc) {
         tokenMap = new Object2ObjectOpenCustomHashMap<>(new ByteArrayStrategy());
         tst = new TernarySearchTree();
-
+        lc.updateInfoText("Adding addresses...", true);
         for (Address address: addresses) {
             addAddress(address);
         }
+        lc.updateAddressOffset();
+
     }
 
     public void addAddress(Address address) {
