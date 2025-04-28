@@ -100,12 +100,26 @@ public class StringDictionary {
     }
 
     public static String capitalize(String str) {
-
-        if(str == null) {
+        if (str == null) {
             return "No Road found.";
         }
 
-        return str.substring(0, 1).toUpperCase() + str.substring(1);
+        StringBuilder sb = new StringBuilder(str.length());
+        boolean capitalizeNext = true;
+
+        for (int i = 0; i < str.length(); i++) {
+            char c = str.charAt(i);
+
+            if (capitalizeNext && Character.isLetter(c)) {
+                sb.append(Character.toUpperCase(c));
+            } else {
+                sb.append(c);
+            }
+
+            capitalizeNext = (c == ' ' || c == ',' || c == '.');
+        }
+
+        return sb.toString();
     }
 
 
