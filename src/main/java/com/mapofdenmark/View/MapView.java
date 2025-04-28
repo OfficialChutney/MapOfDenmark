@@ -482,8 +482,8 @@ public class MapView {
             transportOption = TransportOption.CAR;
         }
         System.out.println(transportOption.name());
-
         Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
+        System.out.println("Calling drawRoute");
         drawRoute(pathfinder.pathTo());
     }
 
@@ -491,11 +491,9 @@ public class MapView {
         route = iterator;
         if (route == null) {
             System.out.println("No route found");
-        }
+        } else System.out.println("Route found");
         redraw();
     }
-
-
 }
 
 

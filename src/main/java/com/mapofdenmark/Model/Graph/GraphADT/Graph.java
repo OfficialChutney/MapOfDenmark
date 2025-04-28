@@ -15,18 +15,20 @@ public class Graph implements Serializable {
 
     private int V; // Number of vertices
     private int E; // Number of edges
-    private List<Bag<Road>> adj;
+    private List<Bag<Road>> adj, adjBack;
     private KDTree<Road> highways;
 
     public Graph() {
         this.V = 0;
         this.E = 0;
         adj = new ArrayList<>();
+        adjBack = new ArrayList<>();
     }
 
     private void ensureVertexExists(int v) {
         while (v >= adj.size()) {
             adj.add(new Bag<>());
+            adjBack.add(new Bag<>());
             V++;
         }
     }
@@ -39,7 +41,16 @@ public class Graph implements Serializable {
         ensureVertexExists(w);
 
         adj.get(v).add(e);
+        addReverseEdge(e);
         E++;
+    }
+
+    public void addReverseEdge(Road e) {
+        int v = e.to();
+        int w = e.from();
+        ensureVertexExists(v);
+        ensureVertexExists(w);
+        adjBack.get(v).add(e);
     }
 
     public Iterable<Road> adj(int v) {
@@ -47,6 +58,13 @@ public class Graph implements Serializable {
             throw new IllegalArgumentException("vertex " + v + " does not exist");
         }
         return adj.get(v);
+    }
+
+    public Iterable<Road> adjBack(int v) {
+        if (v < 0 || v >= adjBack.size()) {
+            throw new IllegalArgumentException("vertex " + v + " does not exist");
+        }
+        return adjBack.get(v);
     }
 
     public Iterable<Road> edges() {
