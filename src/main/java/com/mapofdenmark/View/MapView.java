@@ -27,6 +27,11 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+
+
+import javafx.scene.Scene;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
@@ -240,19 +245,47 @@ public class MapView {
         gc.fillRect(0, 0, c.getWidth(), c.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        int zoomLevel = getZoomLevel(getCurrentZoom(totalZoomFactor));
-        for (ElementTypes type : ElementTypes.values()) {
-            if (type.layer > zoomLevel) continue;
-            KDTree<Way> tree = model.getWayMap().get(type);
-            if (tree == null) continue;
-            double baseWidth = 1 / Math.sqrt(trans.determinant()) * type.width;
-            gc.setLineWidth(type.width >= 2 ? Math.max(baseWidth, 0.08) : baseWidth);
-            List<Way> ways = tree.rangeSearch(getCurrentBound());
-            for (Way w : ways) w.draw(gc, model.getMapBound(), type, nodeDecimationInterval);
+        System.out.println("zoom level: "+getZoomLevel(getCurrentZoom(totalZoomFactor)));
+
+        for (ElementTypes elementType : ElementTypes.values()) {
+
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
+
+            KDTree<Way> kdTree = model.getWayMap().get(elementType);
+
+            double scaleFactor = 1 / Math.sqrt(trans.determinant());
+
+            double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
+
+            gc.setLineWidth(Math.max(elementType.width * scaleFactor, minPixelWidth));
+
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+            for (Way way : visibleWays) {
+                way.draw(gc, model.getMapBound(), elementType, nodeDecimationInterval);
+            }
+
         }
-        if (route != null) for (Road r : route) r.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
-        if (showPins) for (Pin p : pinList) p.drawPin();
-        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), c.getWidth());
+
+        if (route != null) {
+            for (Road road : route) {
+                gc.setLineWidth(1/Math.sqrt(trans.determinant()) * 2);
+                road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
+            }
+        }
+    }
+
+    public double getPixelsPerMeter() {
+        Bound currentBounds = getCurrentBound();
+
+        double widthMeters = DistanceUtil.distance(
+                currentBounds.getMinLat(), currentBounds.getMinLon(),
+                currentBounds.getMinLat(), currentBounds.getMaxLon()
+        );
+
+        // Calculate pixels per meter
+        return controller.getMapCanvas().getWidth() / (widthMeters * 1000);
     }
 
     /**
