@@ -1,34 +1,34 @@
 package com.mapofdenmark.View;
+
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-
 import java.awt.geom.Point2D;
 
 /**
- * Repræsenterer en pin på vores Map of Denmark.
- * Hver pin har en geografisk placering og vises med en bestemt farve.
+ * Represents a pin on the Map of Denmark.
+ * Each pin has a geographic location and is drawn with a specific color.
  */
 public class Pin {
 
-    /** Farven på pinnen. */
+    /** The color used to draw this pin. */
     private Color pinColor;
 
-    /** Den geografiske placering af pinnen (bredde- og længdegrad). */
+    /** Geographic location of the pin (longitude, latitude). */
     Point2D.Float geoLocation;
 
-    /** GraphicsContext som pinnen tegnes på. */
+    /** GraphicsContext where the pin is drawn. */
     GraphicsContext gc;
 
-    /** MapView. */
+    /** Reference to the MapView for coordinate transformations. */
     MapView mapView;
 
     /**
-     * Opretter en ny pin med en given farve, placering og visningskontekst.
+     * Constructs a new pin with the given properties.
      *
-     * @param pinColor  farven på pinnen.
-     * @param location  geografisk placering af pinnen.
-     * @param gc        grafisk kontekst, som pinnen tegnes på.
-     * @param mapView   MapView.
+     * @param pinColor the color of the pin
+     * @param location geographic location of the pin
+     * @param gc graphics context where the pin will be drawn
+     * @param mapView the MapView instance for coordinate mapping
      */
     Pin(Color pinColor, Point2D.Float location, GraphicsContext gc, MapView mapView) {
         this.gc = gc;
@@ -39,47 +39,46 @@ public class Pin {
     }
 
     /**
-     * Tegner pinnen på kortet med dynamisk skalering baseret på zoom-niveauet.
+     * Draws the pin on the map, scaling its size based on the current zoom level.
      */
     public void drawPin() {
         Point2D.Float base = mapView.geoLocationToCanvas(geoLocation);
-
         float x = base.x;
         float y = base.y;
 
-        // Dynamisk skalering baseret på zoom-niveauet
+        // Dynamic scaling based on zoom
         float baseRadius = 6;
-        float baseLinjeBredde = 2.5f;
+        float baseLineWidth = 2.5f;
         float zoomFactor = (float) mapView.getTotalZoomFactor();
 
         float radius = baseRadius / zoomFactor;
         if (radius > 14) radius = 14;
 
-        float linjeBredde = baseLinjeBredde / zoomFactor;
-        if (linjeBredde > 6) linjeBredde = 6;
+        float lineWidth = baseLineWidth / zoomFactor;
+        if (lineWidth > 6) lineWidth = 6;
 
         float stemHeight = radius * 4;
         float centerY = y - stemHeight - radius;
 
-        // Tegn cirklen
+        // Draw the circle
         Color originalFill = (Color) gc.getFill();
         gc.setFill(pinColor);
         gc.setStroke(Color.BLACK);
-        gc.setLineWidth(linjeBredde);
+        gc.setLineWidth(lineWidth);
         gc.fillOval(x - radius, centerY - radius, radius * 2, radius * 2);
         gc.strokeOval(x - radius, centerY - radius, radius * 2, radius * 2);
         gc.setFill(originalFill);
 
-        // Tegn linjen (stammen)
+        // Draw the stem line
         gc.setStroke(Color.BLACK);
-        gc.setLineWidth(linjeBredde);
+        gc.setLineWidth(lineWidth);
         gc.strokeLine(x, y, x, y - stemHeight);
     }
 
     /**
-     * Returnerer farven på pinnen.
+     * Returns the color of this pin.
      *
-     * @return pinColor pin'ens farve.
+     * @return the pin's color
      */
     public Color getPinColor() {
         return pinColor;
