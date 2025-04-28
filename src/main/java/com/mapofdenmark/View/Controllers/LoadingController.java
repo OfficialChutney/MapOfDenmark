@@ -1,7 +1,12 @@
 package com.mapofdenmark.View.Controllers;
 
+import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.ProgressItem;
+import com.mapofdenmark.Model.Parsing.Node;
+import com.mapofdenmark.Model.Parsing.Relation;
+import com.mapofdenmark.Model.Parsing.Way;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ProgressBar;
@@ -10,10 +15,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-import javafx.scene.web.WebEngine;
-import javafx.scene.web.WebView;
-
-import java.net.URL;
 
 public class LoadingController {
 
@@ -87,9 +88,6 @@ public class LoadingController {
         procentageText.setText((int) (totalProgress * 100) + "%");
     }
 
-    public void updateInfoText(ProgressItem item) {
-        updateInfoText(item.informationText(), false);
-    }
 
     public void updateInfoText(String text, boolean forceUpdate) {
 
@@ -100,5 +98,27 @@ public class LoadingController {
         }
         updateCount++;
     }
+
+
+    public void updateInfoText(Object o, boolean forceUpdate) {
+        if(o instanceof Bound b) {
+            updateInfoText("Creating Bound Max Lon: " + (b.getMaxLon()/-0.56) + ", Max Lat: " + -b.getMaxLat() + ", Min Lon: " + (b.getMinLon()/-0.56) + " Min Lat: " + -b.getMinLat(), forceUpdate);
+        } else if (o instanceof Node n) {
+            updateInfoText("Generating NODE ID: " + n.getID() + "; LON: " + n.x/-0.56 + "; LAT: " + -n.y, forceUpdate);
+        } else if (o instanceof Relation r) {
+            updateInfoText("Generating RELATION ID: " + r.getID(), forceUpdate);
+
+        } else if (o instanceof Way w) {
+            updateInfoText("Generating WAY ID: " + w.getID(), forceUpdate);
+        } else if(o instanceof Address a) {
+            updateInfoText("Generating address: " + a, forceUpdate);
+        }
+    }
+
+    public void updateInfotext(KDTree<?> tree, ElementTypes type, boolean forceUpdate) {
+        updateInfoText("Generating KDTree type: " + type, forceUpdate);
+    }
+
+
 
 }

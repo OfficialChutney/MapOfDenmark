@@ -1,6 +1,8 @@
 package com.mapofdenmark.Model.searchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Parsing.StringDictionary;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -10,47 +12,50 @@ public class InvertedIndexWithTST implements Serializable {
     @Serial
     private static final long serialVersionUID = 3820720795947683801L;
 
-    private Map<String, Set<Address>> tokenMap;
+    private Object2ObjectOpenCustomHashMap<byte[], Set<Address>> tokenMap;
     private TernarySearchTree tst;
 
-    public InvertedIndexWithTST() {
-        tokenMap = new HashMap<>();
+    public InvertedIndexWithTST(List<Address> addresses) {
+        tokenMap = new Object2ObjectOpenCustomHashMap<>(new ByteArrayStrategy());
         tst = new TernarySearchTree();
-    }
 
-    public void addAddress(Address address) {
-        Set<String> tokens = tokenize(address);
-        for (String token : tokens) {
-            String lowerToken = token.toLowerCase();
-            tokenMap.computeIfAbsent(lowerToken, k -> new HashSet<>()).add(address);
-            tst.insert(lowerToken);
+        for (Address address: addresses) {
+            addAddress(address);
         }
     }
 
-    private Set<String> tokenize(Address address) {
-           Set<String> tokens = new HashSet<>();
+    public void addAddress(Address address) {
+        Set<byte[]> tokens = tokenize(address);
+        for (byte[] token : tokens) {
+            tokenMap.computeIfAbsent(token, k -> new HashSet<>()).add(address);
+            tst.insert(token);
+        }
+    }
+
+    private Set<byte[]> tokenize(Address address) {
+           Set<byte[]> tokens = new HashSet<>();
            if (address.getCity() != null) {
-               tokens.addAll(Arrays.asList(address.getCity().split("\\s+")));
+               tokens.addAll(StringDictionary.split(address.getCity()));
            }
            if (address.getStreet() != null) {
-               tokens.addAll(Arrays.asList(address.getStreet().split("\\s+")));
+               tokens.addAll(StringDictionary.split(address.getStreet()));
            }
            if (address.getHouseNumber() != null) {
-               tokens.add(address.getHouseNumber());
+               tokens.addAll(StringDictionary.split(address.getHouseNumber()));
            }
            if (address.getPostalCode() != null) {
-               tokens.add(address.getPostalCode());
+               tokens.addAll(StringDictionary.split(address.getPostalCode()));
            }
 
         return tokens;
     }
 
     public Set<Address> get(String query) {
-        String[] queryTokens = query.split("\\s+");
+        List<byte[]> queryTokens = StringDictionary.split(query);
         Set<Address> result = null;
 
-        for (String token : queryTokens) {
-            Set<Address> addressesForToken = tokenMap.get(token.toLowerCase());
+        for (byte[] token : queryTokens) {
+            Set<Address> addressesForToken = tokenMap.get(token);
             if (addressesForToken == null) {
                 return Collections.emptySet();
             }
@@ -67,14 +72,14 @@ public class InvertedIndexWithTST implements Serializable {
     }
 
     public List<Address> autoCompleteSearch(String query, int maxSuggestions) {
-        String[] queryTokens = query.split("\\s+");
+        List<byte[]> queryTokens = StringDictionary.split(query);
         Set<Address> resultSet = null;
 
-        for (String token : queryTokens) {
-            List<String> completedTokens = tst.autocomplete(token.toLowerCase(), 5000);
+        for (byte[] token : queryTokens) {
+            List<byte[]> completedTokens = tst.autocomplete(token, 5000);
 
             Set<Address> addressesForToken = new HashSet<>();
-            for (String completedToken : completedTokens) {
+            for (byte[] completedToken : completedTokens) {
                 Set<Address> addresses = tokenMap.get(completedToken);
                 if (addresses != null) {
                     addressesForToken.addAll(addresses);

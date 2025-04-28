@@ -7,6 +7,7 @@ module com.mapofdenmark {
     requires javafx.graphics;
     requires javafx.swing;
     requires java.sql;
+    requires it.unimi.dsi.fastutil;
 
 
     opens com.mapofdenmark to javafx.fxml;

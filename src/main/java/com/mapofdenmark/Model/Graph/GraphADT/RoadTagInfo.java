@@ -19,15 +19,6 @@ public class RoadTagInfo implements Serializable {
         this.maxSpeed = maxSpeed;
     }
 
-    public RoadTagInfo(RoadTagInfo roadTagInfo, double length) {
-        this.car = roadTagInfo.isCar();
-        this.bike = roadTagInfo.isBike();
-        this.walk = roadTagInfo.isWalk();
-        this.forward = roadTagInfo.isForward();
-        this.backward = roadTagInfo.isBackward();
-        this.maxSpeed = roadTagInfo.getMaxSpeed();
-    }
-
     public boolean isCar() {
         return car;
     }

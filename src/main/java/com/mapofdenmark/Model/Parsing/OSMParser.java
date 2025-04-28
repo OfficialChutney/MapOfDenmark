@@ -26,7 +26,6 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
-    private InvertedIndexWithTST InvertedIndexMap;
     private Set<Way> coastlines;
     private boolean containsMoreThanRelation;
 
@@ -38,7 +37,7 @@ public class OSMParser extends OSMContentHandler {
     private Node currentNode;
     private Way currentWay;
     private Relation currentRelation;
-    String name;
+    private String name;
     private boolean isArea;
     private boolean forwardDirection;
     private boolean backwardDirection;
@@ -64,25 +63,15 @@ public class OSMParser extends OSMContentHandler {
         this.lc = lc;
     }
 
-    public void updateInfoText(ProgressItem item) {
-        updateInfoText(item.informationText());
-    }
-
-    public void updateInfoText(String text) {
-        lc.updateInfoText(text, false);
-    }
-
-
     @Override
     public void startDocument() throws SAXException {
-        updateInfoText("Parsing started");
+        lc.updateInfoText("Parsing started", true);
         timeStart = System.currentTimeMillis();
         nodeStorage = new NodeStorage();
-        ways = new HashMap<>();
-        relations = new HashMap<>();
+        ways = new HashMap<>(6264000, 1);
+        relations = new HashMap<>(40800,1);
         currentNodes = new LinkedList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
-        InvertedIndexMap = new InvertedIndexWithTST();
         coastlines = new HashSet<>();
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
@@ -96,9 +85,11 @@ public class OSMParser extends OSMContentHandler {
     @Override
     public void endDocument() throws SAXException {
         lc.updateInfoText("Parsing ended", true);
+        System.out.println("Size of alphabet" + StringDictionary.alphabetSize());
+
         clearValues();
 
-        updateInfoText("Removing duplicate coastlines.");
+        lc.updateInfoText("Removing duplicate coastlines.", true);
         for (ElementTypes type : ElementTypes.values()) {
             if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -113,7 +104,7 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        clean();
+        List<Address> addresses = clean();
 
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
 
@@ -126,8 +117,9 @@ public class OSMParser extends OSMContentHandler {
             Future<?> future = kdTreeExecutor.submit(() -> {
 
                 if (!items.isEmpty()) {
-                    KDtreemap.put(values, new KDNode<>(items, values.name()));
-                    lc.updateInfoText(KDtreemap.get(values).informationText(), true);
+                    lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                    KDTree<Way> kdtree = new KDNode<>(items);
+                    KDtreemap.put(values, kdtree);
                 }
             });
             kdTreeFutures.add(future);
@@ -142,28 +134,37 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        Graph graph = graphHandler.constructGraph(highways);
 
         for (ElementTypes values : ElementTypes.values()) {
             if (KDtreemap.get(values) != null) {
                 KDtreemap.get(values).nodesToCoords();
-                lc.updateInfoText(KDtreemap.get(values).informationText(), true);
             }
-
         }
 
-        graph.purgeToCoords();
+        System.gc();
 
+        Graph graph = graphHandler.constructGraph(highways);
+        graph.nodesToCoords();
 
+        for (ElementTypes values : ElementTypes.values()) {
+            if (KDtreemap.get(values) != null) {
+                KDtreemap.get(values).nodesToCoords(true);
+            }
+        }
+
+        System.gc();
+
+        InvertedIndexWithTST addressMap = new InvertedIndexWithTST(addresses);
 
         enumMap = null;
 
         ContentWrapper contentWrapper = new ContentWrapper();
-        System.out.println(mapBound);
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
-        contentWrapper.setInvertedIndexMap(InvertedIndexMap);
+        contentWrapper.setInvertedIndexMap(addressMap);
         contentWrapper.setGraph(graph);
+        contentWrapper.setAlphabet(StringDictionary.getAlphabet());
+        contentWrapper.setReverseAlphabet(StringDictionary.getReverseAlphabet());
 
         try {
             makeObjectFile(contentWrapper);
@@ -179,8 +180,8 @@ public class OSMParser extends OSMContentHandler {
 
     }
 
-    public void clean() {
-        nodeStorage.purgeReferences();
+    public List<Address> clean() {
+        List<Address> addresses = nodeStorage.purgeReferences();
         nodeStorage = null;
         relations.clear();
         relations = null;
@@ -189,13 +190,13 @@ public class OSMParser extends OSMContentHandler {
         ways.clear();
         ways = null;
         System.gc();
+        return addresses;
     }
 
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
         ObjectFileMaker objMaker = new ObjectFileMaker(contentWrapper, fileName);
         objMaker.start();
     }
-
 
 
     @Override
@@ -213,27 +214,26 @@ public class OSMParser extends OSMContentHandler {
                 mapBound.setLon(maxLonBound * lonFactor);
                 mapBound.setLat(-minLatBound);
                 mapBound.setLat(-maxLatBound);
-                updateInfoText(mapBound);
+                lc.updateInfoText(mapBound, true);
 
             }
             case "node" -> {
                 long id = Long.parseLong(atts.getValue("id"));
                 float lon = Float.parseFloat(atts.getValue("lon"));
                 float lat = Float.parseFloat(atts.getValue("lat"));
-                nodeStorage.addNode(id, lonFactor * lon, -lat);
-                currentNode = nodeStorage.get(id);
-                updateInfoText(currentNode);
+                currentNode = new Node(id, lonFactor * lon, -lat);
+                lc.updateInfoText(currentNode, false);
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
                 ways.put(currentWay.getID(), currentWay);
-                updateInfoText(currentWay);
+                lc.updateInfoText(currentWay, false);
 
             }
             case "relation" -> {
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
-                updateInfoText(currentRelation);
+                lc.updateInfoText(currentRelation, false);
             }
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
@@ -279,8 +279,8 @@ public class OSMParser extends OSMContentHandler {
                 }
             }
             case "tag" -> {
-                String key = atts.getValue("k").trim().intern();
-                String value = atts.getValue("v").trim().intern();
+                String key = atts.getValue("k").trim();
+                String value = atts.getValue("v").trim();
                 setTagInfo(key, value);
             }
         }
@@ -319,19 +319,24 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void formatItem() {
+        addNode();
         addNodesToCurrentElement();
         addToGraph();
         sortRelationIfNecessary();
         assignElementType();
         addElementToEnumMap();
-        updateAndIndexAddress();
         clearValues();
+    }
+
+    private void addNode() {
+        if(currentNode != null) {
+            nodeStorage.addNode(currentNode);
+        }
     }
 
     private void addToGraph() {
         if (isHighway && currentWay != null) {
-
-            graphHandler.addIntersections(currentNodes.size());
+            currentWay.setHighway(true);
 
             if (maxSpeed == 0) {
                 maxSpeed = getMaxSpeed(elementType);
@@ -354,10 +359,8 @@ public class OSMParser extends OSMContentHandler {
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
-                currentRelation.setInformationText("Sorting Multipolygon relation ID: " + currentRelation.getID() + ", Name: " + ((currentRelation.getName() == null) ? "no name" : currentRelation.getName()));
-                updateInfoText(currentRelation);
+                lc.updateInfoText("Sorting boundary relation of ID " + currentRelation.getID(), true);
                 currentRelation.sort();
-
             }
         }
     }
@@ -382,15 +385,6 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 
-    private void updateAndIndexAddress() {
-        if (currentAddress != null && currentNode != null) {
-            currentAddress.x = currentNode.x;
-            currentAddress.y = currentNode.y;
-            InvertedIndexMap.addAddress(currentAddress);
-            updateInfoText(currentAddress);
-        }
-    }
-
 
     public void updateBound(Point2D.Float node, Way way, Relation relation) {
         if (currentWay != null && node != null) {
@@ -409,8 +403,6 @@ public class OSMParser extends OSMContentHandler {
             if (relation != null) {
                 currentRelation.updateBound(relation);
             }
-
-
         }
     }
 
@@ -433,38 +425,43 @@ public class OSMParser extends OSMContentHandler {
             switch (key) {
                 case "addr:city" -> {
                     if (currentAddress == null) {
-                        currentAddress = new Address();
+                        currentAddress = new Address(currentNode);
+                        currentNode = currentAddress;
                     }
                     currentAddress.setCity(value);
 
                 }
                 case "addr:postcode" -> {
                     if (currentAddress == null) {
-                        currentAddress = new Address();
+                        currentAddress = new Address(currentNode);
+                        currentNode = currentAddress;
                     }
                     currentAddress.setPostalCode(value);
                 }
                 case "addr:housenumber" -> {
                     if (currentAddress == null) {
-                        currentAddress = new Address();
+                        currentAddress = new Address(currentNode);
+                        currentNode = currentAddress;
                     }
                     currentAddress.setHouseNumber(value);
                 }
                 case "addr:street" -> {
                     if (currentAddress == null) {
-                        currentAddress = new Address();
+                        currentAddress = new Address(currentNode);
+                        currentNode = currentAddress;
                     }
                     currentAddress.setStreet(value);
                 }
                 case "addr:municipality" -> {
                     if (currentAddress == null) {
-                        currentAddress = new Address();
+                        currentAddress = new Address(currentNode);
+                        currentNode = currentAddress;
                     }
                     if (currentAddress.getCity() == null) {
                         currentAddress.setCity(value);
                     }
                 }
-                case "name" -> name = value;
+//                case "name" -> name = value;
                 case "place" -> {
                     switch (value) {
                         case "city" -> elementType = ElementTypes.PLACE_CITY;
@@ -487,9 +484,9 @@ public class OSMParser extends OSMContentHandler {
                     isHighway = true;
                 }
                 switch (value) {
-                    case "motorway"-> elementType = ElementTypes.HIGHWAY_MOTORWAY;
+                    case "motorway" -> elementType = ElementTypes.HIGHWAY_MOTORWAY;
                     case "motorway_link" -> elementType = ElementTypes.HIGHWAY_MOTORWAY_LINK;
-                        case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
+                    case "trunk", "trunk_link" -> elementType = ElementTypes.HIGHWAY_TRUNK;
                     case "primary", "primary_link" -> elementType = ElementTypes.HIGHWAY_PRIMARY;
                     case "secondary", "secondary_link" -> elementType = ElementTypes.HIGHWAY_SECONDARY;
                     case "tertiary", "tertiary_link" -> elementType = ElementTypes.HIGHWAY_TERTIARY;
@@ -524,7 +521,6 @@ public class OSMParser extends OSMContentHandler {
             case "power" -> {
                 switch (value) {
                     case "substation" -> elementType = ElementTypes.POWER_POWER;
-                    //default -> elementType = ElementTypes.POWER_POWER;
                 }
             }
             case "camp_site" -> {
@@ -563,8 +559,8 @@ public class OSMParser extends OSMContentHandler {
                     case "grassland" -> elementType = ElementTypes.NATURAL_GRASSLAND;
                     case "peninsula" -> {
                         if (currentRelation != null) {
-                            if (currentRelation.name != null) {
-                                if (currentRelation.name.equals("Jylland")) {
+                            if (currentRelation.getName() != null) {
+                                if (currentRelation.getName().equals("jylland")) {
                                     boundary = ElementTypes.BOUNDARY_JYLLAND;
                                 }
                             }
@@ -598,9 +594,9 @@ public class OSMParser extends OSMContentHandler {
                     case "islet" -> boundary = ElementTypes.BOUNDARY_ISLET;
                     case "island" -> {
                         if (currentRelation != null) {
-                            if (currentRelation.name == null) {
+                            if (currentRelation.getName() == null) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
-                            } else if (!currentRelation.name.equals("Vendsyssel-Thy")) {
+                            } else if (!currentRelation.getName().equals("vendsyssel-thy")) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
                             }
                         }

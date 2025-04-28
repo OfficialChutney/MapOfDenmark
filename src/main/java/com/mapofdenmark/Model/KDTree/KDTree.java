@@ -1,33 +1,22 @@
 package com.mapofdenmark.Model.KDTree;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.ProgressItem;
-import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public abstract class KDTree<T extends KDItem> implements Serializable, ProgressItem {
+public abstract class KDTree<T extends KDItem> implements Serializable {
     @Serial
     private static final long serialVersionUID = -1697068511182050702L;
 
     int currentDepth;
     int treeDepth;
-    String informationText;
 
     public KDTree(int currentDepth) {
         this.currentDepth = currentDepth;
         this.treeDepth = 0;
-    }
-
-    public KDTree(int currentDepth, String informationText) {
-        this.currentDepth = currentDepth;
-        this.treeDepth = 0;
-        this.informationText = "Creating KDTree for type: " + informationText;
     }
 
     public abstract List<T> getItems();
@@ -54,10 +43,8 @@ public abstract class KDTree<T extends KDItem> implements Serializable, Progress
 
     public abstract void purge();
 
-    public abstract void nodesToCoords();
-
-    @Override
-    public String informationText() {
-        return informationText;
+    public abstract void nodesToCoords(boolean purgeHighways);
+    public void nodesToCoords() {
+        nodesToCoords(false);
     }
 }
