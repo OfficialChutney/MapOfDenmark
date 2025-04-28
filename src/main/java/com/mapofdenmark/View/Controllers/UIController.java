@@ -34,9 +34,6 @@ public class UIController {
     private Canvas mapCanvas;
 
     @FXML
-    private Pane mapPane;
-
-    @FXML
     private ListView<Address> toListView;
 
     @FXML
@@ -90,29 +87,23 @@ public class UIController {
     @FXML
     private CheckMenuItem transportModeCar;
 
-    public Label getRouteMenu(){
-        return findRoute;
-    }
+    @FXML
+    private CheckMenuItem darkMode;
 
-    public Canvas getMapCanvas() {
-        return mapCanvas;
-    }
+    @FXML
+    private CheckMenuItem debugMode;
 
-    public Text getZoomText() {
-        return zoomText;
-    }
+    @FXML
+    private CheckMenuItem grayScale;
 
-    public Canvas getZoomBarCanvas() {
-        return zoomBarCanvas;
-    }
+    @FXML
+    private Label hoverInfoLabel;
 
-    public StackPane getMapCanvasPane(){
-        return mapCanvasPane;
-    }
 
-    public TextField getFromaddress() {
-        return fromaddress;
-    }
+    //LeftPane UI
+    public Label getRouteMenu(){ return findRoute; }
+
+    public TextField getFromaddress() { return fromaddress; }
 
     public TextField getToaddress() {
         return toaddress;
@@ -126,9 +117,7 @@ public class UIController {
         return toListView;
     }
 
-    public VBox getFromAddressBox() {
-        return fromAddressBox;
-    }
+    public VBox getFromAddressBox() { return fromAddressBox; }
 
     public VBox getToAddressBox() {
         return toAddressBox;
@@ -158,10 +147,6 @@ public class UIController {
         return placePins;
     }
 
-    public Pane getLeftPane() {
-        return leftPane;
-    }
-
     public CheckMenuItem getTransportModeWalking() {
         return transportModeWalking;
     }
@@ -173,4 +158,33 @@ public class UIController {
     public CheckMenuItem getTransportModeCar() {
         return transportModeCar;
     }
+
+    public CheckMenuItem getDarkMode() { return darkMode; }
+
+    public CheckMenuItem getGrayScale() { return grayScale; }
+
+    //Canvas UI
+    public Canvas getMapCanvas() {
+        return mapCanvas;
+    }
+
+    public Text getZoomText() { return zoomText; }
+
+    public Canvas getZoomBarCanvas() {
+        return zoomBarCanvas;
+    }
+
+    public StackPane getMapCanvasPane(){
+        return mapCanvasPane;
+    }
+
+    public Label getHoverInfoLabel() { return hoverInfoLabel; }
+
+    //Top Menu UI
+    public CheckMenuItem getDebugMode() { return debugMode; }
+
+    public Pane getLeftPane() {
+        return leftPane;
+    }
+
 }

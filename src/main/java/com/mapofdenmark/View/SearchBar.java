@@ -37,6 +37,9 @@ public class SearchBar {
     }
 
     private void updateSearchResults(String input){
+        if (input.length() < 3){
+            return;
+        }
         listView.getItems().clear();
         if (input.isEmpty()) {
             selectedAddress = null;

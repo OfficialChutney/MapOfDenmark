@@ -11,6 +11,8 @@ import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.embed.swing.SwingFXUtils;
@@ -20,6 +22,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
 import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
@@ -29,6 +32,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -62,12 +66,15 @@ public class MapView {
     //Transportation Mode
     private boolean suppressTransportChange = false;
 
-
     //Pins:
     private ArrayList<Pin> pinList = new ArrayList<>();
     private boolean showPins = true;
     private Iterable<Road> route;
     private boolean placePins = false;
+
+    //HoverLabel:
+    private FadeTransition fadeIn;
+    private PauseTransition hoverTimer;
 
 
     public MapView(Model model) {
@@ -136,7 +143,6 @@ public class MapView {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Map of Denmark");
-
 
             //Random Color Listener:
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
@@ -227,7 +233,7 @@ public class MapView {
                 suppressTransportChange = false;
             });
 
-// Walking toggle
+            // Walking toggle
             controller.getTransportModeWalking().selectedProperty().addListener((obs, wasSelected, isSelected) -> {
                 if (suppressTransportChange) return;
 
@@ -258,6 +264,54 @@ public class MapView {
                 }
                 suppressTransportChange = false;
             });
+
+            // Setup hover info
+            hoverTimer = new PauseTransition(Duration.seconds(2));
+            fadeIn = new FadeTransition(Duration.millis(300), controller.getHoverInfoLabel());
+            fadeIn.setFromValue(0);
+            fadeIn.setToValue(1);
+
+            controller.getMapCanvas().setOnMouseMoved(e -> {
+                if (e.isPrimaryButtonDown()) {
+                    hoverTimer.stop();
+                    controller.getHoverInfoLabel().setVisible(false);
+                    return;
+                }
+
+                hoverTimer.stop();
+                controller.getHoverInfoLabel().setVisible(false);
+
+                hoverTimer.setOnFinished(ev -> {
+                    double x = e.getX() + 15;
+                    double y = e.getY() - 25;
+                    Point2D.Float geo = canvasToLatLon(e.getX(), e.getY());
+                    String nearestWayName = model.getNearestRoad(geo).getName();
+
+                    if (nearestWayName != null) {
+                        controller.getHoverInfoLabel().setText("Vej: " + nearestWayName);
+
+                        // Spejlvend hvis ingen plads til højre
+                        if (x + controller.getHoverInfoLabel().getWidth() > controller.getMapCanvas().getWidth()) {
+                            x = e.getX() - controller.getHoverInfoLabel().getWidth() - 15;
+                        }
+
+                        if (y < 0) {
+                            y = 5;
+                        }
+
+                        controller.getHoverInfoLabel().setLayoutX(x);
+                        controller.getHoverInfoLabel().setLayoutY(y);
+                        controller.getHoverInfoLabel().setOpacity(0);
+                        controller.getHoverInfoLabel().setVisible(true);
+                        fadeIn.playFromStart();
+
+                    }
+                });
+
+                hoverTimer.playFromStart();
+            });
+
+
 
         } catch (IOException e) {
             throw new RuntimeException(e);
