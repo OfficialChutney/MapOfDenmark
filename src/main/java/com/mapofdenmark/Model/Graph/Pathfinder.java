@@ -6,17 +6,22 @@ import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 
+import java.awt.*;
 import java.awt.geom.Point2D;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Stack;
 
 public class Pathfinder {
-    private double[] distTo;          // distTo[v] = distance  of shortest s->v path
-    private Road[] roadsTo;    // edgeTo[v] = last edge on shortest s->v path
-    private IndexMinPQ<Double> pq;    // priority queue of vertices
+    private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
+    private Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
+    private IndexMinPQ<Double> pq, qp;    // priority queue of vertices
     private Road roadFrom;
     private Road roadTo;
-    private Point2D target;
+    private Point2D.Float target;
     private int maxSpeed;
+    private Set<Integer> visited, visitedBack;
+    private int meetingPoint = -1;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -40,6 +45,9 @@ public class Pathfinder {
         System.out.println("LON: " + addressFromTo[0].x + "lon: " + addressFromTo[0].y);
 
 
+        visited = new HashSet<>();
+        visitedBack = new HashSet<>();
+
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
 
@@ -51,29 +59,55 @@ public class Pathfinder {
         int s = roadFrom.from();
 
         distTo = new double[G.V()];
+        distFrom = new double[G.V()];
         roadsTo = new Road[G.V()];
+        roadsFrom = new Road[G.V()];
 
         validateVertex(s);
 
-        for (int v = 0; v < G.V(); v++)
+        for (int v = 0; v < G.V(); v++) {
             distTo[v] = Double.POSITIVE_INFINITY;
+            distFrom[v] = Double.POSITIVE_INFINITY;
+        }
+        distFrom[roadTo.to()] = 0.0;
         distTo[s] = 0.0;
+
+        long time1 = System.currentTimeMillis();
 
         // relax vertices in order of distance from s
         pq = new IndexMinPQ<>(G.V());
+        qp = new IndexMinPQ<>(G.V());
         pq.insert(s, distTo[s] + heuristics(source, transportOption));
-        while (!pq.isEmpty()) {
+        qp.insert(roadTo.to(), heuristics(target, transportOption));
+
+        while (!pq.isEmpty() || !qp.isEmpty()) {
 
             int v = pq.delMin();
-            if(v == roadTo.to()) {
+            if (visitedBack.contains(v)) {
+                meetingPoint = v;
                 break;
             }
+            visited.add(v);
 
             for (Road e : G.adj(v)) {
                 relax(e, transportOption);
             }
+
+            int u = qp.delMin();
+            if (visited.contains(u)) {
+                meetingPoint = u;
+                break;
+            }
+            visitedBack.add(u);
+
+            for (Road r : G.adjBack(u)) {
+                relaxBack(r, transportOption);
+            }
         }
 
+        long time2 = System.currentTimeMillis();
+
+        System.out.println("Pathfinder time: " + (time2 - time1) + " ms");
         // check optimality conditions
         assert check(G, s);
     }
@@ -82,7 +116,6 @@ public class Pathfinder {
     private void relax(Road r, TransportOption transportOption) {
         int v = r.from(), w = r.to();
         double tentativeG;
-
 
         switch (transportOption) {
             case BIKE -> {
@@ -120,9 +153,7 @@ public class Pathfinder {
 
             if (pq.contains(w)) {
                 double oldF = pq.keyOf(w);
-                if (priority < oldF) {
-                    pq.decreaseKey(w, priority);
-                }
+                if (priority < oldF) pq.decreaseKey(w, priority);
                 // else: the PQ already has a better-or-equal entry for w, so do nothing
             } else {
                 pq.insert(w, priority);
@@ -131,16 +162,60 @@ public class Pathfinder {
         }
     }
 
-    private double heuristics(Point2D.Float source, TransportOption transportOption){
+    private void relaxBack(Road r, TransportOption transportOption) {
+        int v = r.to(), w = r.from();
+        double tentativeG;
 
+        switch (transportOption) {
+            case BIKE -> {
+                if(r.isBike()) {
+                    tentativeG = distFrom[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            case WALK -> {
+                if(r.isWalk()) {
+                    tentativeG = distFrom[v] + r.getLength();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+            default -> {
+                if(r.isCar()) {
+                    tentativeG = distFrom[v] + r.weight();
+                } else {
+                    tentativeG = Double.POSITIVE_INFINITY;
+                }
+            }
+        }
+
+        if (tentativeG < distFrom[w]) {
+            distFrom[w] = tentativeG;
+            roadsFrom[w] = r;
+
+            float[] c = r.coords();
+            Point2D.Float wCoord = new Point2D.Float(c[0], c[1]);
+            double crowFlight = heuristics(wCoord, transportOption);
+
+            double priority = distFrom[w] + crowFlight;
+
+            if (qp.contains(w)) {
+                double oldF = qp.keyOf(w);
+                if (priority > oldF) qp.decreaseKey(w, priority);
+            } else {
+                qp.insert(w, priority);
+            }
+        }
+    }
+
+    private double heuristics(Point2D.Float source, TransportOption transportOption){
         double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
         if(!(transportOption == TransportOption.CAR)) {
             return distance;
         } else {
             return distance / maxSpeed;
         }
-
-
     }
 
     /**
@@ -177,16 +252,31 @@ public class Pathfinder {
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
     public Iterable<Road> pathTo() {
-        int v = roadTo.to();
-        validateVertex(v);
-        if (!hasPathTo(v)) return null;
+        if (meetingPoint == -1) return null;
+
         Stack<Road> path = new Stack<>();
-        for (Road e = roadsTo[v]; e != null; e = roadsTo[e.from()]) {
+        Stack<Road> reversePath = new Stack<>();
+
+        for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
             path.push(e);
         }
+
+        System.out.println("Size of half the path: " + path.size());
+
+        for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
+            reversePath.push(e);
+        }
+
+        System.out.println("Size of the other half: " + reversePath.size());
+
+        while (!reversePath.isEmpty()) {
+            path.push(reversePath.pop());
+        }
+
+        System.out.println("Size of the full path: " + path.size());
+
         return path;
     }
-
 
     // check optimality conditions:
     // (i) for all edges e:            distTo[e.to()] <= distTo[e.from()] + e.weight()
@@ -245,6 +335,5 @@ public class Pathfinder {
         if (v < 0 || v >= V)
             throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
     }
-
 }
 

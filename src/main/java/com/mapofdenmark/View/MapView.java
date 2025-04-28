@@ -417,7 +417,16 @@ public class MapView {
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) return;
         if (transportOption == null) transportOption = TransportOption.CAR;
+        if (addressFromTo[0] == null || addressFromTo[1] == null) {
+            return;
+        }
+
+        if(transportOption == null) {
+            transportOption = TransportOption.CAR;
+        }
+        System.out.println(transportOption.name());
         Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
+        System.out.println("Calling drawRoute");
         drawRoute(pathfinder.pathTo());
     }
 
@@ -428,6 +437,9 @@ public class MapView {
     public void drawRoute(Iterable<Road> iterator) {
         route = iterator;
         if (route == null) System.out.println("No route found");
+        if (route == null) {
+            System.out.println("No route found");
+        } else System.out.println("Route found");
         redraw();
     }
 

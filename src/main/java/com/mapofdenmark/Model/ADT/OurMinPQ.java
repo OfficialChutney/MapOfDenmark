@@ -1,0 +1,174 @@
+package com.mapofdenmark.Model.ADT;
+
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+public class OurMinPQ<Key extends Comparable<Key>> implements Iterable<Integer>{
+    private int maxN;
+    private int n;
+    private int[] pq;
+    private int[] qp;
+    private Key[] keys;
+
+    public OurMinPQ(int maxN) {
+        if (maxN < 0) throw new IllegalArgumentException();
+        this.maxN = maxN;
+        n = 0;
+        keys = (Key[]) new Comparable[maxN + 1];
+        pq = new int[maxN + 1];
+        qp = new int[maxN + 1];
+        for (int i = 0; i <= maxN; ++i) {
+            qp[i] = -1;
+        }
+    }
+
+    public void insert(int i, Key key) {
+        validateIndex(i);
+        if (contains(i)) throw new IllegalArgumentException("This element is already in the PQ");
+        n++;
+        qp[i] = n;
+        pq[n] = i;
+        keys[i] = key;
+        swim(i);
+    }
+
+    public int delMin()  {
+        if (n == 0) throw new NoSuchElementException("pq underflow");
+        int min = pq[1];
+        exch(1, n--);
+        sink(1);
+        assert min == pq[n+1];
+        qp[min] = -1;
+        keys[min] = null;
+        pq[n+1] = -1;
+        return min;
+    }
+
+    public void changeKey(int i, Key key) {
+        validateIndex(i);
+        if (!contains(i)) throw new NoSuchElementException("Index not in pq");
+        keys[i] = key;
+        swim(qp[i]);
+        sink(qp[i]);
+    }
+
+    public void decreaseKey(int i, Key key) {
+        validateIndex(i);
+        if (!contains(i)) throw new NoSuchElementException("Index not in pq");
+        if (keys[i].compareTo(key) == 0) throw new IllegalArgumentException("Key is already in the PQ");
+        if (keys[i].compareTo(key) < 0) throw new IllegalArgumentException("Key is larger than one in the PQ");
+        keys[i] = key;
+        swim(qp[i]);
+    }
+
+    public void increaseKey(int i, Key key) {
+        validateIndex(i);
+        if (!contains(i)) throw new NoSuchElementException("Index not in pq");
+        if (keys[i].compareTo(key) == 0) throw new IllegalArgumentException("Key is already in the PQ");
+        if (keys[i].compareTo(key) > 0) throw new IllegalArgumentException("Key is smaller than one in the PQ");
+        keys[i] = key;
+        swim(qp[i]);
+    }
+
+    public void delete(int i) {
+        validateIndex(i);
+        if (!contains(i)) throw new NoSuchElementException("Index not in pq");
+        int index = qp[i];
+        exch(index, n--);
+        swim(index);
+        sink(index);
+        keys[i] = null;
+        qp[i] = -1;
+    }
+
+    private void swim(int k) {
+        while (k > 1 && greater(k/2, k)) {
+            exch(k, k/2);
+            k = k/2;
+        }
+    }
+
+    private void sink(int k) {
+        while (2*k <= n) {
+            int j = 2*k;
+            if (j < n && greater(j, j+1)) j++;
+            if (!greater(k, j)) break;
+            exch(k, j);
+            k = j;
+        }
+    }
+
+    private void exch(int i, int j) {
+        int swap = pq[i];
+        pq[i] = pq[j];
+        pq[j] = swap;
+        qp[n] = i;
+        qp[n+1] = j;
+    }
+
+    private boolean greater(int i, int j) {
+        return keys[pq[i]].compareTo(keys[pq[j]]) > 0;
+    }
+
+    private void validateIndex(int i) {
+        if (i < 0 || i >= maxN) throw new IndexOutOfBoundsException("Index out of bounds");
+    }
+
+    public void change(int i, Key key) {
+        changeKey(i, key);
+    }
+
+    public boolean contains(int i) {
+        validateIndex(i);
+        return qp[i] != -1;
+    }
+
+    public Key keyOf(int i) {
+        validateIndex(i);
+        if (!contains(i)) throw new NoSuchElementException("Index not in the PQ");
+        else return keys[i];
+    }
+
+    public Key minKey() {
+        if (n == 0) throw new NoSuchElementException("pq underflow");
+        return keys[pq[1]];
+    }
+
+    public int minIndex() {
+        if (n == 0) throw new NoSuchElementException("PQ underflow");
+        return pq[1];
+    }
+
+    public boolean isEmpty() { return n == 0; }
+
+    public int size() { return n; }
+
+    @Override
+    public Iterator<Integer> iterator() {
+        return new HeapIterator();
+    }
+
+    private class HeapIterator implements Iterator<Integer> {
+        private OurMinPQ<Key> copy;
+
+        public HeapIterator() {
+            copy = new OurMinPQ<Key>(pq.length - 1);
+            for (int i = 1; i <= n; ++i) {
+                copy.insert(pq[i], keys[pq[i]]);
+            }
+        }
+
+        public boolean hasNext() {
+            return !copy.isEmpty();
+        }
+
+        public void remove() {
+            throw new UnsupportedOperationException();
+        }
+
+        public Integer next() {
+            if (!hasNext()) throw new NoSuchElementException();
+            return copy.delMin();
+        }
+    }
+}
