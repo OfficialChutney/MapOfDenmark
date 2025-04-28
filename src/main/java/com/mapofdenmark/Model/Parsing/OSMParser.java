@@ -63,9 +63,6 @@ public class OSMParser extends OSMContentHandler {
         this.lc = lc;
     }
 
-
-
-
     @Override
     public void startDocument() throws SAXException {
         lc.updateInfoText("Parsing started", true);
@@ -162,7 +159,6 @@ public class OSMParser extends OSMContentHandler {
         enumMap = null;
 
         ContentWrapper contentWrapper = new ContentWrapper();
-        System.out.println(mapBound);
         contentWrapper.setBound(mapBound);
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(addressMap);
