@@ -8,12 +8,21 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A Ternary Search Tree (TST) implementation for storing byte[] tokens.
+ * Supports insertion, exact lookup, and prefix-based autocomplete.
+ */
 public class TernarySearchTree implements Serializable {
     @Serial
     private static final long serialVersionUID = -7391929236686747778L;
 
     private BaseTSTNode root;
 
+    /**
+     * Inserts a token (byte array) into the TST. Empty arrays are ignored.
+     *
+     * @param word the byte[] token to insert
+     */
     public void insert(byte[] word) {
         if (word.length == 0) return;
         root = insert(root, word, 0);
@@ -51,6 +60,12 @@ public class TernarySearchTree implements Serializable {
         return terminalNode;
     }
 
+    /**
+     * Retrieves the exact token matching the given String, or null if not found.
+     *
+     * @param word the String form of the token to search
+     * @return the original byte[] token if present, otherwise null
+     */
     public byte[] get(String word) {
         BaseTSTNode node = searchNode(root, word, 0);
         if (node instanceof TerminalTSTNode) {
@@ -74,6 +89,13 @@ public class TernarySearchTree implements Serializable {
         }
     }
 
+    /**
+     * Returns up to {@code limit} tokens that start with the given prefix.
+     *
+     * @param prefix byte[] prefix to autocomplete
+     * @param limit  maximum number of completions to collect
+     * @return list of matching byte[] tokens
+     */
     public List<byte[]> autocomplete(byte[] prefix, int limit) {
 
         List<byte[]> suggestions = new ArrayList<>();

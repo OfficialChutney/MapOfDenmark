@@ -189,7 +189,7 @@ public class OSMParser extends OSMContentHandler {
         coastlines = null;
         ways.clear();
         ways = null;
-        System.gc();
+//        System.gc();
         return addresses;
     }
 

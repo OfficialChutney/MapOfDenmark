@@ -3,12 +3,10 @@ package com.mapofdenmark.Model.Elements;
 import com.mapofdenmark.Model.Parsing.Node;
 import com.mapofdenmark.Model.Parsing.StringDictionary;
 
-import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 public class Address extends Node implements Comparable<Address>, Serializable {
     @Serial
