@@ -39,6 +39,10 @@ public class Way implements KDItem, Serializable {
         this.bound = new Bound();
     }
 
+    public byte[] getNameBytes() {
+        return name;
+    }
+
     public void setName(String name) {
         this.name = StringDictionary.getByteChar(name);
     }
@@ -58,7 +62,7 @@ public class Way implements KDItem, Serializable {
     }
 
     public String getName() {
-        return StringDictionary.getString(name);
+        return StringDictionary.capitalize(StringDictionary.getString(name));
     }
 
     @Override

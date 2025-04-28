@@ -44,7 +44,7 @@ public class Address extends Node implements Comparable<Address>, Serializable {
 
     @Override
     public String toString() {
-        return capitalize(StringDictionary.getString(street)) + " " + StringDictionary.getString(houseNumber) + ", " + capitalize(StringDictionary.getString(city)) + " " + capitalize(StringDictionary.getString(postalCode));
+        return StringDictionary.capitalize(StringDictionary.getString(street)) + " " + StringDictionary.getString(houseNumber) + ", " + StringDictionary.capitalize(StringDictionary.getString(city)) + " " + StringDictionary.capitalize(StringDictionary.getString(postalCode));
     }
 
     public void setHouseNumber(String houseNumber) {
@@ -93,10 +93,5 @@ public class Address extends Node implements Comparable<Address>, Serializable {
     public void purgeReferences(List<Address> addreses) {
         addreses.add(this);
         super.purgeReferences(addreses);
-    }
-
-    private String capitalize(String str) {
-        return str.substring(0, 1).toUpperCase() + str.substring(1);
-
     }
 }

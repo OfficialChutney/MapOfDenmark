@@ -56,7 +56,7 @@ public class GraphHandler {
                 intersections.putIfAbsent(lastNode.getID(), intersections.size());
 
                 if (rti.isForward()) {
-                    Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(segmentNodes));
+                    Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(segmentNodes), way.getNameBytes());
                     forwardRoad.setFrom(intersections.get(firstNode.getID()));
                     forwardRoad.setTo(intersections.get(lastNode.getID()));
                     graph.addEdge(forwardRoad);
@@ -66,7 +66,7 @@ public class GraphHandler {
                 if (rti.isBackward()) {
                     List<Node> reversedNodes = new ArrayList<>(segmentNodes);
                     Collections.reverse(reversedNodes);
-                    Road backwardRoad = new Road(way.getID(), rti, reversedNodes);
+                    Road backwardRoad = new Road(way.getID(), rti, reversedNodes, way.getNameBytes());
                     backwardRoad.setFrom(intersections.get(lastNode.getID()));
                     backwardRoad.setTo(intersections.get(firstNode.getID()));
                     graph.addEdge(backwardRoad);

@@ -4,6 +4,7 @@ import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.Pathfinder;
 import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
@@ -12,6 +13,7 @@ import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import javafx.application.Platform;
 
+import java.awt.geom.Point2D;
 import java.nio.file.Paths;
 import java.util.EnumMap;
 
@@ -63,6 +65,10 @@ public class Model {
 
     public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
         return new Pathfinder(graph, addressFromTo, transportOption);
+    }
+
+    public Road getNearestRoad(Point2D.Float queryPoint) {
+        return graph.getRoad(queryPoint);
     }
 
     public String getFilename() {

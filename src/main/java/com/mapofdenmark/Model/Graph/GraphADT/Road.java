@@ -21,10 +21,11 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     private double weight;
 
 
-    public Road(long id, RoadTagInfo roadTagInfo, List<Node> nodes) {
+    public Road(long id, RoadTagInfo roadTagInfo, List<Node> nodes, byte[] name) {
         super(id);
         v = -1;
         w = -1;
+        this.name = name;
         this.nodes = nodes;
         this.roadTagInfo = roadTagInfo;
         length = DistanceUtil.distance(nodes);
