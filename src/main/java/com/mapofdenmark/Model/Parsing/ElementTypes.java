@@ -107,7 +107,7 @@ public enum ElementTypes {
     BUILDING_TRAIN_STATION(Color.web("DDDDE8"),16,1),		// Togstation.
     BUILDING_ROOF(Color.web("D8CFC8"),16,1),				// Tag
 
-    ROUTE(Color.web("#fc149c"), 1,1);
+    ROUTE(Color.web("#1a73e8"), 1,1);
 
 
     // Ikke i brug lige nu, af forskellige grunde

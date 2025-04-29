@@ -5,23 +5,30 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.sun.jdi.connect.Transport;
 
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class Pathfinder {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
-    private Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
-    private IndexMinPQ<Double> pq, qp;    // priority queue of vertices
+    private volatile Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
+    private volatile IndexMinPQ<Double> pq, qp;    // priority queue of vertices
     private Road roadFrom;
     private Road roadTo;
     private Point2D.Float target;
     private int maxSpeed;
-    private Set<Integer> visited, visitedBack;
-    private int meetingPoint = -1;
+    private volatile Map<Integer, Integer> visited, visitedBack;
+    private volatile int meetingPoint = -1;
+    private ExecutorService executor;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -41,20 +48,14 @@ public class Pathfinder {
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
-        System.out.println("LON: " + addressFromTo[1].x + "lon: " + addressFromTo[1].y);
-        System.out.println("LON: " + addressFromTo[0].x + "lon: " + addressFromTo[0].y);
-
-
-        visited = new HashSet<>();
-        visitedBack = new HashSet<>();
+        visited = new ConcurrentHashMap<>();
+        visitedBack = new ConcurrentHashMap<>();
 
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
 
-
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         Point2D.Float source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
-
 
         int s = roadFrom.from();
 
@@ -77,39 +78,53 @@ public class Pathfinder {
         // relax vertices in order of distance from s
         pq = new IndexMinPQ<>(G.V());
         qp = new IndexMinPQ<>(G.V());
+
         pq.insert(s, distTo[s] + heuristics(source, transportOption));
         qp.insert(roadTo.to(), heuristics(target, transportOption));
 
-        while (!pq.isEmpty() || !qp.isEmpty()) {
+        executor = Executors.newFixedThreadPool(2);
+        executor.submit(() -> performForwardSearch(G, transportOption, pq));
+        executor.submit(() -> performReverseSearch(G, transportOption, qp));
 
+        try {
+            executor.shutdown();
+            executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
+
+        assert check(G, s);
+    }
+
+    private void performForwardSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> pq) {
+        while (!pq.isEmpty() && meetingPoint == -1) {
             int v = pq.delMin();
-            if (visitedBack.contains(v)) {
+            if (visitedBack.containsKey(v)) {
                 meetingPoint = v;
                 break;
             }
-            visited.add(v);
-
+            visited.put(v, 0);
             for (Road e : G.adj(v)) {
                 relax(e, transportOption);
             }
+        }
+    }
 
+    private void performReverseSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> qp) {
+        while (!qp.isEmpty() && meetingPoint == -1) {
             int u = qp.delMin();
-            if (visited.contains(u)) {
+            if (visited.containsKey(u)) {
                 meetingPoint = u;
                 break;
             }
-            visitedBack.add(u);
-
+            visitedBack.put(u, 0);
             for (Road r : G.adjBack(u)) {
                 relaxBack(r, transportOption);
             }
         }
-
-        long time2 = System.currentTimeMillis();
-
-        System.out.println("Pathfinder time: " + (time2 - time1) + " ms");
-        // check optimality conditions
-        assert check(G, s);
     }
 
     // relax edge e and update pq if changed
@@ -261,19 +276,13 @@ public class Pathfinder {
             path.push(e);
         }
 
-        System.out.println("Size of half the path: " + path.size());
-
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
             reversePath.push(e);
         }
 
-        System.out.println("Size of the other half: " + reversePath.size());
-
         while (!reversePath.isEmpty()) {
             path.push(reversePath.pop());
         }
-
-        System.out.println("Size of the full path: " + path.size());
 
         return path;
     }
@@ -286,7 +295,6 @@ public class Pathfinder {
         // check that edge weights are non-negative
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
-                System.err.println("negative edge weight detected");
                 return false;
             }
         }
