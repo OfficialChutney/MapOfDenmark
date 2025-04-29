@@ -35,10 +35,15 @@
                     <top>
                         <MenuBar prefHeight="15.0" style="-fx-background-color: #b2bec3;" BorderPane.alignment="CENTER">
                             <menus>
+                        <Menu mnemonicParsing="false" text="Debug options">
+                          <items>
+                                        <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
+                              <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
+                          </items>
+                        </Menu>
                                 <Menu mnemonicParsing="false" text="Edit">
                                     <items>
                                         <CheckMenuItem fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
-                                        <CheckMenuItem fx:id="debugMode" mnemonicParsing="false" text="Debug Mode" />
                                     </items>
                                 </Menu>
                             </menus>

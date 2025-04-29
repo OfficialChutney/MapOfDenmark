@@ -30,12 +30,9 @@ import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
 
-import javafx.scene.Scene;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
-import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import javax.imageio.ImageIO;
@@ -87,6 +84,10 @@ public class MapView {
     // Hover information transitions
     private PauseTransition hoverTimer;
     private FadeTransition fadeIn;
+
+    // debugging
+    public boolean debugDecimation = false;
+    public boolean debugPadding = false;
 
     /**
      * Constructs a MapView linked to the specified model.
@@ -167,6 +168,13 @@ public class MapView {
             fadeIn.setFromValue(0);
             fadeIn.setToValue(1);
             controller.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
+
+            controller.getDebug_view_margin().selectedProperty().addListener((obs, was, place) -> {
+                setDebugPadding(place);
+            });
+            controller.getDebug_full_geometry().selectedProperty().addListener((obs, was, place) -> {
+                setDebugDecimation(place);
+            });
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to load UI layout", e);
@@ -263,7 +271,7 @@ public class MapView {
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
             for (Way way : visibleWays) {
-                way.draw(gc, model.getMapBound(), elementType, nodeDecimationInterval);
+                way.draw(gc, model.getMapBound(), elementType, debugDecimation ? 1 : nodeDecimationInterval);
             }
 
         }
@@ -327,7 +335,7 @@ public class MapView {
      * @return the visible geographic Bound
      */
     public Bound getCurrentBound() {
-        double padding = 0;
+        double padding = debugPadding ? 150 : 0;
         double px = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
         double py = Math.min(padding, controller.getMapCanvas().getHeight() / 2);
         Point2D.Float topLeft = canvasToLatLon(px, py);
@@ -415,6 +423,15 @@ public class MapView {
         if (currentZoomLevel <= 400) return 10;
         if (currentZoomLevel <= 800) return 9;
         return 8;
+    }
+
+    private void setDebugPadding(boolean value){
+        debugPadding = value;
+        redraw();
+    }
+    private void setDebugDecimation(boolean value){
+        debugDecimation = value;
+        redraw();
     }
 
     /**

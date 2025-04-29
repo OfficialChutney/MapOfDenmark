@@ -14,6 +14,11 @@ import javafx.scene.text.Text;
 
 public class UIController {
 
+    @FXML
+    private CheckMenuItem debug_full_geometry;
+
+    @FXML
+    private CheckMenuItem debug_view_margin;
 
     @FXML
     private ListView<Address> fromListView;
@@ -98,6 +103,8 @@ public class UIController {
 
     @FXML
     private Label hoverInfoLabel;
+    @FXML
+    private Pane hoverPane;
 
 
     //LeftPane UI
@@ -185,6 +192,14 @@ public class UIController {
 
     public Pane getLeftPane() {
         return leftPane;
+    }
+
+    public CheckMenuItem getDebug_full_geometry(){
+        return debug_full_geometry;
+    }
+
+    public CheckMenuItem getDebug_view_margin(){
+        return debug_view_margin;
     }
 
 }
