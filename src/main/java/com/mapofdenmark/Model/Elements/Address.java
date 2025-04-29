@@ -88,8 +88,8 @@ public class Address extends Node implements Comparable<Address>, Serializable {
     }
 
     @Override
-    public void purgeReferences(List<Address> addreses) {
-        addreses.add(this);
-        super.purgeReferences(addreses);
+    public void purgeReferences(List<Address> addresses) {
+        addresses.add(this);
+        super.purgeReferences(addresses);
     }
 }

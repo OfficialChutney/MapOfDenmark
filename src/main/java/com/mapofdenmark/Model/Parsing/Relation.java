@@ -12,6 +12,11 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
+/**
+ * Represents an OSM relation composed of inner, outer, and other member ways,
+ * supporting spatial queries and rendering. Extends {@link Way} and implements
+ * {@link KDItem} for integration with KD-trees.
+ */
 public class Relation extends Way implements KDItem, Serializable {
     @Serial
     private static final long serialVersionUID = -4424098763049416488L;
@@ -20,6 +25,11 @@ public class Relation extends Way implements KDItem, Serializable {
     private List<Way> outer;
     private List<Way> other;
 
+    /**
+     * Constructs a relation with the given unique identifier.
+     *
+     * @param id the relation's unique identifier
+     */
     public Relation(long id) {
         super(id);
         inner = new ArrayList<>();
@@ -27,6 +37,12 @@ public class Relation extends Way implements KDItem, Serializable {
         other = new ArrayList<>();
     }
 
+    /**
+     * Adds a member way or nested relation to this relation under the specified role.
+     *
+     * @param way  the way to add
+     * @param role the role of the way in the relation (e.g., "inner", "outer")
+     */
     public void addMember(Way way, String role) {
 
         if (way instanceof Relation r) {
@@ -47,16 +63,31 @@ public class Relation extends Way implements KDItem, Serializable {
         }
     }
 
+    /**
+     * Flattens and adds all members from another relation into this one.
+     *
+     * @param relation the nested relation whose members to include
+     */
     public void addMember(Relation relation) {
         inner.addAll(relation.getInner());
         outer.addAll(relation.getOuter());
         other.addAll(relation.getOther());
     }
 
+    /**
+     * Returns the list of member ways with non-standard roles.
+     *
+     * @return list of other member ways
+     */
     public List<Way> getOther() {
         return other;
     }
 
+    /**
+     * Aggregates and returns all nodes from inner and outer member ways.
+     *
+     * @return combined list of nodes from this relation
+     */
     @Override
     public List<Node> getNodes() {
         List<Node> nodes = new ArrayList<>(numOfNodes());
@@ -74,6 +105,11 @@ public class Relation extends Way implements KDItem, Serializable {
 
     }
 
+    /**
+     * Calculates the total number of nodes across inner and outer members.
+     *
+     * @return total node count
+     */
     @Override
     public int numOfNodes() {
         int numOfNodes = 0;
@@ -94,6 +130,12 @@ public class Relation extends Way implements KDItem, Serializable {
 
     }
 
+    /**
+     * Retrieves the first node of this relation, preferring Way superclass
+     * then outer, inner, or other members in that order.
+     *
+     * @return the first node, or null if no nodes exist
+     */
     @Override
     public Point2D.Float getFirstNode() {
         if (super.getFirstNode() != null) {
@@ -109,6 +151,12 @@ public class Relation extends Way implements KDItem, Serializable {
         return null;
     }
 
+    /**
+     * Retrieves the last node of this relation, preferring Way superclass
+     * then outer, inner, or other members in that order.
+     *
+     * @return the last node, or null if no nodes exist
+     */
     @Override
     public Point2D.Float getLastNode() {
         if (super.getLastNode() != null) {
@@ -123,6 +171,11 @@ public class Relation extends Way implements KDItem, Serializable {
         return null;
     }
 
+    /**
+     * Expands this relation's bounding box to include the bounds of a member way.
+     *
+     * @param way the member way whose bounds to incorporate
+     */
     public void updateBound(Way way) {
         bound.setLon(way.getBound().getMinLon());
         bound.setLon(way.getBound().getMaxLon());
@@ -130,15 +183,35 @@ public class Relation extends Way implements KDItem, Serializable {
         bound.setLat(way.getBound().getMinLat());
     }
 
+    /**
+     * Returns the type string for KDItem integration.
+     *
+     * @return "RELATION"
+     */
     @Override
     public String getType() {
         return "RELATION";
     }
 
+    /**
+     * Renders this relation on a JavaFX canvas, filling with the specified color.
+     *
+     * @param gc           graphics context to draw on
+     * @param bound        map bounding box for coordinate scaling
+     * @param elementType  element type defining fill color
+     */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType){
         draw(gc,bound,elementType,1);
     }
 
+    /**
+     * Renders this relation with optional node skipping to improve performance.
+     *
+     * @param gc            graphics context to draw on
+     * @param bound         map bounding box for coordinate scaling
+     * @param elementType   element type defining fill color
+     * @param skipInterval  draw every nth node (minimum 1)
+     */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
         if (skipInterval < 1) {
             skipInterval = 1;
@@ -209,6 +282,9 @@ public class Relation extends Way implements KDItem, Serializable {
         gc.fill();
     }
 
+    /**
+     * Repairs and sorts inner and outer member boundaries into closed loops.
+     */
     public void sort() {
         if (!inner.isEmpty()) {
             inner = ParserUtil.fixBoundaries(inner, this);
@@ -218,15 +294,30 @@ public class Relation extends Way implements KDItem, Serializable {
         }
     }
 
-
+    /**
+     * Returns the list of inner boundary ways.
+     *
+     * @return list of inner ways
+     */
     public List<Way> getInner() {
         return inner;
     }
 
+    /**
+     * Returns the list of outer boundary ways.
+     *
+     * @return list of outer ways
+     */
     public List<Way> getOuter() {
         return outer;
     }
 
+    /**
+     * Converts detailed nodes into a flat coordinate array and
+     * recursively purges highway details in member ways.
+     *
+     * @param purgeHighways whether to remove highway detail in sub-ways
+     */
     @Override
     public void purgeToCoords(boolean purgeHighways) {
         if (nodes != null) {

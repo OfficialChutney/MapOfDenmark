@@ -21,6 +21,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+/**
+ * SAX content handler that parses OpenStreetMap XML data and constructs the
+ * application's spatial, textual, and graph-based data structures.
+ * <p>
+ * Coordinates parsing events to build nodes, ways, relations, KD-trees,
+ * routing graph, inverted text index, and ultimately serializes the combined
+ * content into a {@code ContentWrapper} via {@code ObjectFileMaker}.
+ * </p>
+ */
 public class OSMParser extends OSMContentHandler {
     private NodeStorage nodeStorage;
     private HashMap<Long, Way> ways;
@@ -56,6 +65,13 @@ public class OSMParser extends OSMContentHandler {
     private GraphHandler graphHandler;
     private List<Way> highways;
 
+    /**
+     * Creates a new parser that processes OSM data and reports progress.
+     *
+     * @param reader   the source reader to notify when parsing is complete
+     * @param fileName the path to the input XML file (used to derive output name)
+     * @param lc       loading controller for UI updates
+     */
     public OSMParser(OSMReader reader, String fileName, LoadingController lc) {
         this.reader = reader;
         File path = new File(fileName);
@@ -63,6 +79,11 @@ public class OSMParser extends OSMContentHandler {
         this.lc = lc;
     }
 
+    /**
+     * Initializes data structures at the start of document parsing.
+     *
+     * @throws SAXException if an error occurs during initialization
+     */
     @Override
     public void startDocument() throws SAXException {
         lc.updateInfoText("Parsing started", true);
@@ -82,6 +103,12 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 
+    /**
+     * Finalizes parsing: cleans data, builds KD-trees, graph, inverted index,
+     * serializes content, and notifies the reader.
+     *
+     * @throws SAXException if an I/O error occurs during serialization
+     */
     @Override
     public void endDocument() throws SAXException {
         System.out.println("Parsing took: " + (timeStart - System.currentTimeMillis()));
@@ -208,6 +235,11 @@ public class OSMParser extends OSMContentHandler {
 
     }
 
+    /**
+     * Removes parsed nodes, clears maps, and gathers addresses.
+     *
+     * @return list of addresses extracted during parsing
+     */
     public List<Address> clean() {
         List<Address> addresses = nodeStorage.purgeReferences();
         nodeStorage = null;
@@ -221,12 +253,26 @@ public class OSMParser extends OSMContentHandler {
         return addresses;
     }
 
+    /**
+     * Launches asynchronous serialization of the final content wrapper.
+     *
+     * @param contentWrapper the assembled content to write
+     * @throws IOException if file creation fails
+     */
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
         ObjectFileMaker objMaker = new ObjectFileMaker(contentWrapper, fileName);
         objMaker.start();
     }
 
-
+    /**
+     * Handles start of each XML element, routing to appropriate parsing logic.
+     *
+     * @param uri       namespace URI
+     * @param localName local name of the element
+     * @param qName     qualified name of the element
+     * @param atts      element attributes
+     * @throws SAXException if parsing a value fails
+     */
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
 
@@ -314,6 +360,14 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 
+    /**
+     * Completes processing of a node/way/relation element when closed.
+     *
+     * @param uri       namespace URI
+     * @param localName local name of the element
+     * @param qName     qualified name of the element
+     * @throws SAXException if processing fails
+     */
     @Override
     public void endElement(String uri, String localName, String qName) throws SAXException {
         switch (qName) {
@@ -321,6 +375,9 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 
+    /**
+     * Resets temporary parsing state between elements.
+     */
     public void clearValues() {
         elementType = null;
         boundary = null;
@@ -345,7 +402,9 @@ public class OSMParser extends OSMContentHandler {
         containsMoreThanRelation = false;
 
     }
-
+    /**
+     * Applies collected nodes and tags to the current element and resets state.
+     */
     public void formatItem() {
         addNode();
         addNodesToCurrentElement();
@@ -445,7 +504,12 @@ public class OSMParser extends OSMContentHandler {
         updateBound(null, null, relation);
     }
 
-
+    /**
+     * Parses tag key/value pairs to set attributes on nodes, ways, or relations.
+     *
+     * @param key   the OSM tag key
+     * @param value the OSM tag value
+     */
     public void setTagInfo(String key, String value) {
 
         if (currentNode != null) {
@@ -708,6 +772,12 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 
+    /**
+     * Returns a default maximum speed for a given highway type.
+     *
+     * @param highwayType the type of highway element
+     * @return speed limit in km/h
+     */
     public int getMaxSpeed(ElementTypes highwayType) {
         switch (highwayType) {
             case HIGHWAY_MOTORWAY -> {

@@ -1,24 +1,19 @@
 package com.mapofdenmark.Model.Parsing;
 
-import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
-import java.awt.*;
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.lang.annotation.ElementType;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+
 import java.util.List;
 
-import static com.mapofdenmark.Model.Parsing.ParserUtil.pointsEqual;
-
+/**
+ * Represents an OSM way: an ordered sequence of geographic nodes with an identifier,
+ * optional name, and rendering capabilities. Implements {@link KDItem} for use in KD-trees.
+ */
 public class Way implements KDItem, Serializable {
     @Serial
     private static final long serialVersionUID = -3398048291995388679L;
@@ -30,6 +25,12 @@ public class Way implements KDItem, Serializable {
     protected Bound bound;
     protected boolean isHighway;
 
+    /**
+     * Constructs a way with the specified unique identifier.
+     * Initializes its bounding box and marks it as non-highway by default.
+     *
+     * @param id the unique identifier of this way
+     */
     public Way(long id) {
         this.id = id;
         nodes = null;
@@ -47,6 +48,12 @@ public class Way implements KDItem, Serializable {
         this.name = StringDictionary.getByteChar(name);
     }
 
+    /**
+     * Associates an ordered list of nodes with this way and updates its bounds accordingly.
+     * If the provided list is empty, this way remains unchanged.
+     *
+     * @param nodeList the list of {@link Node} objects defining this way's geometry
+     */
     public void addNodes(List<Node> nodeList) {
         if (nodeList.isEmpty()) {
             return;
@@ -101,11 +108,20 @@ public class Way implements KDItem, Serializable {
         }
     }
 
+    /**
+     * Expands the bounding box to include the specified node's coordinates.
+     *
+     * @param node the {@link Point2D.Float} node whose position to include
+     */
     public void updateBound(Point2D.Float node) {
         bound.setLon(node.x);
         bound.setLat(node.y);
     }
 
+    /**
+     * Recomputes the bounding box to cover all associated nodes.
+     * Iterates through the node list and updates min/max bounds.
+     */
     public void updateBound() {
         for (Point2D.Float node : nodes) {
             bound.setLon(node.x);
@@ -128,6 +144,16 @@ public class Way implements KDItem, Serializable {
         draw(gc, bound, elementType, 1);
     }
 
+    /**
+     * Renders this way on the given JavaFX graphics context.
+     * Draws either a stroked line or filled polygon, depending on whether
+     * the way is closed or designated path types.
+     *
+     * @param gc           the {@link GraphicsContext} on which to draw
+     * @param bound        the map's {@link Bound} for coordinate transformation
+     * @param elementType  the element type determining stroke/fill color
+     * @param skipInterval interval for node sampling to reduce draw calls; minimum 1
+     */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
         if (skipInterval < 1) {
             skipInterval = 1;
@@ -181,6 +207,12 @@ public class Way implements KDItem, Serializable {
         }
     }
 
+    /**
+     * Serializes node geometry into a flat coordinate array and optionally
+     * retains highway details. After conversion, clears the node list to free memory.
+     *
+     * @param purgeHighways if true, also purges highway node lists; otherwise, retains highways
+     */
     @Override
     public void purgeToCoords(boolean purgeHighways) {
 
@@ -200,6 +232,13 @@ public class Way implements KDItem, Serializable {
         return coords;
     }
 
+    /**
+     * Utility to compare two geographic points with a small tolerance.
+     *
+     * @param a first point
+     * @param b second point
+     * @return {@code true} if both X and Y differ by less than 1e-5
+     */
     public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
         float epsilon = 1e-5f;
 

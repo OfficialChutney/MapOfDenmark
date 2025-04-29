@@ -14,6 +14,14 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 
+/**
+ * A container for core application content, aggregating spatial, textual,
+ * and graph-based data structures used across the Map of Denmark application.
+ * <p>
+ * Holds KD-trees categorized by element types, spatial bounds, an inverted index
+ * for full-text search, a routing graph, and character-alphabet mappings for efficient lookup.
+ * </p>
+ */
 public class ContentWrapper implements Serializable {
 
     private volatile EnumMap<ElementTypes, KDTree<Way>> enumMap;

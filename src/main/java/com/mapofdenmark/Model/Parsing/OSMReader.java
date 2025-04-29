@@ -14,6 +14,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
+/**
+ * Reads OSM or serialized object files, handles ZIP archives, parses content,
+ * and notifies the application model when parsing is complete.
+ * <p>
+ * Supports input formats: .osm XML, .obj serialized ContentWrapper, and .zip
+ * containing either. Reports progress through a LoadingController.
+ * </p>
+ */
 public class OSMReader extends Thread {
 
     private LoadingController lc;
@@ -23,6 +31,13 @@ public class OSMReader extends Thread {
     private long zipSize;
     private String zipFileName;
 
+    /**
+     * Constructs an OSMReader for the specified file, reporting progress to the given controller.
+     *
+     * @param lc       loading controller for progress updates
+     * @param fileName path to the OSM, OBJ, or ZIP file to read
+     * @param model    application model to notify when parsing is done
+     */
     public OSMReader(LoadingController lc, String fileName, Model model) {
         this.lc = lc;
         this.fileName = fileName;
@@ -32,6 +47,12 @@ public class OSMReader extends Thread {
         zipFileName = null;
     }
 
+    /**
+     * Opens and parses an OSM XML stream using a SAX parser.
+     *
+     * @param progressStream wrapped input stream for progress reporting
+     * @param filename       original filename (used for output naming)
+     */
     private void loadOSM(ProgressInputStream progressStream, String filename) {
         try {
             XMLReader reader = XMLReaderFactory.createXMLReader();
@@ -48,6 +69,13 @@ public class OSMReader extends Thread {
 
     }
 
+    /**
+     * Loads and deserializes a .obj file into a ContentWrapper, then notifies completion.
+     *
+     * @param progressStream wrapped input stream for progress reporting
+     * @throws IOException            if I/O errors occur during reading
+     * @throws ClassNotFoundException if the serialized class cannot be found
+     */
     private void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
         lc.setScaling(1.0);
         lc.updateInfoText("Loading object file...", true);
@@ -55,6 +83,9 @@ public class OSMReader extends Thread {
         parsingDone((ContentWrapper) oos.readObject());
     }
 
+    /**
+     * Scans a ZIP archive for a .obj or .osm entry and prepares its input stream.
+     */
     private void loadZIP() {
         try {
             ZipFile zipFile = new ZipFile(fileName);
@@ -83,6 +114,9 @@ public class OSMReader extends Thread {
         }
     }
 
+    /**
+     * Determines file type, wraps with a progress stream, and invokes the appropriate loader.
+     */
     public void readFile() {
         try {
             String fileNameLower = fileName.toLowerCase();
@@ -120,10 +154,18 @@ public class OSMReader extends Thread {
         }
     }
 
+    /**
+     * Called by loaders when parsing is complete to notify the application model.
+     *
+     * @param contentWrapper the fully constructed content wrapper
+     */
     public void parsingDone(ContentWrapper contentWrapper) {
         model.parsingDone(contentWrapper);
     }
 
+    /**
+     * Entry point for the thread; invokes {@link #readFile()}.
+     */
     @Override
     public void run() {
         readFile();
