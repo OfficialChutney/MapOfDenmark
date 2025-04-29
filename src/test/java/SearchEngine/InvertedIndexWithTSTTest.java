@@ -3,6 +3,7 @@ package SearchEngine;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Parsing.StringDictionary;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
+import com.mapofdenmark.View.Controllers.LoadingController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +36,8 @@ class InvertedIndexWithTSTTest {
         addr3.setHouseNumber("1");
         addr3.setPostalCode("2000");
 
-        index = new InvertedIndexWithTST(List.of(addr1, addr2, addr3));
+
+        index = new InvertedIndexWithTST(List.of(addr1, addr2, addr3), null);
     }
 
     @Test

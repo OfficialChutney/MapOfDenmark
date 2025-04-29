@@ -37,14 +37,17 @@ public class InvertedIndexWithTST implements Serializable {
      */
     public InvertedIndexWithTST(List<Address> addresses, LoadingController lc) {
 
-
         tokenMap = new Object2ObjectOpenCustomHashMap<>(new ByteArrayStrategy());
         tst = new TernarySearchTree();
-        lc.updateInfoText("Adding addresses...", true);
-        for (Address address: addresses) {
+        if(lc != null) {
+            lc.updateInfoText("Adding addresses...", true);
+        }
+        for (Address address : addresses) {
             addAddress(address);
         }
-        lc.updateAddressOffset();
+        if(lc != null) {
+            lc.updateAddressOffset();
+        }
 
     }
 
