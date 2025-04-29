@@ -75,7 +75,7 @@ public class MapView {
     // Color management
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
     private final Random rand = new Random();
-    private Color waterColor = Color.web("#aad3df");
+    private Color waterColor = Color.TRANSPARENT;
 
     // Pins
     private final List<Pin> pinList = new ArrayList<>();
@@ -118,8 +118,8 @@ public class MapView {
             randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
 
             // Left pane hover to adjust opacity
-            controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(1));
-            controller.getLeftPane().setOnMouseExited(e -> controller.getLeftPane().setOpacity(0.2));
+            controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(0.9));
+            controller.getLeftPane().setOnMouseExited(e -> controller.getLeftPane().setOpacity(0.5));
             controller.getHideLeftPane().selectedProperty().addListener((obs, was, isSelected) -> {
                 controller.getLeftPane().setVisible(!isSelected);
                 controller.getLeftPane().setManaged(!isSelected);
@@ -224,13 +224,14 @@ public class MapView {
      */
     public void screenShot() {
         stage.setOnShown(evt -> {
-            waterColor = Color.web("#444B4D");
+            waterColor = Color.TRANSPARENT;
             redraw();
             Canvas c = controller.getMapCanvas();
             double size = Math.min(c.getWidth(), c.getHeight());
             double x = (c.getWidth() - size) / 2;
             double y = (c.getHeight() - size) / 2;
             SnapshotParameters params = new SnapshotParameters();
+            params.setFill(Color.TRANSPARENT); // Makes the background transparent
             params.setViewport(new Rectangle2D(x, y, size, size));
             WritableImage img = new WritableImage((int) size, (int) size);
             c.snapshot(params, img);
@@ -241,7 +242,7 @@ public class MapView {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-            waterColor = Color.web("#aad3df");
+            waterColor = Color.web("#aad3df", 1);
             redraw();
         });
     }

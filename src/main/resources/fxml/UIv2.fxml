@@ -35,12 +35,6 @@
                     <top>
                         <MenuBar prefHeight="15.0" style="-fx-background-color: #b2bec3;" BorderPane.alignment="CENTER">
                             <menus>
-                        <Menu mnemonicParsing="false" text="Debug options">
-                          <items>
-                                        <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                              <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
-                          </items>
-                        </Menu>
                                 <Menu mnemonicParsing="false" text="Edit">
                                     <items>
                                         <CheckMenuItem fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
@@ -50,7 +44,7 @@
                         </MenuBar>
                     </top>
                     <left>
-                        <Pane fx:id="leftPane" opacity="0.2" prefWidth="202.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
+                        <Pane fx:id="leftPane" opacity="0.5" prefWidth="202.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
                                 <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.0">
                                     <font>
@@ -71,7 +65,7 @@
                                         <ListView fx:id="fromListView" prefWidth="170.0" />
                                     </children>
                                 </VBox>
-                                <MenuBar layoutX="47.0" layoutY="419.0" style="-fx-background-color: transparent;">
+                                <MenuBar layoutX="45.0" layoutY="419.0" style="-fx-background-color: transparent;">
                                     <menus>
                                         <Menu mnemonicParsing="false" text="Pins">
                                             <items>
@@ -106,6 +100,16 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
+                        <MenuBar layoutX="66.0" layoutY="474.0" style="-fx-background-color: transparent;">
+                           <menus>
+                              <Menu mnemonicParsing="false" text="Debug">
+                                <items>
+                                              <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
+                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
+                                </items>
+                              </Menu>
+                           </menus>
+                        </MenuBar>
                             </children>
                         </Pane>
                     </left>
