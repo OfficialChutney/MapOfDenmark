@@ -417,9 +417,9 @@ public class MapView {
         if (currentZoomLevel <= 0.01) return 20;
         if (currentZoomLevel <= 0.5) return 19;
         if (currentZoomLevel <= 1) return 18;
-        if (currentZoomLevel <= 2) return 17;
+        if (currentZoomLevel <= 2){nodeDecimationInterval = 1; return 17;}
         if (currentZoomLevel <= 5) { nodeDecimationInterval = 1; return 16; }
-        if (currentZoomLevel <= 10) { nodeDecimationInterval = 1; return 15; }
+        if (currentZoomLevel <= 10) { nodeDecimationInterval = 3; return 15; }
         if (currentZoomLevel <= 25) { nodeDecimationInterval = 5; return 14; }
         if (currentZoomLevel <= 50) { nodeDecimationInterval = 10; return 13; }
         if (currentZoomLevel <= 100) { nodeDecimationInterval = 50; return 12; }
