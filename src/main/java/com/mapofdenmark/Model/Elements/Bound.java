@@ -19,6 +19,14 @@ public class Bound implements Serializable {
         maxLon = Float.NEGATIVE_INFINITY;
     }
 
+    //Used for place
+    public Bound(float lon, float lat) {
+        minLon = lon;
+        maxLon = lat;
+        maxLat = lat;
+        minLat = lat;
+    }
+
     public float getMinLat() {
         return minLat;
     }

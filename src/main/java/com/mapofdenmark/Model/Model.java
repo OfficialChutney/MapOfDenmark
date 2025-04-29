@@ -23,6 +23,7 @@ public class Model {
     private OSMReader reader;
     private InvertedIndexWithTST addressMap;
     private EnumMap<ElementTypes, KDTree<Way>> wayMap;
+    private EnumMap<ElementTypes, KDTree<Place>> placeMap;
     private Bound mapBound;
     private Controller controller;
     private Graph graph;
@@ -45,6 +46,7 @@ public class Model {
             addressMap = contentWrapper.getInvertedIndexMap();
             mapBound = contentWrapper.getBound();
             graph = contentWrapper.getGraph();
+            placeMap = contentWrapper.getPlaceMap();
             StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
             StringDictionary.setAlphabet(contentWrapper.getAlphabet());
             controller.parsingDone();
@@ -74,5 +76,9 @@ public class Model {
     public String getFilename() {
         String nameWithExtension = Paths.get(filename).getFileName().toString();
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
+    }
+
+    public EnumMap<ElementTypes, KDTree<Place>> getPlaceMap() {
+        return placeMap;
     }
 }

@@ -40,6 +40,8 @@ public class Way implements KDItem, Serializable {
         this.bound = new Bound();
     }
 
+
+
     public byte[] getNameBytes() {
         return name;
     }

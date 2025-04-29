@@ -35,6 +35,7 @@ public class OSMParser extends OSMContentHandler {
     private HashMap<Long, Way> ways;
     private HashMap<Long, Relation> relations;
     private EnumMap<ElementTypes, List<Way>> enumMap;
+    private EnumMap<ElementTypes, List<Place>> placeMap;
     private Set<Way> coastlines;
     private boolean containsMoreThanRelation;
 
@@ -90,16 +91,21 @@ public class OSMParser extends OSMContentHandler {
         timeStart = System.currentTimeMillis();
         nodeStorage = new NodeStorage();
         ways = new HashMap<>(6264000, 1);
-        relations = new HashMap<>(40800,1);
+        relations = new HashMap<>(40800, 1);
         currentNodes = new LinkedList<>();
         enumMap = new EnumMap<>(ElementTypes.class);
+        placeMap = new EnumMap<>(ElementTypes.class);
         coastlines = new HashSet<>();
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
-            enumMap.put(values, new ArrayList<>());
+            if (!values.name().startsWith("PLACE_")) {
+                enumMap.put(values, new ArrayList<>());
+            } else {
+                placeMap.put(values, new ArrayList<>());
+            }
         }
     }
 
@@ -142,19 +148,32 @@ public class OSMParser extends OSMContentHandler {
         timeStart = System.currentTimeMillis();
 
         EnumMap<ElementTypes, KDTree<Way>> KDtreemap = new EnumMap<>(ElementTypes.class);
+        EnumMap<ElementTypes, KDTree<Place>> placeTreeMap = new EnumMap<>(ElementTypes.class);
+
+
 
         ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
         List<Future<?>> kdTreeFutures = new ArrayList<>();
 
         for (ElementTypes values : ElementTypes.values()) {
-            List<Way> items = enumMap.get(values);
 
             Future<?> future = kdTreeExecutor.submit(() -> {
 
-                if (!items.isEmpty()) {
-                    lc.updateInfoText("Generating KDTree value: " + values.name(), true);
-                    KDTree<Way> kdtree = new KDNode<>(items);
-                    KDtreemap.put(values, kdtree);
+                if (!values.name().startsWith("PLACE_")) {
+                    List<Way> items = enumMap.get(values);
+                    if (!items.isEmpty()) {
+
+                        lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                        KDTree<Way> kdtree = new KDNode<>(items);
+                        KDtreemap.put(values, kdtree);
+                    }
+                } else {
+                    List<Place> items = placeMap.get(values);
+                    if (!items.isEmpty()) {
+                        lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                        KDTree<Place> kdtree = new KDNode<>(items);
+                        placeTreeMap.put(values, kdtree);
+                    }
                 }
             });
             kdTreeFutures.add(future);
@@ -220,6 +239,27 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setGraph(graph);
         contentWrapper.setAlphabet(StringDictionary.getAlphabet());
         contentWrapper.setReverseAlphabet(StringDictionary.getReverseAlphabet());
+        contentWrapper.setPlaceMap(placeTreeMap);
+
+
+        for (ElementTypes values : ElementTypes.values()) {
+
+            if(values.name().startsWith("PLACE_")) {
+
+                KDTree<Place> kdTree = placeTreeMap.get(values);
+
+                if(kdTree != null) {
+
+                    List<Place> places = kdTree.getItems();
+
+                    for (Place place : places) {
+                        System.out.println(place.toString());
+                    }
+                }
+            }
+
+
+        }
 
         try {
             makeObjectFile(contentWrapper);
@@ -416,7 +456,18 @@ public class OSMParser extends OSMContentHandler {
     }
 
     private void addNode() {
-        if(currentNode != null) {
+        if (currentNode != null) {
+            if (elementType != null) {
+                if (elementType.name().startsWith("PLACE_") && name != null) {
+                    try {
+                        Place place = new Place(currentNode, name, elementType);
+                        currentNode = place;
+                        placeMap.get(elementType).add(place);
+                    } catch(NullPointerException e) {
+                        throw new RuntimeException("No name for place : " + elementType.name() + ", ID: "+ currentNode.getID() +"\n" +e);
+                    }
+                }
+            }
             nodeStorage.addNode(currentNode);
         }
     }
@@ -552,13 +603,13 @@ public class OSMParser extends OSMContentHandler {
                         currentAddress.setCity(value);
                     }
                 }
-//                case "name" -> name = value;
                 case "place" -> {
                     switch (value) {
                         case "city" -> elementType = ElementTypes.PLACE_CITY;
                         case "town" -> elementType = ElementTypes.PLACE_TOWN;
                         case "suburb" -> elementType = ElementTypes.PLACE_SUBURB;
                         case "neighbourhood" -> elementType = ElementTypes.PLACE_NEIGHBOURHOOD;
+                        case "village" -> elementType = ElementTypes.PLACE_VILLAGE;
                         case "square" -> isArea = true;
                     }
                 }
@@ -567,7 +618,6 @@ public class OSMParser extends OSMContentHandler {
         if (key.equals("population")) {
             //Might be relevant to get a city's population??
         }
-
 
         switch (key) {
             case "highway" -> {
@@ -651,7 +701,7 @@ public class OSMParser extends OSMContentHandler {
                     case "peninsula" -> {
                         if (currentRelation != null) {
                             if (currentRelation.getName() != null) {
-                                if (currentRelation.getName().equals("jylland")) {
+                                if (currentRelation.getName().equalsIgnoreCase("jylland")) {
                                     boundary = ElementTypes.BOUNDARY_JYLLAND;
                                 }
                             }
@@ -687,7 +737,7 @@ public class OSMParser extends OSMContentHandler {
                         if (currentRelation != null) {
                             if (currentRelation.getName() == null) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
-                            } else if (!currentRelation.getName().equals("vendsyssel-thy")) {
+                            } else if (!currentRelation.getName().equalsIgnoreCase("vendsyssel-thy")) {
                                 boundary = ElementTypes.BOUNDARY_ISLAND;
                             }
                         }

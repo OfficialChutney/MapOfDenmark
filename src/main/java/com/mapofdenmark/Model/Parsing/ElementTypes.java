@@ -71,6 +71,7 @@ public enum ElementTypes {
     PLACE_TOWN(Color.web("DCDCDC"),13,1),				// En by
     PLACE_SUBURB(Color.web("DCDCDC"),14,1),			// En forstad,
     PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),14,1),	// Et nabolag
+    PLACE_VILLAGE(Color.web("DCDCDC"),14,1), //lille by
 
     // Waterway:
     WATERWAY_WATER_STREAM(Color.web("AAD3DF"),14,1),		// Bæk.

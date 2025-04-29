@@ -25,6 +25,7 @@ import java.util.EnumMap;
 public class ContentWrapper implements Serializable {
 
     private volatile EnumMap<ElementTypes, KDTree<Way>> enumMap;
+    private volatile EnumMap<ElementTypes, KDTree<Place>> placeMap;
     private volatile Bound bound;
     private volatile InvertedIndexWithTST invertedIndexWithTST;
     private volatile Graph graph;
@@ -78,5 +79,13 @@ public class ContentWrapper implements Serializable {
 
     public Char2ByteMap getAlphabet() {
         return alphabet;
+    }
+
+    public EnumMap<ElementTypes, KDTree<Place>> getPlaceMap() {
+        return placeMap;
+    }
+
+    public void setPlaceMap(EnumMap<ElementTypes, KDTree<Place>> placeMap) {
+        this.placeMap = placeMap;
     }
 }
