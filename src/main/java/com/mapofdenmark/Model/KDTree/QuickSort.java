@@ -1,7 +1,5 @@
 package com.mapofdenmark.Model.KDTree;
 
-import com.mapofdenmark.Model.Parsing.Relation;
-import com.mapofdenmark.Model.Parsing.Way;
 
 public class QuickSort {
 

@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * A node in the KDTree that splits data across two branches (left and right) recursively.
+ * Used to optimize spatial searches by partitioning the data space.
+ *
+ * @param <T> the type of KDItem stored in the tree
+ */
 public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = -8240354512639552172L;
@@ -17,21 +23,46 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
     float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
 
+    /**
+     * Constructs a KDNode from a list of items using a default leaf size.
+     *
+     * @param items the list of items to build the tree with
+     */
     public KDNode(List<T> items) {
         super(0);
         treeDepth = makeTree(convertToArray(items), 25);
     }
 
+    /**
+     * Constructs a KDNode from a list of items with a specified leaf size.
+     *
+     * @param items the list of items to build the tree with
+     * @param leafSize the maximum size of a leaf node
+     */
     public KDNode(List<T> items, int leafSize) {
         super(0);
         treeDepth = makeTree(convertToArray(items), leafSize);
     }
 
+    /**
+     * Constructs a KDNode with a specified array, current depth, and leaf size.
+     *
+     * @param array the array of items to build the tree with
+     * @param depth the current depth in the tree
+     * @param leafSize the maximum size of a leaf node
+     */
     public KDNode(T[] array, int depth, int leafSize){
         super(depth);
         treeDepth = makeTree(array, leafSize);
     }
 
+    /**
+     * Recursively builds the KDTree.
+     *
+     * @param array the array of items to build from
+     * @param leafSize the size threshold for creating leaf nodes
+     * @return the maximum depth of the constructed tree
+     */
     private int makeTree(T[] array, int leafSize){
         int treeDepth = 0;
 
@@ -80,6 +111,13 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
+    /**
+     * Finds the representative coordinate value to use for node splitting.
+     *
+     * @param array the array of items to evaluate
+     * @param isLeft indicates whether this is the left or right child node
+     * @return the max or min coordinate based on dimension and direction
+     */
     public float findRep(KDItem[] array, boolean isLeft) {
         float value = (isLeft) ? Float.NEGATIVE_INFINITY : Float.POSITIVE_INFINITY;
 
@@ -128,7 +166,12 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
-
+    /**
+     * Converts a list of items into an array.
+     *
+     * @param items the list to convert
+     * @return an array of KDItems
+     */
     public T[] convertToArray(List<T> items) {
         T[] array = (T[]) new KDItem[items.size()];
 
@@ -156,8 +199,15 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         return items;
     }
 
-
-
+    /**
+     * Finds the nearest item to a given point, recursively traversing branches.
+     *
+     * @param searchPoint the point to search from
+     * @param shortestFound current shortest distance found
+     * @param candidateFound current best candidate item
+     * @param ignoreDuplicate set of items to skip
+     * @return the nearest KDItem to the search point
+     */
     @Override
     public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate) {
 
@@ -222,6 +272,12 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
+    /**
+     * Performs a range search for items that overlap or are contained in the given bound.
+     *
+     * @param bound the search bounding box
+     * @return list of matching KDItems
+     */
     @Override
     public List<T> rangeSearch(Bound bound) {
         List<T> items = new ArrayList<>();
@@ -266,7 +322,9 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
-
+    /**
+     * Releases memory by nullifying subtree references.
+     */
     @Override
     public void purge() {
         if(leftRef != null) {
@@ -280,6 +338,11 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         }
     }
 
+    /**
+     * Delegates coordinate transformation to child nodes.
+     *
+     * @param purgeHighways whether to purge highway data
+     */
     @Override
     public void nodesToCoords(boolean purgeHighways) {
         if(leftRef != null) {

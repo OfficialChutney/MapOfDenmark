@@ -2,7 +2,6 @@ package com.mapofdenmark.Model.KDTree;
 
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.Way;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
@@ -12,6 +11,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * A leaf node in the KDTree that stores an array of KDItems.
+ * It represents a terminal node without further subdivisions.
+ *
+ * @param <T> the type of KDItem this leaf holds
+ */
 public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = -3912732219861606929L;
@@ -20,6 +25,13 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     Bound bound;
 
 
+    /**
+     * Constructs a KDLeaf with the specified array of items and current depth.
+     * Calculates the bounding box based on the items.
+     *
+     * @param array the array of items to be stored
+     * @param depth the depth of this node in the tree
+     */
     public KDLeaf(T[] array, int depth) {
         super(depth);
         this.array = array;
@@ -43,6 +55,17 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         return new ArrayList<>(List.of(array));
     }
 
+
+    /**
+     * Searches for the nearest item in this leaf to the specified point,
+     * excluding duplicates if provided.
+     *
+     * @param searchPoint the point to search from
+     * @param shortestFound current shortest distance found
+     * @param candidateFound current closest candidate item
+     * @param ignoreDuplicate set of items to ignore during the search
+     * @return the closest KDItem or the current candidate if no closer item is found
+     */
     @Override
     public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate) {
         T candidate = null;
@@ -66,6 +89,12 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     }
 
 
+    /**
+     * Performs a range search to find items within or overlapping the given bound.
+     *
+     * @param bound the bounding box to search within
+     * @return a list of overlapping items, or null if none
+     */
     @Override
     public List<T> rangeSearch(Bound bound) {
         if (DistanceUtil.isInsideBox(this.bound, bound)) {
@@ -87,6 +116,9 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
+    /**
+     * Releases memory by nullifying internal references.
+     */
     @Override
     public void purge() {
         Arrays.fill(array, null);
@@ -94,6 +126,11 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         bound = null;
     }
 
+    /**
+     * Converts nodes to coordinates for each item and optionally purges highway-related data.
+     *
+     * @param purgeHighways if true, highway-related data is purged
+     */
     @Override
     public void nodesToCoords(boolean purgeHighways) {
         for (T item : array) {
