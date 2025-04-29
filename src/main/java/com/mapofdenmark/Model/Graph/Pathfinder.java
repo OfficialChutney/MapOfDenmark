@@ -16,6 +16,7 @@ import java.util.Stack;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class Pathfinder {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
@@ -85,7 +86,12 @@ public class Pathfinder {
         executor.submit(() -> performForwardSearch(G, transportOption, pq));
         executor.submit(() -> performReverseSearch(G, transportOption, qp));
 
-        executor.shutdown();
+        try {
+            executor.shutdown();
+            executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
         long time2 = System.currentTimeMillis();
 
@@ -96,8 +102,7 @@ public class Pathfinder {
 
     private void performForwardSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> pq) {
         System.out.println("Stating the forward search");
-        while (!pq.isEmpty() && meetingPoint != -1) {
-            System.out.println("Searching forward");
+        while (!pq.isEmpty() && meetingPoint == -1) {
             int v = pq.delMin();
             if (visitedBack.containsKey(v)) {
                 System.out.println("Meeting point found at " + v);
@@ -113,8 +118,7 @@ public class Pathfinder {
 
     private void performReverseSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> qp) {
         System.out.println("Stating the reverse search");
-        while (!qp.isEmpty() && meetingPoint != -1) {
-            System.out.println("Searching in reverse");
+        while (!qp.isEmpty() && meetingPoint == -1) {
             int u = qp.delMin();
             if (visited.containsKey(u)) {
                 System.out.println("Meeting point found at " + u);
