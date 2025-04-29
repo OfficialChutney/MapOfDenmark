@@ -4,6 +4,7 @@ import com.mapofdenmark.View.Controllers.LauncherController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -27,6 +28,9 @@ public class Launcher {
             LauncherController lc = launcherLoader.getController();
             lc.setLauncher(this);
             Scene scene = new Scene(root);
+            //application icon
+            stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
+            stage.setTitle("Glorp Map");
             stage.setScene(scene);
         } catch (IOException e) {
             e.printStackTrace();

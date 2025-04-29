@@ -16,13 +16,13 @@
             <!-- Bottom: Button bar takes ~24% -->
             <HBox maxHeight="Infinity" minHeight="50.0" prefHeight="156.0" prefWidth="619.0" spacing="0.0" styleClass="hbox" VBox.vgrow="ALWAYS">
                 <!-- Exit Button -->
-                <Button fx:id="ExitButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#ExitProgram" prefHeight="78.0" prefWidth="150.0" text="Exit" HBox.hgrow="ALWAYS" />
+                <Button fx:id="ExitButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#ExitProgram" prefHeight="78.0" prefWidth="150.0" text="👋 Exit" HBox.hgrow="ALWAYS" />
    
                 <!-- Start Button -->
-                <Button fx:id="StartButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#StartProgram" prefHeight="90.4" prefWidth="270.0" text="Start map" HBox.hgrow="ALWAYS" />
+                <Button fx:id="StartButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#StartProgram" prefHeight="90.4" prefWidth="270.0" text="🚀 Start map" HBox.hgrow="ALWAYS" />
    
                 <!-- Load File Button -->
-                <Button fx:id="LoadFileButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#LoadFileToProgram" prefHeight="90.4" prefWidth="150.0" text="Load file" HBox.hgrow="ALWAYS" />
+                <Button fx:id="LoadFileButton" maxHeight="1.7976931348623157E308" maxWidth="Infinity" onAction="#LoadFileToProgram" prefHeight="90.4" prefWidth="150.0" text="📂 Load file" HBox.hgrow="ALWAYS" />
             </HBox>
         </VBox>
     </children>
