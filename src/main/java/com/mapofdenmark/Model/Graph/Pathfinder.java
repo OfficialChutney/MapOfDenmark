@@ -89,23 +89,20 @@ public class Pathfinder {
         try {
             executor.shutdown();
             executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
-        long time2 = System.currentTimeMillis();
+        System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
 
-        System.out.println("Pathfinder time: " + (time2 - time1) + " ms");
-        // check optimality conditions
         assert check(G, s);
     }
 
     private void performForwardSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> pq) {
-        System.out.println("Stating the forward search");
         while (!pq.isEmpty() && meetingPoint == -1) {
             int v = pq.delMin();
             if (visitedBack.containsKey(v)) {
-                System.out.println("Meeting point found at " + v);
                 meetingPoint = v;
                 break;
             }
@@ -117,11 +114,9 @@ public class Pathfinder {
     }
 
     private void performReverseSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> qp) {
-        System.out.println("Stating the reverse search");
         while (!qp.isEmpty() && meetingPoint == -1) {
             int u = qp.delMin();
             if (visited.containsKey(u)) {
-                System.out.println("Meeting point found at " + u);
                 meetingPoint = u;
                 break;
             }
@@ -130,7 +125,6 @@ public class Pathfinder {
                 relaxBack(r, transportOption);
             }
         }
-
     }
 
     // relax edge e and update pq if changed
@@ -282,19 +276,13 @@ public class Pathfinder {
             path.push(e);
         }
 
-        System.out.println("Size of half the path: " + path.size());
-
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
             reversePath.push(e);
         }
 
-        System.out.println("Size of the other half: " + reversePath.size());
-
         while (!reversePath.isEmpty()) {
             path.push(reversePath.pop());
         }
-
-        System.out.println("Size of the full path: " + path.size());
 
         return path;
     }
@@ -307,7 +295,6 @@ public class Pathfinder {
         // check that edge weights are non-negative
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
-                System.err.println("negative edge weight detected");
                 return false;
             }
         }
