@@ -87,19 +87,19 @@ public enum ElementTypes {
     HIGHWAY_MOTORWAY(Color.web("E990A0"),8,3),    // Motorvej
     HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,3),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11,1),       // Motor-trafikvej.
-    HIGHWAY_PRIMARY(Color.web("FDD7A1"),12,3),
     HIGHWAY_SECONDARY(Color.web("F6FABB"),13,2),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,2),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,3),
     HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16,2), // Vej i beboerområde.
     HIGHWAY_CYCLEWAY(Color.web("95b1db",0),17,1),	// Cykelsti.
     HIGHWAY_FOOTWAY(Color.web("#edebe8"),16,2),	// Gangsti.
     HIGHWAY_SERVICE(Color.web("FEFEFE"),16,2),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,2),	// Udefineret vej
-    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,2), // Mindre veje, ikke det samme som undefined
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,2),	// Udefineret vej // Proposed
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,3), // Mindre veje, ikke det samme som undefined
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15,1),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15,1),	// Gå-gade
     HIGHWAY_PATH(Color.web("#e8d8a7"),15,1),
-    HIGHWAY_TRACK(Color.web("#d6c796"),15,1),
+    HIGHWAY_TRACK(Color.web("#c6d9b4"),15,2),
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),12,4),
 
     // Building:
     BUILDING_BUILDING(Color.web("f7eadc"),17,1), 			// Bygning.

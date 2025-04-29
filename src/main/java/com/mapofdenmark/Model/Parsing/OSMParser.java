@@ -621,7 +621,7 @@ public class OSMParser extends OSMContentHandler {
 
         switch (key) {
             case "highway" -> {
-                if (!value.equals("pier")) {
+                if (!value.equals("pier") && !value.equals("proposed")) {
                     isHighway = true;
                 }
                 switch (value) {
@@ -643,7 +643,7 @@ public class OSMParser extends OSMContentHandler {
                     case "unclassified" -> elementType = ElementTypes.HIGHWAY_UNCLASSIFIED;
                     case "service" -> elementType = ElementTypes.HIGHWAY_SERVICE;
                     case "cycleway" -> elementType = ElementTypes.HIGHWAY_CYCLEWAY;
-                    case "traffic_signal" -> {
+                    case "traffic_signal","proposed"-> {
                         //Ignore. Not relevant to save.
                     }
                     case "track" -> elementType = ElementTypes.HIGHWAY_TRACK;

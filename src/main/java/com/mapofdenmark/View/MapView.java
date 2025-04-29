@@ -271,7 +271,7 @@ public class MapView {
 
             double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
 
-            gc.setLineWidth(Math.max(elementType.width * scaleFactor, minPixelWidth));
+            gc.setLineWidth(Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
 
             List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
 
