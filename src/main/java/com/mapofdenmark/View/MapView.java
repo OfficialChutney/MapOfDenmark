@@ -35,14 +35,12 @@ import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.util.Duration;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Random;
+import java.util.*;
 
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
 import java.awt.geom.Point2D;
-import java.util.List;
 
 public class MapView {
 
@@ -528,16 +526,40 @@ public class MapView {
 
     public void findRoute() {
         Address[] addressFromTo = ui.getAddresses();
-        if (addressFromTo[0] == null || addressFromTo[1] == null) {
-            return;
-        }
+        if (addressFromTo[0] == null || addressFromTo[1] == null) return;
+
+        //delete this when ui is updated
+        Address[] temp = new Address[3];
+        temp[0] = addressFromTo[0];
+        temp[1] = tempAddress;
+        temp[2] = addressFromTo[1];
+        addressFromTo = temp;
 
         if(transportOption == null) {
             transportOption = TransportOption.CAR;
         }
 
-        Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
-        drawRoute(pathfinder.pathTo());
+        Pathfinder pathfinder;
+
+        if (addressFromTo.length > 2) {
+            Address[][] newAdd = subAdd(addressFromTo);
+            Stack<Road> path = new Stack<>();
+
+            for (int i = 0; i < newAdd.length; i++) {
+                pathfinder = model.pathfind(newAdd[i], transportOption);
+                for (Road r : pathfinder.pathTo()) {
+                    path.push(r);
+                }
+            }
+
+            drawRoute(path);
+
+            tempAddress = null;
+
+        } else {
+            pathfinder = model.pathfind(addressFromTo, transportOption);
+            drawRoute(pathfinder.pathTo());
+        }
     }
 
     public void drawRoute(Iterable<Road> iterator) {
@@ -546,6 +568,24 @@ public class MapView {
             System.out.println("No route found");
         }
         redraw();
+    }
+
+    private Address[][] subAdd(Address[] addresses) {
+        Address[][] newAdd = new Address[addresses.length - 1][2];
+
+        for (int i = 0; i < addresses.length - 1; i++) {
+            newAdd[i][0] = addresses[i];
+            newAdd[i][1] = addresses[i + 1];
+        }
+
+        return newAdd;
+    }
+
+    //delete this when ui is updated
+    private static Address tempAddress;
+    public static void tempAdd(Address address) {
+        if (tempAddress != null) return;
+        tempAddress = address;
     }
 }
 
