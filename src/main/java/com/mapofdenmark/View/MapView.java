@@ -27,6 +27,11 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+
+
+import javafx.scene.Scene;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
@@ -42,34 +47,34 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Visningskomponent til at tegne og interagere med et Danmarkskort.
- * Håndterer panorering, zoomning, ruteberegning, pins, tilfældige farver og hover-info.
+ * View component responsible for rendering and interacting with a map of Denmark.
+ * Supports panning, zooming, route finding, pins, random coloring, and hover information.
  */
 public class MapView {
 
-    // Transform og grafik-kontekst
+    // Transform and graphics context
     private final Affine trans = new Affine();
     private GraphicsContext gc;
 
-    // UI-controller og scene
+    // UI controller and stage
     private UIController controller;
     private Stage stage;
     private UI ui;
 
-    // Underliggende data-model
+    // Underlying data model
     private final Model model;
 
-    // Zoom-indstillinger
+    // Zoom settings
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
     private int nodeDecimationInterval = 20;
 
-    // Ruteplanlægning
+    // Route planning
     private TransportOption transportOption;
     private Iterable<Road> route;
     private boolean suppressTransportChange = false;
 
-    // Farvehåndtering
+    // Color management
     private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
     private final Random rand = new Random();
     private Color waterColor = Color.web("#aad3df");
@@ -79,13 +84,13 @@ public class MapView {
     private boolean showPins = true;
     private boolean placePins = false;
 
-    // Hover-info
+    // Hover information transitions
     private PauseTransition hoverTimer;
     private FadeTransition fadeIn;
 
     /**
-     * Opretter visningen med tilknyttet data-model.
-     * @param model data-modellen med kort- og ruteoplysninger
+     * Constructs a MapView linked to the specified model.
+     * @param model the data model containing map bounds and pathfinding logic
      */
     public MapView(Model model) {
         this.model = model;
@@ -96,30 +101,29 @@ public class MapView {
     }
 
     /**
-     * Initialiserer FXML-layout, controller og UI-lyttere.
+     * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
      */
     public void initialize() {
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             controller = fxmlLoader.getController();
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
+            stage.setScene(new Scene(root));
             stage.setTitle("Map of Denmark");
 
-            // Random farve toggle
+            // Random color toggle listener
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
-            randomColorBoolean.addListener((obs, oldV, newV) -> redraw());
+            randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
 
-            // Venstre panel visning
+            // Left pane hover to adjust opacity
             controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(1));
             controller.getLeftPane().setOnMouseExited(e -> controller.getLeftPane().setOpacity(0.2));
-            controller.getHideLeftPane().selectedProperty().addListener((obs, was, isSel) -> {
-                controller.getLeftPane().setVisible(!isSel);
-                controller.getLeftPane().setManaged(!isSel);
+            controller.getHideLeftPane().selectedProperty().addListener((obs, was, isSelected) -> {
+                controller.getLeftPane().setVisible(!isSelected);
+                controller.getLeftPane().setManaged(!isSelected);
             });
 
-            // Pins events
+            // Canvas click events for pin placement
             controller.getMapCanvas().setOnMouseClicked(e -> {
                 if (placePins) {
                     Point2D.Float geo = canvasToLatLon(e.getX(), e.getY());
@@ -137,40 +141,40 @@ public class MapView {
                 controller.getMapCanvas().setCursor(place ? Cursor.CROSSHAIR : Cursor.DEFAULT);
             });
 
-            // Ruteknap
+            // Route button click to trigger pathfinding
             controller.getRouteMenu().setOnMouseClicked(e -> findRoute());
 
-            // Transportmode gensidig eksklusivitet
+            // Ensure only one transport mode is selected at a time
             CheckMenuItem bike = controller.getTransportModeBicycle();
             CheckMenuItem walk = controller.getTransportModeWalking();
             CheckMenuItem car = controller.getTransportModeCar();
-            bike.selectedProperty().addListener((obs, was, isSel) -> {
-                if (isSel) { walk.setSelected(false); car.setSelected(false); transportOption = TransportOption.BIKE; }
+            bike.selectedProperty().addListener((obs, was, isSelected) -> {
+                if (isSelected) { walk.setSelected(false); car.setSelected(false); transportOption = TransportOption.BIKE; }
                 else if (transportOption == TransportOption.BIKE) transportOption = null;
             });
-            walk.selectedProperty().addListener((obs, was, isSel) -> {
-                if (isSel) { bike.setSelected(false); car.setSelected(false); transportOption = TransportOption.WALK; }
+            walk.selectedProperty().addListener((obs, was, isSelected) -> {
+                if (isSelected) { bike.setSelected(false); car.setSelected(false); transportOption = TransportOption.WALK; }
                 else if (transportOption == TransportOption.WALK) transportOption = null;
             });
-            car.selectedProperty().addListener((obs, was, isSel) -> {
-                if (isSel) { bike.setSelected(false); walk.setSelected(false); transportOption = TransportOption.CAR; }
+            car.selectedProperty().addListener((obs, was, isSelected) -> {
+                if (isSelected) { bike.setSelected(false); walk.setSelected(false); transportOption = TransportOption.CAR; }
                 else if (transportOption == TransportOption.CAR) transportOption = null;
             });
 
-            // Hover-info
-            hoverTimer = new PauseTransition(Duration.seconds(2));
+            // Hover label setup for displaying nearest road name
+            hoverTimer = new PauseTransition(Duration.seconds(1));
             fadeIn = new FadeTransition(Duration.millis(300), controller.getHoverInfoLabel());
             fadeIn.setFromValue(0);
             fadeIn.setToValue(1);
             controller.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to load UI layout", e);
         }
     }
 
     /**
-     * Konfigurerer grafik, binding af størrelser og tegner første gang.
+     * Sets up the graphics context, binds canvas size listeners, and performs initial draw.
      */
     public void setUpApplication() {
         gc = controller.getMapCanvas().getGraphicsContext2D();
@@ -184,7 +188,7 @@ public class MapView {
     }
 
     /**
-     * Starter visningen ved at sætte zoomniveau og åbne vinduet.
+     * Displays the view by initializing zoom level and showing the stage.
      */
     public void start() {
         initializeZoomLevel(model.getMapBound());
@@ -193,8 +197,8 @@ public class MapView {
     }
 
     /**
-     * Beregner initialt zoomniveau ud fra kortets Bound.
-     * @param bound kortets geografiske ramme
+     * Computes the initial zoom level based on the provided map boundary.
+     * @param bound the geographic boundary of the map
      */
     public void initializeZoomLevel(Bound bound) {
         initialZoomLevel = DistanceUtil.distance(
@@ -204,7 +208,7 @@ public class MapView {
     }
 
     /**
-     * Tager screenshot ved første visning og gemmer det som et center-croppet ikon.
+     * Takes a screenshot when the stage is first shown and saves it as a center-cropped icon.
      */
     public void screenShot() {
         stage.setOnShown(evt -> {
@@ -231,7 +235,7 @@ public class MapView {
     }
 
     /**
-     * Tegner kort, rute og pins baseret på nuværende transform og zoom.
+     * Redraws the map, including all map layers, route, and pins.
      */
     public void redraw() {
         Canvas c = controller.getMapCanvas();
@@ -241,25 +245,53 @@ public class MapView {
         gc.fillRect(0, 0, c.getWidth(), c.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        int zl = getZoomLevel(getCurrentZoom(totalZoomFactor));
-        for (ElementTypes type : ElementTypes.values()) {
-            if (type.layer > zl) continue;
-            KDTree<Way> tree = model.getWayMap().get(type);
-            if (tree == null) continue;
-            double bw = 1 / Math.sqrt(trans.determinant()) * type.width;
-            gc.setLineWidth(type.width >= 2 ? Math.max(bw, 0.08) : bw);
-            List<Way> ways = tree.rangeSearch(getCurrentBound());
-            for (Way w : ways) w.draw(gc, model.getMapBound(), type, nodeDecimationInterval);
+        System.out.println("zoom level: " + getZoomLevel(getCurrentZoom(totalZoomFactor)));
+
+        for (ElementTypes elementType : ElementTypes.values()) {
+
+            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+                continue;
+
+            KDTree<Way> kdTree = model.getWayMap().get(elementType);
+
+            double scaleFactor = 1 / Math.sqrt(trans.determinant());
+
+            double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
+
+            gc.setLineWidth(Math.max(elementType.width * scaleFactor, minPixelWidth));
+
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+
+            for (Way way : visibleWays) {
+                way.draw(gc, model.getMapBound(), elementType, nodeDecimationInterval);
+            }
+
         }
-        if (route != null) for (Road r : route) r.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
-        if (showPins) for (Pin p : pinList) p.drawPin();
-        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor), c.getWidth());
+
+        if (route != null) {
+            for (Road road : route) {
+                gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * 2);
+                road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
+            }
+        }
+    }
+
+    public double getPixelsPerMeter() {
+        Bound currentBounds = getCurrentBound();
+
+        double widthMeters = DistanceUtil.distance(
+                currentBounds.getMinLat(), currentBounds.getMinLon(),
+                currentBounds.getMinLat(), currentBounds.getMaxLon()
+        );
+
+        // Calculate pixels per meter
+        return controller.getMapCanvas().getWidth() / (widthMeters * 1000);
     }
 
     /**
-     * Panorerer kortet med de angivne offsets.
-     * @param dx vandret translation i pixels
-     * @param dy lodret translation i pixels
+     * Pans the map by the given offsets.
+     * @param dx horizontal shift in pixels
+     * @param dy vertical shift in pixels
      */
     public void pan(double dx, double dy) {
         trans.prependTranslation(dx, dy);
@@ -267,17 +299,17 @@ public class MapView {
     }
 
     /**
-     * Zoomer kortet omkring et givent punkt.
-     * @param zoomFactor zoomfaktor
-     * @param mouseX pivotets x-koordinat på canvas
-     * @param mouseY pivotets y-koordinat på canvas
+     * Zooms the map around the specified pivot point.
+     * @param zoomFactor zoom multiplier
+     * @param mouseX pivot x-coordinate on the canvas
+     * @param mouseY pivot y-coordinate on the canvas
      */
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
-            double tmp = totalZoomFactor * zoomFactor;
-            int zl = getZoomLevel(getCurrentZoom(tmp));
-            if (zl >= 20 || zl <= 8) return;
-            totalZoomFactor = tmp;
+            double tempTotal = totalZoomFactor * zoomFactor;
+            int level = getZoomLevel(getCurrentZoom(tempTotal));
+            if (level >= 20 || level <= 8) return;
+            totalZoomFactor = tempTotal;
             javafx.geometry.Point2D pivot = controller.getMapCanvas()
                     .getLocalToParentTransform()
                     .inverseTransform(mouseX, mouseY);
@@ -291,30 +323,30 @@ public class MapView {
     }
 
     /**
-     * Beregner og returnerer det synlige geografiske Bound for skærmen.
-     * @return det geografiske bound for synligt område
+     * Returns the geographic boundary currently visible in the viewport.
+     * @return the visible geographic Bound
      */
     public Bound getCurrentBound() {
-        double pad = 0;
-        double px = Math.min(pad, controller.getMapCanvas().getWidth() / 2);
-        double py = Math.min(pad, controller.getMapCanvas().getHeight() / 2);
-        Point2D.Float tl = canvasToLatLon(px, py);
-        Point2D.Float br = canvasToLatLon(
+        double padding = 0;
+        double px = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
+        double py = Math.min(padding, controller.getMapCanvas().getHeight() / 2);
+        Point2D.Float topLeft = canvasToLatLon(px, py);
+        Point2D.Float bottomRight = canvasToLatLon(
                 controller.getMapCanvas().getWidth() - px,
                 controller.getMapCanvas().getHeight() - py);
-        Bound b = new Bound();
-        b.setLat(tl.y);
-        b.setLat(br.y);
-        b.setLon(tl.x);
-        b.setLon(br.x);
-        return b;
+        Bound screenBound = new Bound();
+        screenBound.setLat(topLeft.y);
+        screenBound.setLat(bottomRight.y);
+        screenBound.setLon(topLeft.x);
+        screenBound.setLon(bottomRight.x);
+        return screenBound;
     }
 
     /**
-     * Konverterer canvas-koordinater til geografiske koordinater (longitude, latitude).
-     * @param canvasX x-koordinat på canvas
-     * @param canvasY y-koordinat på canvas
-     * @return et Point2D.Float med (longitude, latitude)
+     * Converts canvas coordinates to geographic coordinates (longitude, latitude).
+     * @param canvasX x-coordinate on the canvas
+     * @param canvasY y-coordinate on the canvas
+     * @return a Point2D.Float containing (longitude, latitude)
      */
     public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
         try {
@@ -322,13 +354,13 @@ public class MapView {
             double w = controller.getMapCanvas().getWidth();
             double h = controller.getMapCanvas().getHeight();
             Bound mb = model.getMapBound();
-            double sx = w / (mb.getMaxLon() - mb.getMinLon());
-            double sy = h / (mb.getMaxLat() - mb.getMinLat());
-            double s = Math.min(sx, sy);
-            double ox = (w - (mb.getMaxLon() - mb.getMinLon()) * s) / 2;
-            double oy = (h - (mb.getMaxLat() - mb.getMinLat()) * s) / 2;
-            float lon = (float) (mb.getMaxLon() - (base.getX() - ox) / s);
-            float lat = (float) (mb.getMinLat() + (base.getY() - oy) / s);
+            double scaleX = w / (mb.getMaxLon() - mb.getMinLon());
+            double scaleY = h / (mb.getMaxLat() - mb.getMinLat());
+            double scale = Math.min(scaleX, scaleY);
+            double offsetX = (w - (mb.getMaxLon() - mb.getMinLon()) * scale) / 2;
+            double offsetY = (h - (mb.getMaxLat() - mb.getMinLat()) * scale) / 2;
+            float lon = (float) (mb.getMaxLon() - (base.getX() - offsetX) / scale);
+            float lat = (float) (mb.getMinLat() + (base.getY() - offsetY) / scale);
             return new Point2D.Float(lon, lat);
         } catch (NonInvertibleTransformException e) {
             System.err.println("Transform failed: " + e.getMessage());
@@ -337,37 +369,37 @@ public class MapView {
     }
 
     /**
-     * Beregner den aktuelle zoomskala i kortkoordinater.
-     * @param totalZoomFactor samlet zoomfaktor
-     * @return zoomskala i kortkoordinater
+     * Returns the current zoom scale in map coordinate units.
+     * @param totalZoomFactor the combined zoom multiplier
+     * @return the zoom scale in map units
      */
     public double getCurrentZoom(double totalZoomFactor) {
         return initialZoomLevel / totalZoomFactor;
     }
 
     /**
-     * Konverterer geografiske koordinater til canvas-position.
-     * @param geoPoint geografisk punkt (longitude, latitude)
-     * @return canvas-koordinater
+     * Converts geographic coordinates to canvas positions.
+     * @param geoPoint geographic point (longitude, latitude)
+     * @return canvas coordinates
      */
     public Point2D.Float geoLocationToCanvas(Point2D.Float geoPoint) {
         double w = controller.getMapCanvas().getWidth();
         double h = controller.getMapCanvas().getHeight();
         Bound mb = model.getMapBound();
-        double sx = w / (mb.getMaxLon() - mb.getMinLon());
-        double sy = h / (mb.getMaxLat() - mb.getMinLat());
-        double s = Math.min(sx, sy);
-        double ox = (w - (mb.getMaxLon() - mb.getMinLon()) * s) / 2;
-        double oy = (h - (mb.getMaxLat() - mb.getMinLat()) * s) / 2;
-        float x = (float) (ox + (mb.getMaxLon() - geoPoint.x) * s);
-        float y = (float) (oy + (geoPoint.y - mb.getMinLat()) * s);
+        double scaleX = w / (mb.getMaxLon() - mb.getMinLon());
+        double scaleY = h / (mb.getMaxLat() - mb.getMinLat());
+        double scale = Math.min(scaleX, scaleY);
+        double offsetX = (w - (mb.getMaxLon() - mb.getMinLon()) * scale) / 2;
+        double offsetY = (h - (mb.getMaxLat() - mb.getMinLat()) * scale) / 2;
+        float x = (float) (offsetX + (mb.getMaxLon() - geoPoint.x) * scale);
+        float y = (float) (offsetY + (geoPoint.y - mb.getMinLat()) * scale);
         return new Point2D.Float(x, y);
     }
 
     /**
-     * Oversætter den aktuelle zoomskala til et OSM-zoomniveau og justerer node-dekimation.
-     * @param currentZoomLevel aktuel zoomskala i kortkoordinater
-     * @return OSM-zoomniveau (8-20)
+     * Converts the current zoom scale to an OSM zoom level and adjusts node decimation.
+     * @param currentZoomLevel the zoom scale in map units
+     * @return the corresponding OSM zoom level (8-20)
      */
     public int getZoomLevel(double currentZoomLevel) {
         if (currentZoomLevel <= 0.01) return 20;
@@ -386,67 +418,54 @@ public class MapView {
     }
 
     /**
-     * Genererer en tilfældig JavaFX-farve til pins.
-     * @return JavaFX Color-instans
+     * Generates a random JavaFX color for pins.
+     * @return a new Color instance
      */
     public Color randomColor() {
         return Color.rgb(rand.nextInt(256), rand.nextInt(256), rand.nextInt(256));
     }
 
     /**
-     * Returnerer det underliggende canvas til kortet.
-     * @return kortets Canvas-komponent
+     * Returns the underlying canvas used for drawing the map.
+     * @return the map Canvas
      */
     public Canvas getMapCanvas() {
         return controller.getMapCanvas();
     }
 
     /**
-     * Returnerer den samlede zoomfaktor.
-     * @return zoomfaktor
+     * Returns the current total zoom factor.
+     * @return the zoom multiplier
      */
     public double getTotalZoomFactor() {
         return totalZoomFactor;
     }
 
     /**
-     * Finder og tegner rute mellem to adresser.
-     * Hvis transportOption ikke er sat, vælges CAR som standard.
+     * Finds and draws a route between two addresses. Defaults to CAR if none selected.
      */
     public void findRoute() {
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) return;
         if (transportOption == null) transportOption = TransportOption.CAR;
-        if (addressFromTo[0] == null || addressFromTo[1] == null) {
-            return;
-        }
-
-        if(transportOption == null) {
-            transportOption = TransportOption.CAR;
-        }
-        System.out.println(transportOption.name());
         Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
-        System.out.println("Calling drawRoute");
         drawRoute(pathfinder.pathTo());
     }
 
     /**
-     * Sætter den fundne rute til visning og genoptegner kortet.
-     * @param iterator iterable af Road-objekter, der udgør ruten
+     * Sets the computed route for display and redraws the map.
+     * @param iterator the sequence of Road segments representing the route
      */
     public void drawRoute(Iterable<Road> iterator) {
         route = iterator;
         if (route == null) System.out.println("No route found");
-        if (route == null) {
-            System.out.println("No route found");
-        } else System.out.println("Route found");
         redraw();
     }
 
     /**
-     * Håndterer visning af hover-info for nærmeste vej på kortet.
-     * @param x musekoordinat x på canvas
-     * @param y musekoordinat y på canvas
+     * Handles hover events to show the nearest road name after a delay.
+     * @param x the cursor's x-coordinate on the canvas
+     * @param y the cursor's y-coordinate on the canvas
      */
     private void handleHover(double x, double y) {
         hoverTimer.stop();
@@ -456,7 +475,7 @@ public class MapView {
             Point2D.Float geo = canvasToLatLon(x, y);
             String name = model.getNearestRoad(geo).getName();
             if (name != null) {
-                lbl.setText("Vej: " + name);
+                lbl.setText("Road: " + name);
                 double lx = x + 15;
                 double ly = y - 25;
                 if (lx + lbl.getWidth() > controller.getMapCanvas().getWidth())
