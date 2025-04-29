@@ -34,6 +34,7 @@ import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.util.Duration;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -526,7 +527,6 @@ public class MapView {
     }
 
     public void findRoute() {
-        System.out.println("Finding route ...");
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) {
             return;
@@ -535,9 +535,8 @@ public class MapView {
         if(transportOption == null) {
             transportOption = TransportOption.CAR;
         }
-        System.out.println(transportOption.name());
+
         Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
-        System.out.println("Calling drawRoute");
         drawRoute(pathfinder.pathTo());
     }
 
@@ -545,7 +544,7 @@ public class MapView {
         route = iterator;
         if (route == null) {
             System.out.println("No route found");
-        } else System.out.println("Route found");
+        }
         redraw();
     }
 }
