@@ -26,6 +26,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
@@ -175,6 +176,9 @@ public class MapView {
             controller.getDebug_full_geometry().selectedProperty().addListener((obs, was, place) -> {
                 setDebugDecimation(place);
             });
+
+            //application icon
+            stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to load UI layout", e);
