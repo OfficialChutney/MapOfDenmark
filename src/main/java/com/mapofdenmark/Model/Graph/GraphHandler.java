@@ -9,14 +9,44 @@ import com.mapofdenmark.View.Controllers.LoadingController;
 
 import java.util.*;
 
+/**
+ * Orchestrates the conversion of parsed OSM ways into a Graph suitable for pathfinding.
+ * <p>
+ * Maintains temporary mappings of node IDs to intersection indices and road tag metadata
+ * while constructing directed Road segments, adding them to the graph, and building
+ * a KD-tree index for nearest-road queries.
+ * </p>
+ */
 public class GraphHandler {
+    /**
+     * Maps OSM node IDs to internal intersection vertex indices.
+     */
     private Map<Long, Integer> intersections;
+    /**
+     * Stores tagging metadata for each way ID prior to graph construction.
+     */
     private Map<Long, RoadTagInfo> roadInfo;
 
+    /**
+     * Constructs a new GraphHandler with empty road metadata.
+     */
     public GraphHandler() {
         roadInfo = new HashMap<>();
     }
 
+    /**
+     * Builds a directed graph of Road segments from the given list of ways.
+     * <p>
+     * Splits each way into segments at intersection nodes (linkCounter > 1),
+     * creates forward/backward Road instances based on tag permissions,
+     * assigns vertex IDs, and adds edges to the graph. Finally, constructs
+     * a KD-tree over all segments for nearest-road lookup.
+     * </p>
+     *
+     * @param highways list of parsed Way objects representing potential roads
+     * @param lc       loading controller for progress updates
+     * @return a Graph containing all directed Road edges and KD-tree index
+     */
     public Graph constructGraph(List<Way> highways, LoadingController lc) {
         Graph graph = new Graph();
         intersections = new HashMap<>();
@@ -85,11 +115,25 @@ public class GraphHandler {
         return graph;
     }
 
+    /**
+     * Stores RoadTagInfo for a given way before graph construction.
+     *
+     * @param way                the Way to tag
+     * @param maxSpeed           maximum allowed speed
+     * @param isBikeable         true if bikes allowed
+     * @param isDriveable        true if cars allowed
+     * @param isWalkable         true if pedestrians allowed
+     * @param forwardDirection   true if forward travel permitted
+     * @param backwardsDirection true if backward travel permitted
+     */
     public void addToRoadMap(Way way, int maxSpeed, boolean isBikeable, boolean isDriveable, boolean isWalkable, boolean forwardDirection, boolean backwardsDirection) {
         RoadTagInfo rti = new RoadTagInfo(isBikeable, isDriveable, isWalkable, forwardDirection, backwardsDirection, maxSpeed);
         roadInfo.put(way.getID(), rti);
     }
 
+    /**
+     * Clears internal temporary mappings to free memory after graph construction.
+     */
     public void clean() {
         roadInfo.clear();
         roadInfo = null;
