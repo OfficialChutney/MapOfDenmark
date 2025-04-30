@@ -105,7 +105,7 @@
                               <Menu mnemonicParsing="false" text="🤓 Debug">
                                 <items>
                                               <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
+                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Shrink Map View Margin" />
                                 </items>
                               </Menu>
                            </menus>
