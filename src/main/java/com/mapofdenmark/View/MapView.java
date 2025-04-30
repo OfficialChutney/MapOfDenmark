@@ -506,13 +506,15 @@ public class MapView {
                     path.push(r);
                 }
             }
-
             drawRoute(path);
+            System.out.println(routeInfo(path));
 
+            //Delete this when ui is updated
             tempAddress = null;
 
         } else {
             pathfinder = model.pathfind(addressFromTo, transportOption);
+            System.out.println(pathfinder.pathTo());;
             drawRoute(pathfinder.pathTo());
         }
     }
@@ -526,6 +528,8 @@ public class MapView {
         if (route == null) System.out.println("No route found");
         redraw();
     }
+
+
 
     /**
      * Handles hover events to show the nearest road name after a delay.
@@ -565,6 +569,62 @@ public class MapView {
         }
 
         return newAdd;
+    }
+
+    public String routeInfo(Iterable<Road> iterator) {
+        Stack<Road> path = new Stack<>();
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        double dir = 0.0;
+        double curLength = 0.0;
+
+        for (Road r : iterator) {
+            path.push(r);
+        }
+
+        for (int i = path.size() - 1; i > -1; i--) {
+            Road r = path.get(i);
+
+            double x1 = r.coords()[0];
+            double y1 = r.coords()[1];
+
+            double x2 = r.coords()[r.coords().length-2];
+            double y2 = r.coords()[r.coords().length-1];
+
+            double dx = x2 - x1;
+            double dy = y2 - y1;
+
+            double angleRadians = Math.atan2(dy, dx);
+
+            double angleDegrees = Math.toDegrees(angleRadians);
+
+            if (angleDegrees < 0) {
+                angleDegrees += 360;
+            }
+
+            double diff = dir - angleDegrees;
+            diff = ((diff + 180) % 360) - 180;
+
+            if (first) {
+                curLength += r.getLength();
+            } else if (Math.abs(diff) < 30) {
+                curLength += r.getLength();
+            } else if (diff > 0) {
+                curLength += r.getLength();
+                sb.append(String.format("Turn left after %.1f km. ", curLength));
+                curLength = 0.0;
+            } else {
+                curLength += r.getLength();
+                sb.append(String.format("Turn right after %.1f km. ", curLength));
+                curLength = 0.0;
+            }
+
+            if (first) first = false;
+
+            dir = angleDegrees;
+        }
+
+        return sb.toString();
     }
 
     //delete this when ui is updated
