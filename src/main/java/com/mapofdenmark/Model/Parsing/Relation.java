@@ -278,7 +278,6 @@ public class Relation extends Way implements KDItem, Serializable {
         }
 
         // Fill everything at once
-        gc.setFill(elementType.color);
         gc.fill();
     }
 

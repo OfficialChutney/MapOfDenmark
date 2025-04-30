@@ -95,6 +95,9 @@ public class MapView {
     public boolean debugPadding = false;
     private double padding = 0;
 
+    // color choice
+    private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
+
     /**
      * Constructs a MapView linked to the specified model.
      *
@@ -120,30 +123,17 @@ public class MapView {
             stage.setTitle("Map of Denmark");
 
 
-            // bind your booleans to each selectedProperty (optional)
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
             darkModeBoolean.bind(controller.getDarkMode().selectedProperty());
             grayScaleBoolean.bind(controller.getGrayScale().selectedProperty());
 
             controller.getRandomColor().selectedProperty().addListener((obs, was, isNow) -> {
-                if (isNow) {
-                    controller.getDarkMode().setSelected(false);
-                    controller.getGrayScale().setSelected(false);
-                }
                 redraw();
             });
             controller.getDarkMode().selectedProperty().addListener((obs, was, isNow) -> {
-                if (isNow) {
-                    controller.getRandomColor().setSelected(false);
-                    controller.getGrayScale().setSelected(false);
-                }
                 redraw();
             });
             controller.getGrayScale().selectedProperty().addListener((obs, was, isNow) -> {
-                if (isNow) {
-                    controller.getRandomColor().setSelected(false);
-                    controller.getDarkMode().setSelected(false);
-                }
                 redraw();
             });
 
@@ -237,12 +227,18 @@ public class MapView {
             fadeIn.setToValue(1);
             controller.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
 
-            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, place) -> {
-                setDebugPadding(place);
-            });
-            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, place) -> {
-                setDebugDecimation(place);
-            });
+            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, place) -> setDebugPadding(place));
+            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, place) -> setDebugDecimation(place));
+
+
+            controller.getRandomColor().selectedProperty().addListener((obs,was,place) -> {
+                color_epilepsy = place; redraw();});
+
+            controller.getGrayScale().selectedProperty().addListener((obs,was,place) -> {
+                color_grayscale = place; redraw();});
+
+            controller.getDarkMode().selectedProperty().addListener((obs,was,place) -> {
+                color_darkmode = place; redraw();});
 
 
             //application icon
@@ -331,7 +327,7 @@ public class MapView {
         Canvas c = controller.getMapCanvas();
         if (c.getWidth() <= 0 || c.getHeight() <= 0) return;
         gc.setTransform(new Affine());
-        gc.setFill(waterColor);
+        gc.setFill(chooseColorEffect(waterColor));
         gc.fillRect(0, 0, c.getWidth(), c.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
@@ -348,10 +344,14 @@ public class MapView {
 
             double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
 
+            System.out.println(minPixelWidth);
+
             gc.setLineWidth(Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
 
-            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+            gc.setFill(chooseColorEffect(elementType.color));
+            gc.setStroke(chooseColorEffect(elementType.color));
 
+            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
             for (Way way : visibleWays) {
                 way.draw(gc, model.getMapBound(), elementType, debugDecimation ? 1 : nodeDecimationInterval);
             }
@@ -372,6 +372,14 @@ public class MapView {
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
 
 
+    }
+
+    private Color chooseColorEffect(Color color){
+        if(color_epilepsy) color = randomColor();
+        if(color_grayscale) color = color.grayscale();
+        if(color_darkmode) color = color.darker();
+
+        return color;
     }
 
     public double getPixelsPerMeter() {
@@ -741,6 +749,11 @@ public class MapView {
     public static void tempAdd(Address address) {
         if (tempAddress != null) return;
         tempAddress = address;
+    }
+
+    private void setColorBoolean (boolean color, boolean value){
+        color = value;
+        redraw();
     }
 }
 
