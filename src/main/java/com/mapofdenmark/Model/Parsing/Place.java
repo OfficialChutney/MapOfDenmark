@@ -84,7 +84,7 @@ public class Place extends Node implements KDItem, Serializable {
 
     public void draw(Point2D.Float placePoint, GraphicsContext gc, ElementTypes elementType, double factor, double mapDiagonal) {
         // Opacity control based on zoom & scale
-        double opacity = Math.min(1, Math.max(factor * Math.log(mapDiagonal) * 60, 0));
+        double opacity = Math.min(1, Math.max(factor * Math.log(mapDiagonal) * 100, 0));
         gc.setStroke(Color.web("#3f4247", opacity));
         gc.setFill(Color.web("#3f4247", opacity));
 

@@ -49,12 +49,6 @@ public class SearchBar {
                 updateSearchResults(newText)
         );
 
-        searchField.setOnMouseClicked(e -> {
-            if (!listView.getItems().isEmpty()) {
-                showList();
-            }
-        });
-
         searchField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
             if (!isNowFocused) {
                 // Vent til fokus‐ændringen er “fuldført”
@@ -98,8 +92,9 @@ public class SearchBar {
     private void updateSearchResults(String input) {
         listView.getItems().clear();
 
-        if (input.length() < 2) {
+        if (input.length() < 3) {
             // Do not suggest for short input
+            hideList();
             return;
         }
 
