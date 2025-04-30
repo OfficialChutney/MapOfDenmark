@@ -27,14 +27,14 @@
                     <children>
                         <VBox fx:id="zoomBox" alignment="BOTTOM_RIGHT">
                             <children>
-                                <Canvas fx:id="zoomBarCanvas" height="150.0" width="300.0" />
-                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" wrappingWidth="300.4886430501938" />
+                                <Canvas fx:id="zoomBarCanvas" height="100.0" width="300.0" />
+                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" wrappingWidth="70.48864912986755" />
                             </children>
                         </VBox>
                     </children>
-               <StackPane.margin>
-                  <Insets bottom="30.0" />
-               </StackPane.margin>
+                    <StackPane.margin>
+                        <Insets />
+                    </StackPane.margin>
                 </StackPane>
                 <BorderPane fx:id="mainBorderPane" pickOnBounds="false">
                     <top>
@@ -105,28 +105,26 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
-                        <MenuBar layoutX="60.0" layoutY="474.0" style="-fx-background-color: transparent;">
-                           <menus>
-                              <Menu mnemonicParsing="false" text="🤓 Debug">
-                                <items>
-                                              <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Shrink Map View Margin" />
-                                              <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                                    <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
-                                </items>
-                              </Menu>
-                           </menus>
-                        </MenuBar>
+                                <MenuBar layoutX="60.0" layoutY="474.0" style="-fx-background-color: transparent;">
+                                    <menus>
+                                        <Menu mnemonicParsing="false" text="🤓 Debug">
+                                            <items>
+                                                <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
+                                                <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
+                                            </items>
+                                        </Menu>
+                                    </menus>
+                                </MenuBar>
                             </children>
                         </Pane>
                     </left>
-               <right>
-                  <TitledPane fx:id="directionsPane" expanded="false" prefHeight="592.0" prefWidth="200.0" text="Directions" BorderPane.alignment="TOP_RIGHT">
-                     <content>
-                        <ListView fx:id="addressDirectionsList" mouseTransparent="true" pickOnBounds="false" />
-                     </content>
-                  </TitledPane>
-               </right>
+                    <right>
+                        <TitledPane fx:id="directionsPane" expanded="false" prefHeight="592.0" prefWidth="200.0" text="Directions" BorderPane.alignment="TOP_RIGHT">
+                            <content>
+                                <ListView fx:id="addressDirectionsList" mouseTransparent="true" pickOnBounds="false" />
+                            </content>
+                        </TitledPane>
+                    </right>
                 </BorderPane>
                 <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
                     <children>

@@ -48,7 +48,7 @@ import java.util.Random;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
- * Supports panning, zooming, route finding, pins, random coloring, and hover information.
+ * Supports panning, zooming, route finding, pins, color-modes, and hover information.
  */
 public class MapView {
 
@@ -75,9 +75,11 @@ public class MapView {
     private boolean suppressTransportChange = false;
 
     // Color management
-    private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty(false);
     private final Random rand = new Random();
     private Color waterColor = Color.TRANSPARENT;
+    private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty();
+    private final BooleanProperty darkModeBoolean = new SimpleBooleanProperty();
+    private final BooleanProperty grayScaleBoolean = new SimpleBooleanProperty();
 
     // Pins
     private final List<Pin> pinList = new ArrayList<>();
@@ -117,9 +119,35 @@ public class MapView {
             stage.setScene(new Scene(root));
             stage.setTitle("Map of Denmark");
 
-            // Random color toggle listener
+
+            // bind your booleans to each selectedProperty (optional)
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
-            randomColorBoolean.addListener((obs, oldVal, newVal) -> redraw());
+            darkModeBoolean.bind(controller.getDarkMode().selectedProperty());
+            grayScaleBoolean.bind(controller.getGrayScale().selectedProperty());
+
+            // whenever any one is selected, unselect the others and redraw
+            controller.getRandomColor().selectedProperty().addListener((obs, was, isNow) -> {
+                if (isNow) {
+                    controller.getDarkMode().setSelected(false);
+                    controller.getGrayScale().setSelected(false);
+                }
+                redraw();
+            });
+            controller.getDarkMode().selectedProperty().addListener((obs, was, isNow) -> {
+                if (isNow) {
+                    controller.getRandomColor().setSelected(false);
+                    controller.getGrayScale().setSelected(false);
+                }
+                redraw();
+            });
+            controller.getGrayScale().selectedProperty().addListener((obs, was, isNow) -> {
+                if (isNow) {
+                    controller.getRandomColor().setSelected(false);
+                    controller.getDarkMode().setSelected(false);
+                }
+                redraw();
+            });
+
 
             // Left pane hover to adjust opacity
             controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(0.9));
@@ -159,6 +187,8 @@ public class MapView {
             // Route button click to trigger pathfinding
             controller.getRouteMenu().setOnMouseClicked(e -> {
                 controller.getDirectionsPane().setExpanded(true);
+                //controller.getDirectionsPane().setMouseTransparent(true);
+                //controller.getDirectionsPane().s;
                 findRoute();
             });
 
@@ -202,10 +232,13 @@ public class MapView {
                 setDebugDecimation(place);
             });
 
+
             //application icon
             stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
 
-        } catch (IOException e) {
+
+        } catch (
+                IOException e) {
             throw new RuntimeException("Failed to load UI layout", e);
         }
     }

@@ -79,7 +79,7 @@ public class SearchBar {
     private void updateSearchResults(String input) {
         listView.getItems().clear();
 
-        if (input.length() < 3) {
+        if (input.length() < 2) {
             // Do not suggest for short input
             return;
         }

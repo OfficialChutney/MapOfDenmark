@@ -94,9 +94,6 @@ public class UIController {
     private CheckMenuItem darkMode;
 
     @FXML
-    private CheckMenuItem debugMode;
-
-    @FXML
     private CheckMenuItem grayScale;
 
     @FXML
@@ -213,10 +210,6 @@ public class UIController {
     }
 
     //Top Menu UI
-    public CheckMenuItem getDebugMode() {
-        return debugMode;
-    }
-
     public Pane getLeftPane() {
         return leftPane;
     }
