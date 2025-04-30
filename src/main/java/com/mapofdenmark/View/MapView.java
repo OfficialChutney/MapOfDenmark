@@ -300,6 +300,9 @@ public class MapView {
             }
         }
 
+        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
+
+
     }
 
     public double getPixelsPerMeter() {
