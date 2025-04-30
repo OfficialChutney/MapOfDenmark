@@ -179,7 +179,6 @@ public class Way implements KDItem, Serializable {
         float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
         if (!pointsEqual(getFirstNode(), getLastNode()) || elementType == ElementTypes.HIGHWAY_PATH || elementType == ElementTypes.HIGHWAY_TRACK || elementType == ElementTypes.HIGHWAY_PRIMARY) {
-            gc.setStroke(elementType.color);
             gc.moveTo(xOnMap, yOnMap);
 
             for (int i = 1; i < numOfNodes(); i++) {
@@ -192,7 +191,6 @@ public class Way implements KDItem, Serializable {
             }
             gc.stroke();
         } else {
-            gc.setFill(elementType.color);
             gc.moveTo(xOnMap, yOnMap);
 
             // Draw the rest of the nodes with skipping for filled shapes
