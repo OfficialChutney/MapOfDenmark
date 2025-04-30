@@ -31,14 +31,11 @@ import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
 
-import javafx.scene.Scene;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.util.Duration;
 
-import java.nio.file.Path;
 import java.util.*;
 
 import javax.imageio.ImageIO;
@@ -48,7 +45,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.awt.geom.Point2D;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
@@ -99,6 +95,7 @@ public class MapView {
 
     /**
      * Constructs a MapView linked to the specified model.
+     *
      * @param model the data model containing map bounds and pathfinding logic
      */
     public MapView(Model model) {
@@ -140,10 +137,19 @@ public class MapView {
                     redraw();
                 }
             });
-            controller.getHidePins().selectedProperty().addListener((obs, was, hide) -> { showPins = !hide; redraw(); });
-            controller.getDeletePins().setOnAction(e -> { pinList.clear(); redraw(); });
+            controller.getHidePins().selectedProperty().addListener((obs, was, hide) -> {
+                showPins = !hide;
+                redraw();
+            });
+            controller.getDeletePins().setOnAction(e -> {
+                pinList.clear();
+                redraw();
+            });
             controller.getDeleteLastPin().setOnAction(e -> {
-                if (!pinList.isEmpty()) { pinList.remove(pinList.size() - 1); redraw(); }
+                if (!pinList.isEmpty()) {
+                    pinList.remove(pinList.size() - 1);
+                    redraw();
+                }
             });
             controller.getPlacePins().selectedProperty().addListener((obs, was, place) -> {
                 placePins = place;
@@ -151,23 +157,35 @@ public class MapView {
             });
 
             // Route button click to trigger pathfinding
-            controller.getRouteMenu().setOnMouseClicked(e -> findRoute());
+            controller.getRouteMenu().setOnMouseClicked(e -> {
+                controller.getDirectionsPane().setExpanded(true);
+                findRoute();
+            });
 
             // Ensure only one transport mode is selected at a time
             CheckMenuItem bike = controller.getTransportModeBicycle();
             CheckMenuItem walk = controller.getTransportModeWalking();
             CheckMenuItem car = controller.getTransportModeCar();
             bike.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) { walk.setSelected(false); car.setSelected(false); transportOption = TransportOption.BIKE; }
-                else if (transportOption == TransportOption.BIKE) transportOption = null;
+                if (isSelected) {
+                    walk.setSelected(false);
+                    car.setSelected(false);
+                    transportOption = TransportOption.BIKE;
+                } else if (transportOption == TransportOption.BIKE) transportOption = null;
             });
             walk.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) { bike.setSelected(false); car.setSelected(false); transportOption = TransportOption.WALK; }
-                else if (transportOption == TransportOption.WALK) transportOption = null;
+                if (isSelected) {
+                    bike.setSelected(false);
+                    car.setSelected(false);
+                    transportOption = TransportOption.WALK;
+                } else if (transportOption == TransportOption.WALK) transportOption = null;
             });
             car.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) { bike.setSelected(false); walk.setSelected(false); transportOption = TransportOption.CAR; }
-                else if (transportOption == TransportOption.CAR) transportOption = null;
+                if (isSelected) {
+                    bike.setSelected(false);
+                    walk.setSelected(false);
+                    transportOption = TransportOption.CAR;
+                } else if (transportOption == TransportOption.CAR) transportOption = null;
             });
 
             // Hover label setup for displaying nearest road name
@@ -177,10 +195,10 @@ public class MapView {
             fadeIn.setToValue(1);
             controller.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
 
-            controller.getDebug_view_margin().selectedProperty().addListener((obs, was, place) -> {
+            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, place) -> {
                 setDebugPadding(place);
             });
-            controller.getDebug_full_geometry().selectedProperty().addListener((obs, was, place) -> {
+            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, place) -> {
                 setDebugDecimation(place);
             });
 
@@ -222,6 +240,7 @@ public class MapView {
 
     /**
      * Computes the initial zoom level based on the provided map boundary.
+     *
      * @param bound the geographic boundary of the map
      */
     public void initializeZoomLevel(Bound bound) {
@@ -247,7 +266,8 @@ public class MapView {
             params.setViewport(new Rectangle2D(x, y, size, size));
             WritableImage img = new WritableImage((int) size, (int) size);
             c.snapshot(params, img);
-            File dir = new File("./mapIcons"); dir.mkdirs();
+            File dir = new File("./mapIcons");
+            dir.mkdirs();
             try {
                 ImageIO.write(SwingFXUtils.fromFXImage(img, null), "png",
                         new File(dir, model.getFilename() + ".png"));
@@ -293,6 +313,10 @@ public class MapView {
 
         }
 
+        for (Pin pin : pinList) {
+            pin.drawPin();
+        }
+
         if (route != null) {
             for (Road road : route) {
                 gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * 2);
@@ -319,6 +343,7 @@ public class MapView {
 
     /**
      * Pans the map by the given offsets.
+     *
      * @param dx horizontal shift in pixels
      * @param dy vertical shift in pixels
      */
@@ -329,9 +354,10 @@ public class MapView {
 
     /**
      * Zooms the map around the specified pivot point.
+     *
      * @param zoomFactor zoom multiplier
-     * @param mouseX pivot x-coordinate on the canvas
-     * @param mouseY pivot y-coordinate on the canvas
+     * @param mouseX     pivot x-coordinate on the canvas
+     * @param mouseY     pivot y-coordinate on the canvas
      */
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
         try {
@@ -353,6 +379,7 @@ public class MapView {
 
     /**
      * Returns the geographic boundary currently visible in the viewport.
+     *
      * @return the visible geographic Bound
      */
     public Bound getCurrentBound() {
@@ -374,6 +401,7 @@ public class MapView {
 
     /**
      * Converts canvas coordinates to geographic coordinates (longitude, latitude).
+     *
      * @param canvasX x-coordinate on the canvas
      * @param canvasY y-coordinate on the canvas
      * @return a Point2D.Float containing (longitude, latitude)
@@ -400,6 +428,7 @@ public class MapView {
 
     /**
      * Returns the current zoom scale in map coordinate units.
+     *
      * @param totalZoomFactor the combined zoom multiplier
      * @return the zoom scale in map units
      */
@@ -409,6 +438,7 @@ public class MapView {
 
     /**
      * Converts geographic coordinates to canvas positions.
+     *
      * @param geoPoint geographic point (longitude, latitude)
      * @return canvas coordinates
      */
@@ -428,6 +458,7 @@ public class MapView {
 
     /**
      * Converts the current zoom scale to an OSM zoom level and adjusts node decimation.
+     *
      * @param currentZoomLevel the zoom scale in map units
      * @return the corresponding OSM zoom level (8-20)
      */
@@ -435,29 +466,52 @@ public class MapView {
         if (currentZoomLevel <= 0.01) return 20;
         if (currentZoomLevel <= 0.5) return 19;
         if (currentZoomLevel <= 1) return 18;
-        if (currentZoomLevel <= 2){nodeDecimationInterval = 1; return 17;}
-        if (currentZoomLevel <= 5) { nodeDecimationInterval = 1; return 16; }
-        if (currentZoomLevel <= 10) { nodeDecimationInterval = 3; return 15; }
-        if (currentZoomLevel <= 25) { nodeDecimationInterval = 5; return 14; }
-        if (currentZoomLevel <= 50) { nodeDecimationInterval = 10; return 13; }
-        if (currentZoomLevel <= 100) { nodeDecimationInterval = 50; return 12; }
-        if (currentZoomLevel <= 200) { nodeDecimationInterval = 75; return 11; }
+        if (currentZoomLevel <= 2) {
+            nodeDecimationInterval = 1;
+            return 17;
+        }
+        if (currentZoomLevel <= 5) {
+            nodeDecimationInterval = 1;
+            return 16;
+        }
+        if (currentZoomLevel <= 10) {
+            nodeDecimationInterval = 3;
+            return 15;
+        }
+        if (currentZoomLevel <= 25) {
+            nodeDecimationInterval = 5;
+            return 14;
+        }
+        if (currentZoomLevel <= 50) {
+            nodeDecimationInterval = 10;
+            return 13;
+        }
+        if (currentZoomLevel <= 100) {
+            nodeDecimationInterval = 50;
+            return 12;
+        }
+        if (currentZoomLevel <= 200) {
+            nodeDecimationInterval = 75;
+            return 11;
+        }
         if (currentZoomLevel <= 400) return 10;
         if (currentZoomLevel <= 800) return 9;
         return 8;
     }
 
-    private void setDebugPadding(boolean value){
+    private void setDebugPadding(boolean value) {
         debugPadding = value;
         redraw();
     }
-    private void setDebugDecimation(boolean value){
+
+    private void setDebugDecimation(boolean value) {
         debugDecimation = value;
         redraw();
     }
 
     /**
      * Generates a random JavaFX color for pins.
+     *
      * @return a new Color instance
      */
     public Color randomColor() {
@@ -466,6 +520,7 @@ public class MapView {
 
     /**
      * Returns the underlying canvas used for drawing the map.
+     *
      * @return the map Canvas
      */
     public Canvas getMapCanvas() {
@@ -474,6 +529,7 @@ public class MapView {
 
     /**
      * Returns the current total zoom factor.
+     *
      * @return the zoom multiplier
      */
     public double getTotalZoomFactor() {
@@ -495,7 +551,7 @@ public class MapView {
         temp[2] = addressFromTo[1];
         addressFromTo = temp;
 
-        if(transportOption == null) {
+        if (transportOption == null) {
             transportOption = TransportOption.CAR;
         }
 
@@ -519,13 +575,15 @@ public class MapView {
 
         } else {
             pathfinder = model.pathfind(addressFromTo, transportOption);
-            System.out.println(pathfinder.pathTo());;
+            System.out.println(pathfinder.pathTo());
+            ;
             drawRoute(pathfinder.pathTo());
         }
     }
 
     /**
      * Sets the computed route for display and redraws the map.
+     *
      * @param iterator the sequence of Road segments representing the route
      */
     public void drawRoute(Iterable<Road> iterator) {
@@ -535,9 +593,9 @@ public class MapView {
     }
 
 
-
     /**
      * Handles hover events to show the nearest road name after a delay.
+     *
      * @param x the cursor's x-coordinate on the canvas
      * @param y the cursor's y-coordinate on the canvas
      */
@@ -593,8 +651,8 @@ public class MapView {
             double x1 = r.coords()[0];
             double y1 = r.coords()[1];
 
-            double x2 = r.coords()[r.coords().length-2];
-            double y2 = r.coords()[r.coords().length-1];
+            double x2 = r.coords()[r.coords().length - 2];
+            double y2 = r.coords()[r.coords().length - 1];
 
             double dx = x2 - x1;
             double dy = y2 - y1;
@@ -634,6 +692,7 @@ public class MapView {
 
     //delete this when ui is updated
     private static Address tempAddress;
+
     public static void tempAdd(Address address) {
         if (tempAddress != null) return;
         tempAddress = address;
