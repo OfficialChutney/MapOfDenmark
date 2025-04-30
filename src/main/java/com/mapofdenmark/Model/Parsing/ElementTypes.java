@@ -67,11 +67,11 @@ public enum ElementTypes {
     CAMPSITE_CAMPSITE(Color.web("def6c0"), 15,1),
 
     // Place:
-    PLACE_CITY(Color.web("DCDCDC"),12,1),				// En storby
-    PLACE_TOWN(Color.web("DCDCDC"),13,1),				// En by
-    PLACE_SUBURB(Color.web("DCDCDC"),14,1),			// En forstad,
-    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),14,1),	// Et nabolag
-    PLACE_VILLAGE(Color.web("DCDCDC"),14,1), //lille by
+    PLACE_CITY(Color.web("DCDCDC"),11,4),				// En storby
+    PLACE_TOWN(Color.web("DCDCDC"),14,4),				// En by
+    PLACE_SUBURB(Color.web("DCDCDC"),15,4),			// En forstad,
+    PLACE_NEIGHBOURHOOD(Color.web("DCDCDC"),16,4),	// Et nabolag
+    PLACE_VILLAGE(Color.web("DCDCDC"),14,4), //lille by
 
     // Waterway:
     WATERWAY_WATER_STREAM(Color.web("AAD3DF"),14,1),		// Bæk.

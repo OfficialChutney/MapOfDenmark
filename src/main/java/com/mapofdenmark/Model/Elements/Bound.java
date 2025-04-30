@@ -20,11 +20,11 @@ public class Bound implements Serializable {
     }
 
     //Used for place
-    public Bound(float lon, float lat) {
-        minLon = lon;
-        maxLon = lat;
-        maxLat = lat;
-        minLat = lat;
+    public Bound(float minLon, float minLat, float maxLon, float maxLat) {
+        this.minLon = minLon;
+        this.maxLon = maxLon;
+        this.maxLat = maxLat;
+        this.minLat = minLat;
     }
 
     public float getMinLat() {

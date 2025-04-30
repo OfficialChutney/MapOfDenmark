@@ -2,6 +2,10 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
@@ -49,7 +53,8 @@ public class Place extends Node implements KDItem, Serializable {
 
     @Override
     public Bound getBound() {
-        return new Bound(x, y);
+        return new Bound(x - 0.01f, y - 0.01f, x + 0.01f, y + 0.01f);
+
     }
 
     @Override
@@ -76,4 +81,41 @@ public class Place extends Node implements KDItem, Serializable {
                 "TYPE: " + placeType.name() + "\n" +
                 "NAME: " + getName();
     }
+
+    public void draw(Point2D.Float placePoint, GraphicsContext gc, ElementTypes elementType, double factor, double mapDiagonal) {
+        // Opacity control based on zoom & scale
+        double opacity = Math.min(1, Math.max(factor * Math.log(mapDiagonal) * 60, 0));
+        gc.setStroke(Color.web("#3f4247", opacity));
+        gc.setFill(Color.web("#3f4247", opacity));
+
+        // Base label size by place type
+        int baseSizeMeters = switch (elementType) {
+            case PLACE_CITY -> 30;
+            case PLACE_TOWN -> 20;
+            case PLACE_SUBURB, PLACE_VILLAGE -> 10;
+            case PLACE_NEIGHBOURHOOD -> 10;
+            default -> throw new RuntimeException("Trying to draw place. Elementtype not a PLACE. Type: " + elementType);
+        };
+
+
+        double adjustedPixelSize = (baseSizeMeters * factor * 3) / Math.log(mapDiagonal*2);
+
+
+
+
+
+
+        Font font = new Font("Arial", adjustedPixelSize);
+        gc.setFont(font);
+
+        String name = getName();
+        Text text = new Text(name);
+        text.setFont(font);
+        double textWidth = text.getLayoutBounds().getWidth();
+        double textHeight = text.getLayoutBounds().getHeight();
+
+        gc.fillText(name, placePoint.x - textWidth / 2, placePoint.y + textHeight / 4);
+    }
+
+
 }

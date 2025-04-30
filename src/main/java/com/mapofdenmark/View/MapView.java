@@ -9,6 +9,7 @@ import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Place;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.animation.FadeTransition;
@@ -72,7 +73,6 @@ public class MapView {
     // Route planning
     private TransportOption transportOption;
     private Iterable<Road> route;
-    private boolean suppressTransportChange = false;
 
     // Color management
     private final Random rand = new Random();
@@ -89,6 +89,7 @@ public class MapView {
     // Hover information transitions
     private PauseTransition hoverTimer;
     private FadeTransition fadeIn;
+    private double mapDiagonal;
 
     // debugging
     public boolean debugDecimation = false;
@@ -107,8 +108,17 @@ public class MapView {
         this.model = model;
         this.stage = new Stage();
         this.transportOption = null;
+
         initialize();
         screenShot();
+    }
+
+    public double getMapDiagonal() {
+        Point2D.Float leftTop = new Point2D.Float(model.getMapBound().getMinLon(), model.getMapBound().getMaxLat());
+        Point2D.Float rightBottom = new Point2D.Float(model.getMapBound().getMaxLon(), model.getMapBound().getMinLat());
+
+
+        return DistanceUtil.distance(leftTop, rightBottom);
     }
 
     /**
@@ -276,6 +286,8 @@ public class MapView {
     public void start() {
         initializeZoomLevel(model.getMapBound());
         setUpApplication();
+        mapDiagonal = getMapDiagonal();
+        System.out.println("Map Diagonal: " + mapDiagonal);
         stage.show();
     }
 
@@ -331,11 +343,12 @@ public class MapView {
         gc.fillRect(0, 0, c.getWidth(), c.getHeight());
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
-        System.out.println("zoom level: " + getZoomLevel(getCurrentZoom(totalZoomFactor)));
+        int currentZoom = getZoomLevel(getCurrentZoom(totalZoomFactor));
+        System.out.println(currentZoom);
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > getZoomLevel(getCurrentZoom(totalZoomFactor)) || model.getWayMap().get(elementType) == null)
+            if (elementType.layer > currentZoom || model.getWayMap().get(elementType) == null)
                 continue;
 
             KDTree<Way> kdTree = model.getWayMap().get(elementType);
@@ -358,10 +371,6 @@ public class MapView {
 
         }
 
-        for (Pin pin : pinList) {
-            pin.drawPin();
-        }
-
         if (route != null) {
             for (Road road : route) {
                 gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * 2);
@@ -369,8 +378,35 @@ public class MapView {
             }
         }
 
-        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
+        for (Pin pin : pinList) {
+            pin.drawPin();
+        }
 
+        Bound current = getCurrentBound();
+        Point2D.Float topLeft = new Point2D.Float(current.getMinLon(), current.getMaxLat());
+        Point2D.Float bottomRight = new Point2D.Float(current.getMaxLon(), current.getMinLat());
+        double visibleDiagonal = DistanceUtil.distance(topLeft, bottomRight);
+
+        for (ElementTypes type : ElementTypes.values()) {
+
+            if(!type.name().startsWith("PLACE_")) {
+                continue;
+            }
+
+            if (type.layer > currentZoom|| model.getPlaceMap().get(type) == null)
+                continue;
+
+
+            List<Place> visiblePlaces = model.getPlaceMap().get(type).rangeSearch(getCurrentBound());
+            double scaleFactor = 1 / totalZoomFactor;
+
+
+            for (Place place : visiblePlaces) {
+                place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
+            }
+        }
+
+        ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
 
     }
 

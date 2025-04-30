@@ -103,7 +103,6 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
             return null;
         }
 
-
         List<T> overlapping = new ArrayList<>();
 
         for (T item : array) {

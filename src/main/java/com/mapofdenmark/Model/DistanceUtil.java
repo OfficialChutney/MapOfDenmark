@@ -165,6 +165,10 @@ public class DistanceUtil {
         return 2 * r * Math.asin(Math.sqrt(a));
     }
 
+    public static double distance(Point2D.Float a, Point2D.Float b) {
+        return distance(a.y, a.x, b.y, b.x);
+    }
+
     /**
      * Computes the total great-circle length of a path defined by a list of nodes.
      *

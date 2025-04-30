@@ -241,26 +241,6 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setReverseAlphabet(StringDictionary.getReverseAlphabet());
         contentWrapper.setPlaceMap(placeTreeMap);
 
-
-        for (ElementTypes values : ElementTypes.values()) {
-
-            if(values.name().startsWith("PLACE_")) {
-
-                KDTree<Place> kdTree = placeTreeMap.get(values);
-
-                if(kdTree != null) {
-
-                    List<Place> places = kdTree.getItems();
-
-                    for (Place place : places) {
-                        System.out.println(place.toString());
-                    }
-                }
-            }
-
-
-        }
-
         try {
             makeObjectFile(contentWrapper);
         } catch (IOException e) {
