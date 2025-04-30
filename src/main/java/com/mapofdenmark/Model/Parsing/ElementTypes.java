@@ -20,7 +20,7 @@ public enum ElementTypes {
     LANDUSE_RESIDENTIAL(Color.web("fbf8f3"),11,1),		// Beboelsesområde
     LANDUSE_FOREST(Color.web("e0f0d1"),11,1), 			// Skov.
     LANDUSE_MEADOW(Color.web("C8D7AB"),15,1),			// Græs-eng.
-    LANDUSE_INDUSTRIAL(Color.web("EBDBE8"),16,1),		// Industriområde.
+    LANDUSE_INDUSTRIAL(Color.web("f2e6f0"),16,1),		// Industriområde.
     LANDUSE_GRASS(Color.web("DEF6C0"),15,1),			// Græs.
     LANDUSE_RETAIL(Color.web("FFD5D0"),16,1),			// Købe-ting-sted.
     LANDUSE_MILITARY(Color.web("F3E3DD",0),16,1),			// Militærområde.
@@ -84,25 +84,26 @@ public enum ElementTypes {
 
 
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,4),    // Motorvej
-    HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,3),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11,1),       // Motor-trafikvej.
-    HIGHWAY_SECONDARY(Color.web("F6FABB"),13,2),
-    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,3),
     HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16,2), // Vej i beboerområde.
     HIGHWAY_CYCLEWAY(Color.web("95b1db",0),17,1),	// Cykelsti.
     HIGHWAY_FOOTWAY(Color.web("#edebe8"),16,2),	// Gangsti.
     HIGHWAY_SERVICE(Color.web("FEFEFE"),16,2),	// Serviceveje
-    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,2),	// Udefineret vej // Proposed
-    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,3), // Mindre veje, ikke det samme som undefined
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15,1),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15,1),	// Gå-gade
     HIGHWAY_PATH(Color.web("#e8d8a7"),15,1),
     HIGHWAY_TRACK(Color.web("#c6d9b4"),15,2),
+    HIGHWAY_UNDEFINED(Color.web("FEFEFE"),13,2),	// Udefineret vej // Proposed
+    HIGHWAY_UNCLASSIFIED(Color.web("FEFEFE"),15,3), // Mindre veje, ikke det samme som undefined
+    HIGHWAY_SECONDARY(Color.web("F6FABB"),13,2),
+    HIGHWAY_TERTIARY(Color.web("FEFEFE"),15,3),
     HIGHWAY_PRIMARY(Color.web("FDD7A1"),11,4),
+    HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,3),
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,4),    // Motorvej
+
 
     // Building:
-    BUILDING_BUILDING(Color.web("f7eadc"),17,1), 			// Bygning.
+    BUILDING_BUILDING(Color.web("ebe7e1"),17,1), 			// Bygning.
     BUILDING_SCHOOL(Color.web("D9D0C9"),16,1),	        // Skole
     BUILDING_TRAIN_STATION(Color.web("DDDDE8"),16,1),		// Togstation.
     BUILDING_ROOF(Color.web("D8CFC8"),16,1),				// Tag

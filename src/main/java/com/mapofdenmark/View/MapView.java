@@ -332,6 +332,8 @@ public class MapView {
 
             double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
 
+            System.out.println(minPixelWidth);
+
             gc.setLineWidth(Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
 
             gc.setFill(chooseColorEffect(elementType.color));
