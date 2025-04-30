@@ -22,6 +22,11 @@
         <StackPane fx:id="mapCanvasPane" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
                 <Canvas fx:id="mapCanvas" />
+                <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
+                    <children>
+                        <Label fx:id="hoverInfoLabel" style="-fx-background-color: white; -fx-border-color: black; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5;" text="Label" visible="false" />
+                    </children>
+                </Pane>
                 <StackPane fx:id="zoomContainer" alignment="BOTTOM_RIGHT" mouseTransparent="true" pickOnBounds="false" prefHeight="150.0" prefWidth="200.0">
                     <children>
                         <VBox fx:id="zoomBox" alignment="BOTTOM_RIGHT">
@@ -56,14 +61,14 @@
                                         <Font name="System Bold" size="22.0" />
                                     </font>
                                 </Text>
-                                <VBox fx:id="toAddressBox" disable="true" layoutX="16.0" layoutY="157.0" prefHeight="170.0" prefWidth="170.0">
+                                <VBox fx:id="toAddressBox" layoutX="16.0" layoutY="157.0" prefHeight="170.0" prefWidth="170.0">
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
                                         <ListView fx:id="toListView" prefHeight="400.0" />
                                     </children>
                                 </VBox>
-                                <VBox fx:id="fromAddressBox" disable="true" layoutX="15.0" layoutY="75.0" prefHeight="170.0" prefWidth="170.0">
+                                <VBox fx:id="fromAddressBox" layoutX="15.0" layoutY="75.0" prefHeight="170.0" prefWidth="170.0">
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
@@ -120,11 +125,6 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
-                            <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
-                                <children>
-                                    <Label fx:id="hoverInfoLabel" style="-fx-background-color: white; -fx-border-color: black; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5;" text="Label" visible="false" />
-                                </children>
-                            </Pane>
                             </children>
                         </Pane>
                     </left>

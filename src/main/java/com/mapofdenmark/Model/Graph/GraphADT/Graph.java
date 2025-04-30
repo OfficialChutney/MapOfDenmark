@@ -159,6 +159,10 @@ public class Graph implements Serializable {
         return highways.nearest(address);
     }
 
+    public String getNearestRoadName(Point2D.Float queryPoint) {
+        return highways.nearest(queryPoint, false).getName();
+    }
+
     /**
      * Converts the internal KD-tree nodes to coordinate representations for visualization.
      *

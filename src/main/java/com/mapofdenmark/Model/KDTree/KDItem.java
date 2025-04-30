@@ -29,4 +29,5 @@ public interface KDItem extends Serializable {
 
     void purgeToCoords(boolean purgeHighways);
 
+    String getName();
 }

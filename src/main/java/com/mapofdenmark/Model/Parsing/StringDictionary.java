@@ -166,7 +166,7 @@ public class StringDictionary {
      */
     public static String capitalize(String str) {
         if (str == null) {
-            return "No Road found.";
+            return null;
         }
 
         StringBuilder sb = new StringBuilder(str.length());
