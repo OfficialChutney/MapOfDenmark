@@ -8,6 +8,7 @@ import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -247,5 +248,17 @@ public class Way implements KDItem, Serializable {
 
     public void setHighway(boolean highway) {
         isHighway = highway;
+    }
+
+    @Override
+    public String toString() {
+        return "Way{" +
+                "nodes=" + nodes +
+                ", coords=" + Arrays.toString(coords) +
+                ", id=" + id +
+                ", name=" + Arrays.toString(name) +
+                ", bound=" + bound +
+                ", isHighway=" + isHighway +
+                '}';
     }
 }

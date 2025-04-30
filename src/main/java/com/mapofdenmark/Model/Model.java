@@ -69,8 +69,8 @@ public class Model {
         return new Pathfinder(graph, addressFromTo, transportOption);
     }
 
-    public Road getNearestRoad(Point2D.Float queryPoint) {
-        return graph.getRoad(queryPoint);
+    public String getNearestRoadName(Point2D.Float queryPoint) {
+        return graph.getNearestRoadName(queryPoint);
     }
 
     public String getFilename() {
@@ -81,4 +81,5 @@ public class Model {
     public EnumMap<ElementTypes, KDTree<Place>> getPlaceMap() {
         return placeMap;
     }
+
 }

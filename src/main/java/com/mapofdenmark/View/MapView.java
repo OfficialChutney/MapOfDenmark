@@ -257,6 +257,11 @@ public class MapView {
                 redraw();
             });
 
+                controller.getMapCanvas().setOnMouseClicked(e -> {
+                    controller.getMapCanvas().requestFocus();
+                });
+
+
 
             //application icon
             stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
@@ -733,7 +738,8 @@ public class MapView {
         lbl.setVisible(false);
         hoverTimer.setOnFinished(ev -> {
             Point2D.Float geo = canvasToLatLon(x, y);
-            String name = model.getNearestRoad(geo).getName();
+            String name = model.getNearestRoadName(geo);
+            System.out.println(name);
             if (name != null) {
                 lbl.setText("Road: " + name);
                 double lx = x + 15;
