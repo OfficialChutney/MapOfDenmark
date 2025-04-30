@@ -125,7 +125,6 @@ public class MapView {
             darkModeBoolean.bind(controller.getDarkMode().selectedProperty());
             grayScaleBoolean.bind(controller.getGrayScale().selectedProperty());
 
-            // whenever any one is selected, unselect the others and redraw
             controller.getRandomColor().selectedProperty().addListener((obs, was, isNow) -> {
                 if (isNow) {
                     controller.getDarkMode().setSelected(false);
@@ -152,10 +151,25 @@ public class MapView {
             // Left pane hover to adjust opacity
             controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(0.9));
             controller.getLeftPane().setOnMouseExited(e -> controller.getLeftPane().setOpacity(0.5));
+
+            // Left pane hide button functionality
             controller.getHideLeftPane().selectedProperty().addListener((obs, was, isSelected) -> {
                 controller.getLeftPane().setVisible(!isSelected);
                 controller.getLeftPane().setManaged(!isSelected);
             });
+
+            // Right pane hide button functionality
+            controller.getShowDirectionsPane().selectedProperty().addListener((obs, was, isSelected) -> {
+                controller.getDirectionsPane().setVisible(isSelected);
+                controller.getDirectionsPane().setManaged(isSelected);
+            });
+
+            // Right pane hide button dynamic text
+            controller.getShowDirectionsPane().textProperty().bind(
+                    javafx.beans.binding.Bindings.when(controller.getShowDirectionsPane().selectedProperty())
+                            .then("Skjul Højre Panel")
+                            .otherwise("Vis Højre Panel"));
+
 
             // Canvas click events for pin placement
             controller.getMapCanvas().setOnMouseClicked(e -> {
@@ -186,9 +200,7 @@ public class MapView {
 
             // Route button click to trigger pathfinding
             controller.getRouteMenu().setOnMouseClicked(e -> {
-                controller.getDirectionsPane().setExpanded(true);
-                //controller.getDirectionsPane().setMouseTransparent(true);
-                //controller.getDirectionsPane().s;
+                controller.getShowDirectionsPane().setSelected(true);
                 findRoute();
             });
 

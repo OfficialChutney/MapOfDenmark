@@ -4,7 +4,9 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
+import javafx.application.Platform;
 
 import java.util.List;
 
@@ -35,32 +37,49 @@ public class SearchBar {
      * @param listView         the ListView that displays autocomplete suggestions
      * @param container        the VBox wrapping the search field and suggestion list
      */
-    public SearchBar(InvertedIndexWithTST invertedIndexMap,
-                     TextField searchField,
-                     ListView<Address> listView,
-                     VBox container) {
-        this.searchField      = searchField;
-        this.listView         = listView;
+    public SearchBar(InvertedIndexWithTST invertedIndexMap, TextField searchField, ListView<Address> listView, VBox container) {
+        this.searchField = searchField;
+        this.listView = listView;
         this.invertedIndexMap = invertedIndexMap;
-        this.container        = container;
+        this.container = container;
 
-        // Start with the suggestion list hidden
         hideList();
 
-        // Update suggestions as the user types
-        searchField.textProperty().addListener((obs, oldText, newText) -> updateSearchResults(newText));
+        searchField.textProperty().addListener((obs, oldText, newText) ->
+                updateSearchResults(newText)
+        );
 
-        // Show suggestions when the field is clicked, if there are items
         searchField.setOnMouseClicked(e -> {
             if (!listView.getItems().isEmpty()) {
                 showList();
             }
         });
 
-        // Hide suggestions when the field loses focus
         searchField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
             if (!isNowFocused) {
+                // Vent til fokus‐ændringen er “fuldført”
+                Platform.runLater(() -> {
+                    if (!listView.isFocused()) {
+                        hideList();
+                    }
+                });
+            }
+        });
+
+        listView.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
                 hideList();
+            }
+        });
+
+        listView.setOnMouseClicked(event -> {
+            handleSelection();
+            System.out.println("clicked");
+        });
+
+        listView.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                handleSelection();
             }
         });
 
@@ -71,7 +90,7 @@ public class SearchBar {
     /**
      * Performs an autocomplete search based on the current input and updates the suggestion list.
      * <p>
-     * Suggestions are only fetched for inputs of length 3 or more. If no suggestions are found,
+     * Suggestions are only fetched for inputs of length 2 or more. If no suggestions are found,
      * the list is hidden; otherwise it is populated and shown.
      *
      * @param input the current text input from the search field
@@ -94,14 +113,10 @@ public class SearchBar {
         // Automatically show the list when there are results
         showList();
 
-        // Handle user selection from the suggestion list
-        listView.setOnMouseClicked(event -> {
-            Address addr = listView.getSelectionModel().getSelectedItem();
-            if (addr != null) {
-                selectedAddress = addr;
-                MapView.tempAdd(addr);
-                searchField.setText(addr.toString());
-                hideList();
+        // Tryk Enter på tastatur
+        listView.setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case ENTER -> handleSelection();
             }
         });
     }
@@ -112,16 +127,22 @@ public class SearchBar {
     private void showList() {
         listView.setVisible(true);
         listView.setManaged(true);
+        listView.setMouseTransparent(false);
+        listView.setPickOnBounds(true);
         container.setPrefHeight(170.0);
+
+
     }
 
     /**
      * Hides the suggestion list and resets the container height to its default.
      */
     private void hideList() {
-        listView.setVisible(false);
-        listView.setManaged(false);
-        container.setPrefHeight(45.0);
+            listView.setVisible(false);
+            listView.setManaged(false);
+            listView.setMouseTransparent(true);
+            listView.setPickOnBounds(false);
+            container.setPrefHeight(45.0);
     }
 
     /**
@@ -141,5 +162,24 @@ public class SearchBar {
      */
     public Address getSelectedAddress() {
         return selectedAddress;
+    }
+    private void handleSelection() {
+        System.out.println("Clicked on ListView");
+        System.out.println("Visible: " + listView.isVisible());
+        System.out.println("MouseTransparent: " + listView.isMouseTransparent());
+        System.out.println("Items: " + listView.getItems().size());
+
+        Address addr = listView.getSelectionModel().getSelectedItem();
+        if (addr == null) {
+            System.out.println("Ingen adresse valgt – klik måske ikke direkte på et item?");
+        }
+        System.out.println(addr.toString());
+        if (addr != null) {
+            selectedAddress = addr;
+            searchField.setText(addr.toString());
+            MapView.tempAdd(addr);
+
+            hideList();
+        }
     }
 }

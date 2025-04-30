@@ -3,7 +3,11 @@ package com.mapofdenmark.View.Controllers;
 import com.mapofdenmark.Model.Elements.Address;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.*;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -13,19 +17,52 @@ import javafx.scene.text.Text;
 public class UIController {
 
     @FXML
+    private ListView<Address> addressDirectionsList;
+
+    @FXML
+    private CheckMenuItem darkMode;
+
+    @FXML
     private CheckMenuItem debugFullGeometry;
 
     @FXML
     private CheckMenuItem debugViewMargin;
 
     @FXML
-    private ListView<Address> fromListView;
+    private MenuItem deleteLastPin;
+
+    @FXML
+    private MenuItem deletePins;
+
+    @FXML
+    private Pane directionsPane;
+
+    @FXML
+    private Label findRoute;
 
     @FXML
     private VBox fromAddressBox;
 
     @FXML
+    private ListView<Address> fromListView;
+
+    @FXML
     private TextField fromaddress;
+
+    @FXML
+    private CheckMenuItem grayScale;
+
+    @FXML
+    private CheckMenuItem hideLeftPane;
+
+    @FXML
+    private CheckMenuItem hidePins;
+
+    @FXML
+    private Label hoverInfoLabel;
+
+    @FXML
+    private Pane hoverPane;
 
     @FXML
     private Pane leftPane;
@@ -37,13 +74,34 @@ public class UIController {
     private Canvas mapCanvas;
 
     @FXML
-    private ListView<Address> toListView;
+    private StackPane mapCanvasPane;
+
+    @FXML
+    private CheckMenuItem placePins;
+
+    @FXML
+    private CheckMenuItem randomColor;
+
+    @FXML
+    private CheckMenuItem showDirectionsPane;
 
     @FXML
     private VBox toAddressBox;
 
     @FXML
+    private ListView<Address> toListView;
+
+    @FXML
     private TextField toaddress;
+
+    @FXML
+    private CheckMenuItem transportModeBicycle;
+
+    @FXML
+    private CheckMenuItem transportModeCar;
+
+    @FXML
+    private CheckMenuItem transportModeWalking;
 
     @FXML
     private Canvas zoomBarCanvas;
@@ -57,59 +115,7 @@ public class UIController {
     @FXML
     private Text zoomText;
 
-    @FXML
-    private StackPane mapCanvasPane;
-
-    @FXML
-    private CheckMenuItem randomColor;
-
-    @FXML
-    private CheckMenuItem hidePins;
-
-    @FXML
-    private MenuItem deletePins;
-
-    @FXML
-    private MenuItem deleteLastPin;
-
-    @FXML
-    private Label findRoute;
-
-    @FXML
-    private CheckMenuItem placePins;
-
-    @FXML
-    private CheckMenuItem hideLeftPane;
-
-    @FXML
-    private CheckMenuItem transportModeWalking;
-
-    @FXML
-    private CheckMenuItem transportModeBicycle;
-
-    @FXML
-    private CheckMenuItem transportModeCar;
-
-    @FXML
-    private CheckMenuItem darkMode;
-
-    @FXML
-    private CheckMenuItem grayScale;
-
-    @FXML
-    private Label hoverInfoLabel;
-
-    @FXML
-    private Pane hoverPane;
-
-    @FXML
-    private TitledPane directionsPane;
-
-    @FXML
-    private ListView<Address> addressDirectionsList;
-
-
-    //LeftPane UI
+//LeftPane UI
     public Label getRouteMenu(){ return findRoute; }
 
     public TextField getFromaddress() { return fromaddress; }
@@ -134,8 +140,8 @@ public class UIController {
         return toAddressBox;
     }
 
-    public CheckMenuItem getHideLeftPane() {
-        return hideLeftPane;
+    public Pane getLeftPane() {
+        return leftPane;
     }
 
     public CheckMenuItem getRandomColor() {
@@ -201,17 +207,22 @@ public class UIController {
         return hoverInfoLabel;
     }
 
-    public TitledPane getDirectionsPane() {
-        return directionsPane;
+    //Top Menu UI
+
+    public CheckMenuItem getHideLeftPane() {
+        return hideLeftPane;
     }
+
+    public CheckMenuItem getShowDirectionsPane() {
+        return showDirectionsPane;
+    }
+
+    //Right Panel UI
+    public Pane getDirectionsPane() { return directionsPane; }
 
     public ListView<Address> getAddressDirectionsList() {
         return addressDirectionsList;
     }
 
-    //Top Menu UI
-    public Pane getLeftPane() {
-        return leftPane;
-    }
 
 }
