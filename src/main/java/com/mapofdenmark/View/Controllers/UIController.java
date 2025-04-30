@@ -3,11 +3,7 @@ package com.mapofdenmark.View.Controllers;
 import com.mapofdenmark.Model.Elements.Address;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.CheckMenuItem;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -38,7 +34,7 @@ public class UIController {
     private Pane directionsPane;
 
     @FXML
-    private Label findRoute;
+    private Button findRoute;
 
     @FXML
     private VBox fromAddressBox;
@@ -116,7 +112,7 @@ public class UIController {
     private Text zoomText;
 
 //LeftPane UI
-    public Label getRouteMenu(){ return findRoute; }
+    public Button getFindRoute(){ return findRoute; }
 
     public TextField getFromaddress() { return fromaddress; }
 
