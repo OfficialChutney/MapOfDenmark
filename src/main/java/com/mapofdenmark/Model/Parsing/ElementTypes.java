@@ -84,7 +84,7 @@ public enum ElementTypes {
 
 
     // Highway:
-    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,3),    // Motorvej
+    HIGHWAY_MOTORWAY(Color.web("E990A0"),8,4),    // Motorvej
     HIGHWAY_MOTORWAY_LINK(Color.web("E990A0"),11,3),
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11,1),       // Motor-trafikvej.
     HIGHWAY_SECONDARY(Color.web("F6FABB"),13,2),
@@ -99,7 +99,7 @@ public enum ElementTypes {
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15,1),	// Gå-gade
     HIGHWAY_PATH(Color.web("#e8d8a7"),15,1),
     HIGHWAY_TRACK(Color.web("#c6d9b4"),15,2),
-    HIGHWAY_PRIMARY(Color.web("FDD7A1"),12,4),
+    HIGHWAY_PRIMARY(Color.web("FDD7A1"),11,4),
 
     // Building:
     BUILDING_BUILDING(Color.web("f7eadc"),17,1), 			// Bygning.

@@ -89,6 +89,7 @@ public class MapView {
     // debugging
     public boolean debugDecimation = false;
     public boolean debugPadding = false;
+    private double padding = 0;
 
     /**
      * Constructs a MapView linked to the specified model.
@@ -287,6 +288,7 @@ public class MapView {
                 road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
             }
         }
+
     }
 
     public double getPixelsPerMeter() {
@@ -340,7 +342,7 @@ public class MapView {
      * @return the visible geographic Bound
      */
     public Bound getCurrentBound() {
-        double padding = debugPadding ? 150 : 0;
+        padding = debugPadding ? 150 : 0;
         double px = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
         double py = Math.min(padding, controller.getMapCanvas().getHeight() / 2);
         Point2D.Float topLeft = canvasToLatLon(px, py);
