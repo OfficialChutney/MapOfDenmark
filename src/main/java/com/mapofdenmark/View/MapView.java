@@ -72,7 +72,7 @@ public class MapView {
 
     // Route planning
     private TransportOption transportOption;
-    private Iterable<Road> route;
+    private Stack<Road> route;
 
     // Color management
     private final Random rand = new Random();
@@ -83,6 +83,7 @@ public class MapView {
 
     // Pins
     private final List<Pin> pinList = new ArrayList<>();
+    private final List<Pin> routePinList = new ArrayList<>();
     private boolean showPins = true;
     private boolean placePins = false;
 
@@ -241,14 +242,20 @@ public class MapView {
             controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, place) -> setDebugDecimation(place));
 
 
-            controller.getRandomColor().selectedProperty().addListener((obs,was,place) -> {
-                color_epilepsy = place; redraw();});
+            controller.getRandomColor().selectedProperty().addListener((obs, was, place) -> {
+                color_epilepsy = place;
+                redraw();
+            });
 
-            controller.getGrayScale().selectedProperty().addListener((obs,was,place) -> {
-                color_grayscale = place; redraw();});
+            controller.getGrayScale().selectedProperty().addListener((obs, was, place) -> {
+                color_grayscale = place;
+                redraw();
+            });
 
-            controller.getDarkMode().selectedProperty().addListener((obs,was,place) -> {
-                color_darkmode = place; redraw();});
+            controller.getDarkMode().selectedProperty().addListener((obs, was, place) -> {
+                color_darkmode = place;
+                redraw();
+            });
 
 
             //application icon
@@ -357,8 +364,6 @@ public class MapView {
 
             double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * elementType.width;
 
-            System.out.println(minPixelWidth);
-
             gc.setLineWidth(Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
 
             gc.setFill(chooseColorEffect(elementType.color));
@@ -372,8 +377,22 @@ public class MapView {
         }
 
         if (route != null) {
-            for (Road road : route) {
-                gc.setLineWidth(1 / Math.sqrt(trans.determinant()) * 2);
+            List<Road> roadList = new ArrayList<>(route); // To get size and index
+            int total = roadList.size();
+
+            for (int i = 0; i < total; i++) {
+                Road road = roadList.get(i);
+
+                double t = (double) i / Math.max(total - 1, 1);
+                double hue = 120 * t;
+                Color color = Color.hsb(hue, 0.5, 1);
+
+                gc.setStroke(color);
+                double scaleFactor = 1 / Math.sqrt(trans.determinant());
+
+                double minPixelWidth = (getPixelsPerMeter() * scaleFactor) * ElementTypes.ROUTE.width;
+
+                gc.setLineWidth(Math.max(ElementTypes.ROUTE.width * scaleFactor * 0.7, minPixelWidth));
                 road.draw(gc, model.getMapBound(), ElementTypes.ROUTE);
             }
         }
@@ -404,16 +423,21 @@ public class MapView {
             for (Place place : visiblePlaces) {
                 place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
             }
+
+        }
+        for (Pin pin : routePinList) {
+            if(routePinList.isEmpty()) continue;
+            pin.drawPin();
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
 
     }
 
-    private Color chooseColorEffect(Color color){
-        if(color_epilepsy) color = randomColor();
-        if(color_grayscale) color = color.grayscale();
-        if(color_darkmode) color = color.darker();
+    private Color chooseColorEffect(Color color) {
+        if (color_epilepsy) color = randomColor();
+        if (color_grayscale) color = color.grayscale();
+        if (color_darkmode) color = color.darker();
 
         return color;
     }
@@ -633,6 +657,9 @@ public class MapView {
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) return;
 
+        clearRoutePins();
+        placeRoutePins(addressFromTo[0], addressFromTo[1]);
+
         //delete this when ui is updated
         Address[] temp = new Address[3];
         temp[0] = addressFromTo[0];
@@ -670,12 +697,24 @@ public class MapView {
         }
     }
 
+    private void placeRoutePins(Address from, Address to) {
+        Point2D.Float startPoint = new Point2D.Float((float) from.getX(), (float) from.getY());
+        routePinList.add(new Pin(Color.GREEN, startPoint, gc, this));
+
+        Point2D.Float endPoint = new Point2D.Float((float) to.getX(), (float) to.getY());
+        routePinList.add(new Pin(Color.RED, endPoint, gc, this));
+    }
+
+    private void clearRoutePins() {
+        routePinList.clear();
+    }
+
     /**
      * Sets the computed route for display and redraws the map.
      *
      * @param iterator the sequence of Road segments representing the route
      */
-    public void drawRoute(Iterable<Road> iterator) {
+    public void drawRoute(Stack<Road> iterator) {
         route = iterator;
         if (route == null) System.out.println("No route found");
         redraw();
@@ -787,7 +826,7 @@ public class MapView {
         tempAddress = address;
     }
 
-    private void setColorBoolean (boolean color, boolean value){
+    private void setColorBoolean(boolean color, boolean value) {
         color = value;
         redraw();
     }

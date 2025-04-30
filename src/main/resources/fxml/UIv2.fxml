@@ -56,14 +56,14 @@
                                         <Font name="System Bold" size="22.0" />
                                     </font>
                                 </Text>
-                                <VBox fx:id="toAddressBox" disable="true" layoutX="16.0" layoutY="157.0" prefHeight="170.0" prefWidth="170.0">
+                                <VBox fx:id="toAddressBox" layoutX="16.0" layoutY="157.0" prefHeight="170.0" prefWidth="170.0">
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
                                         <ListView fx:id="toListView" prefHeight="400.0" />
                                     </children>
                                 </VBox>
-                                <VBox fx:id="fromAddressBox" disable="true" layoutX="15.0" layoutY="75.0" prefHeight="170.0" prefWidth="170.0">
+                                <VBox fx:id="fromAddressBox" layoutX="15.0" layoutY="75.0" prefHeight="170.0" prefWidth="170.0">
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
