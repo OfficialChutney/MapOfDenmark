@@ -9,12 +9,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-
 <AnchorPane prefHeight="529.0" prefWidth="552.0" styleClass="mainAnchor" stylesheets="@css/loading.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.View.Controllers.LoadingController">
    <children>
       <StackPane prefHeight="313.0" prefWidth="552.0" AnchorPane.bottomAnchor="200.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <ImageView fitHeight="316.0" fitWidth="551.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fitHeight="316.0" fitWidth="551.0" pickOnBounds="true" preserveRatio="true" style="-fx-opacity: .3;">
                <image>
                   <Image url="@../img/mapDots.png" />
                </image>

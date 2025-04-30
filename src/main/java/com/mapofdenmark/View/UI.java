@@ -30,7 +30,7 @@ public class UI {
     }
 
 
-    public void drawZoomIndicator(double mapWidthKm, double canvasWidth) {
+    public void drawZoomIndicator(double mapWidthKm) {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
