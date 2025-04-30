@@ -200,7 +200,7 @@ public class MapView {
             });
 
             // Route button click to trigger pathfinding
-            controller.getRouteMenu().setOnMouseClicked(e -> {
+            controller.getFindRoute().setOnAction(e -> {
                 controller.getShowDirectionsPane().setSelected(true);
                 findRoute();
             });
