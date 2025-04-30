@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
@@ -8,6 +9,7 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.Pane?>
@@ -25,11 +27,14 @@
                     <children>
                         <VBox fx:id="zoomBox" alignment="BOTTOM_RIGHT">
                             <children>
-                                <Canvas fx:id="zoomBarCanvas" height="200.0" width="200.0" />
-                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" />
+                                <Canvas fx:id="zoomBarCanvas" height="150.0" width="300.0" />
+                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" wrappingWidth="300.4886430501938" />
                             </children>
                         </VBox>
                     </children>
+               <StackPane.margin>
+                  <Insets bottom="30.0" />
+               </StackPane.margin>
                 </StackPane>
                 <BorderPane fx:id="mainBorderPane" pickOnBounds="false">
                     <top>
@@ -44,7 +49,7 @@
                         </MenuBar>
                     </top>
                     <left>
-                        <Pane fx:id="leftPane" opacity="0.5" prefWidth="202.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
+                        <Pane fx:id="leftPane" opacity="0.5" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
                                 <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.0">
                                     <font>
@@ -55,14 +60,14 @@
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
-                                        <ListView fx:id="toListView" prefHeight="400.0" />
+                                        <ListView fx:id="toListView" prefHeight="400.0" visible="false" />
                                     </children>
                                 </VBox>
                                 <VBox fx:id="fromAddressBox" layoutX="15.0" layoutY="75.0" prefHeight="170.0" prefWidth="170.0">
                                     <children>
                                         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
                                         <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
-                                        <ListView fx:id="fromListView" prefWidth="170.0" />
+                                        <ListView fx:id="fromListView" prefWidth="170.0" visible="false" />
                                     </children>
                                 </VBox>
                                 <MenuBar layoutX="45.0" layoutY="419.0" style="-fx-background-color: transparent;">
@@ -104,8 +109,8 @@
                            <menus>
                               <Menu mnemonicParsing="false" text="Debug">
                                 <items>
-                                              <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
+                                              <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
+                                    <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
                                 </items>
                               </Menu>
                            </menus>
@@ -113,6 +118,13 @@
                             </children>
                         </Pane>
                     </left>
+               <right>
+                  <TitledPane fx:id="directionsPane" expanded="false" prefHeight="592.0" prefWidth="200.0" text="Directions" BorderPane.alignment="TOP_RIGHT">
+                     <content>
+                        <ListView fx:id="addressDirectionsList" mouseTransparent="true" pickOnBounds="false" />
+                     </content>
+                  </TitledPane>
+               </right>
                 </BorderPane>
                 <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
                     <children>

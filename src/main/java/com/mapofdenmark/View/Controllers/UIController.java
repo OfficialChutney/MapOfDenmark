@@ -1,8 +1,6 @@
 package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.View.MapView;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
@@ -15,10 +13,10 @@ import javafx.scene.text.Text;
 public class UIController {
 
     @FXML
-    private CheckMenuItem debug_full_geometry;
+    private CheckMenuItem debugFullGeometry;
 
     @FXML
-    private CheckMenuItem debug_view_margin;
+    private CheckMenuItem debugViewMargin;
 
     @FXML
     private ListView<Address> fromListView;
@@ -103,8 +101,15 @@ public class UIController {
 
     @FXML
     private Label hoverInfoLabel;
+
     @FXML
     private Pane hoverPane;
+
+    @FXML
+    private TitledPane directionsPane;
+
+    @FXML
+    private ListView<Address> addressDirectionsList;
 
 
     //LeftPane UI
@@ -124,7 +129,9 @@ public class UIController {
         return toListView;
     }
 
-    public VBox getFromAddressBox() { return fromAddressBox; }
+    public VBox getFromAddressBox() {
+        return fromAddressBox;
+    }
 
     public VBox getToAddressBox() {
         return toAddressBox;
@@ -170,6 +177,14 @@ public class UIController {
 
     public CheckMenuItem getGrayScale() { return grayScale; }
 
+    public CheckMenuItem getDebugFullGeometry(){
+        return debugFullGeometry;
+    }
+
+    public CheckMenuItem getDebugViewMargin(){
+        return debugViewMargin;
+    }
+
     //Canvas UI
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -185,21 +200,25 @@ public class UIController {
         return mapCanvasPane;
     }
 
-    public Label getHoverInfoLabel() { return hoverInfoLabel; }
+    public Label getHoverInfoLabel() {
+        return hoverInfoLabel;
+    }
+
+    public TitledPane getDirectionsPane() {
+        return directionsPane;
+    }
+
+    public ListView<Address> getAddressDirectionsList() {
+        return addressDirectionsList;
+    }
 
     //Top Menu UI
-    public CheckMenuItem getDebugMode() { return debugMode; }
+    public CheckMenuItem getDebugMode() {
+        return debugMode;
+    }
 
     public Pane getLeftPane() {
         return leftPane;
-    }
-
-    public CheckMenuItem getDebug_full_geometry(){
-        return debug_full_geometry;
-    }
-
-    public CheckMenuItem getDebug_view_margin(){
-        return debug_view_margin;
     }
 
 }
