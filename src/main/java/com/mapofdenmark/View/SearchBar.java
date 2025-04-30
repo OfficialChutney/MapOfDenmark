@@ -51,8 +51,6 @@ public class SearchBar {
             return;
         }
 
-
-
         // Collect first 10 matching results
         List<Address> results = invertedIndexMap.autoCompleteSearch(removeCommas(input), 5);
 
@@ -70,6 +68,7 @@ public class SearchBar {
         // Håndter valg af et søgeresultat
         listView.setOnMouseClicked(event -> {
             selectedAddress = listView.getSelectionModel().getSelectedItem();
+            MapView.tempAdd(selectedAddress);
             if (selectedAddress != null) {
                 searchField.setText(selectedAddress.toString());
                 listView.setVisible(false);

@@ -31,10 +31,15 @@ import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 
 
+import javafx.scene.Scene;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.util.Duration;
+
+import java.nio.file.Path;
+import java.util.*;
 
 import javax.imageio.ImageIO;
 import java.awt.geom.Point2D;
@@ -43,6 +48,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.awt.geom.Point2D;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
@@ -192,10 +198,15 @@ public class MapView {
     public void setUpApplication() {
         gc = controller.getMapCanvas().getGraphicsContext2D();
         ui = new UI(controller, model);
+
         controller.getMapCanvas().widthProperty().bind(controller.getMapCanvasPane().widthProperty());
         controller.getMapCanvas().heightProperty().bind(controller.getMapCanvasPane().heightProperty());
+
+        //redraw on resize
         controller.getMapCanvas().widthProperty().addListener(e -> redraw());
         controller.getMapCanvas().heightProperty().addListener(e -> redraw());
+
+        //draw once
         gc.setFill(waterColor);
         redraw();
     }
@@ -354,6 +365,7 @@ public class MapView {
         screenBound.setLat(bottomRight.y);
         screenBound.setLon(topLeft.x);
         screenBound.setLon(bottomRight.x);
+
         return screenBound;
     }
 
@@ -469,11 +481,44 @@ public class MapView {
      * Finds and draws a route between two addresses. Defaults to CAR if none selected.
      */
     public void findRoute() {
+        System.out.println("Finding route ...");
         Address[] addressFromTo = ui.getAddresses();
         if (addressFromTo[0] == null || addressFromTo[1] == null) return;
-        if (transportOption == null) transportOption = TransportOption.CAR;
-        Pathfinder pathfinder = model.pathfind(addressFromTo, transportOption);
-        drawRoute(pathfinder.pathTo());
+
+        //delete this when ui is updated
+        Address[] temp = new Address[3];
+        temp[0] = addressFromTo[0];
+        temp[1] = tempAddress;
+        temp[2] = addressFromTo[1];
+        addressFromTo = temp;
+
+        if(transportOption == null) {
+            transportOption = TransportOption.CAR;
+        }
+
+        Pathfinder pathfinder;
+
+        if (addressFromTo.length > 2) {
+            Address[][] newAdd = subAdd(addressFromTo);
+            Stack<Road> path = new Stack<>();
+
+            for (int i = 0; i < newAdd.length; i++) {
+                pathfinder = model.pathfind(newAdd[i], transportOption);
+                for (Road r : pathfinder.pathTo()) {
+                    path.push(r);
+                }
+            }
+            drawRoute(path);
+            System.out.println(routeInfo(path));
+
+            //Delete this when ui is updated
+            tempAddress = null;
+
+        } else {
+            pathfinder = model.pathfind(addressFromTo, transportOption);
+            System.out.println(pathfinder.pathTo());;
+            drawRoute(pathfinder.pathTo());
+        }
     }
 
     /**
@@ -485,6 +530,8 @@ public class MapView {
         if (route == null) System.out.println("No route found");
         redraw();
     }
+
+
 
     /**
      * Handles hover events to show the nearest road name after a delay.
@@ -514,4 +561,80 @@ public class MapView {
         });
         hoverTimer.playFromStart();
     }
+
+    private Address[][] subAdd(Address[] addresses) {
+        Address[][] newAdd = new Address[addresses.length - 1][2];
+
+        for (int i = 0; i < addresses.length - 1; i++) {
+            newAdd[i][0] = addresses[i];
+            newAdd[i][1] = addresses[i + 1];
+        }
+
+        return newAdd;
+    }
+
+    public String routeInfo(Iterable<Road> iterator) {
+        Stack<Road> path = new Stack<>();
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        double dir = 0.0;
+        double curLength = 0.0;
+
+        for (Road r : iterator) {
+            path.push(r);
+        }
+
+        for (int i = path.size() - 1; i > -1; i--) {
+            Road r = path.get(i);
+
+            double x1 = r.coords()[0];
+            double y1 = r.coords()[1];
+
+            double x2 = r.coords()[r.coords().length-2];
+            double y2 = r.coords()[r.coords().length-1];
+
+            double dx = x2 - x1;
+            double dy = y2 - y1;
+
+            double angleRadians = Math.atan2(dy, dx);
+
+            double angleDegrees = Math.toDegrees(angleRadians);
+
+            if (angleDegrees < 0) {
+                angleDegrees += 360;
+            }
+
+            double diff = dir - angleDegrees;
+            diff = ((diff + 180) % 360) - 180;
+
+            if (first) {
+                curLength += r.getLength();
+            } else if (Math.abs(diff) < 30) {
+                curLength += r.getLength();
+            } else if (diff > 0) {
+                curLength += r.getLength();
+                sb.append(String.format("Turn left after %.1f km. ", curLength));
+                curLength = 0.0;
+            } else {
+                curLength += r.getLength();
+                sb.append(String.format("Turn right after %.1f km. ", curLength));
+                curLength = 0.0;
+            }
+
+            if (first) first = false;
+
+            dir = angleDegrees;
+        }
+
+        return sb.toString();
+    }
+
+    //delete this when ui is updated
+    private static Address tempAddress;
+    public static void tempAdd(Address address) {
+        if (tempAddress != null) return;
+        tempAddress = address;
+    }
 }
+
+
