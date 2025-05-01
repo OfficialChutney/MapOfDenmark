@@ -96,6 +96,7 @@ public class MapView {
     public boolean debugDecimation = false;
     public boolean debugPadding = false;
     private double padding = 0;
+    public boolean showFPS = false;
 
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
@@ -113,7 +114,7 @@ public class MapView {
         initialize();
         screenShot();
     }
-
+    // MapDiagonal used for dynamically scaling City Names:
     public double getMapDiagonal() {
         Point2D.Float leftTop = new Point2D.Float(model.getMapBound().getMinLon(), model.getMapBound().getMaxLat());
         Point2D.Float rightBottom = new Point2D.Float(model.getMapBound().getMaxLon(), model.getMapBound().getMinLat());
@@ -133,7 +134,7 @@ public class MapView {
             stage.setScene(new Scene(root));
             stage.setTitle("Map of Denmark");
 
-
+            //Color Logic Start:
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
             darkModeBoolean.bind(controller.getDarkMode().selectedProperty());
             grayScaleBoolean.bind(controller.getGrayScale().selectedProperty());
@@ -147,7 +148,7 @@ public class MapView {
             controller.getGrayScale().selectedProperty().addListener((obs, was, isNow) -> {
                 redraw();
             });
-
+            //Color Logic End:
 
             // Left pane hover to adjust opacity
             controller.getLeftPane().setOnMouseEntered(e -> controller.getLeftPane().setOpacity(0.9));
@@ -182,6 +183,8 @@ public class MapView {
                     redraw();
                 }
             });
+
+            //Pin Logic Start:
             controller.getHidePins().selectedProperty().addListener((obs, was, hide) -> {
                 showPins = !hide;
                 redraw();
@@ -200,6 +203,7 @@ public class MapView {
                 placePins = place;
                 controller.getMapCanvas().setCursor(place ? Cursor.CROSSHAIR : Cursor.DEFAULT);
             });
+            // Pin Logic End:
 
             // Route button click to trigger pathfinding
             controller.getFindRoute().setOnAction(e -> {
@@ -240,10 +244,14 @@ public class MapView {
             fadeIn.setToValue(1);
             controller.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
 
-            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, place) -> setDebugPadding(place));
-            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, place) -> setDebugDecimation(place));
+
+            //Debugging:
+            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, isNow) -> setDebugPadding(isNow));
+            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, isNow) -> setDebugDecimation(isNow));
+            controller.getShowFPS().selectedProperty().addListener((obs, was, isNow) -> setShowFPS(isNow));
 
 
+                //Color Listeners Start:
             controller.getRandomColor().selectedProperty().addListener((obs, was, place) -> {
                 color_epilepsy = place;
                 redraw();
@@ -258,7 +266,7 @@ public class MapView {
                 color_darkmode = place;
                 redraw();
             });
-
+            // Color Listerners End:
 
 
             //application icon
@@ -625,6 +633,11 @@ public class MapView {
         redraw();
     }
 
+    private void setShowFPS(boolean value) {
+        showFPS = value;
+        redraw();
+    }
+
     /**
      * Generates a random JavaFX color for pins.
      *
@@ -811,11 +824,6 @@ public class MapView {
         }
 
         return sb.toString();
-    }
-
-    private void setColorBoolean(boolean color, boolean value) {
-        color = value;
-        redraw();
     }
 }
 
