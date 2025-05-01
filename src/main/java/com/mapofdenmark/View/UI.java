@@ -16,6 +16,7 @@ public class UI {
     private Model model;
     private SearchBar toAddress;
     private SearchBar fromAddress;
+    private Address[] addressFromTo;
 
 
 
@@ -27,6 +28,7 @@ public class UI {
         fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
         zoomBarCanvas = controller.getZoomBarCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
+        addressFromTo = null;
     }
 
 
@@ -86,6 +88,13 @@ public class UI {
         Address[] addressFromTo = new Address[2];
         addressFromTo[0] = fromAddress.getSelectedAddress();
         addressFromTo[1] = toAddress.getSelectedAddress();
+
+        if(addressFromTo[0] == null || addressFromTo[1] == null) {
+            addressFromTo = this.addressFromTo;
+        } else {
+            this.addressFromTo = addressFromTo;
+        }
+
         return addressFromTo;
     }
 }

@@ -172,8 +172,6 @@ public class SearchBar {
         if (addr != null) {
             selectedAddress = addr;
             searchField.setText(addr.toString());
-            MapView.tempAdd(addr);
-
             hideList();
         }
     }

@@ -51,6 +51,10 @@ public class Pathfinder {
         visited = new ConcurrentHashMap<>();
         visitedBack = new ConcurrentHashMap<>();
 
+
+        System.out.println(addressFromTo[0]);
+        System.out.println(addressFromTo[1]);
+
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
 

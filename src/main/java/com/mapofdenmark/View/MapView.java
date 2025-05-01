@@ -174,9 +174,11 @@ public class MapView {
 
             // Canvas click events for pin placement
             controller.getMapCanvas().setOnMouseClicked(e -> {
+                System.out.println("Clicked");
                 if (placePins) {
                     Point2D.Float geo = canvasToLatLon(e.getX(), e.getY());
                     pinList.add(new Pin(randomColor(), geo, gc, this));
+                    System.out.println("added");
                     redraw();
                 }
             });
@@ -256,10 +258,6 @@ public class MapView {
                 color_darkmode = place;
                 redraw();
             });
-
-                controller.getMapCanvas().setOnMouseClicked(e -> {
-                    controller.getMapCanvas().requestFocus();
-                });
 
 
 
@@ -665,12 +663,6 @@ public class MapView {
         clearRoutePins();
         placeRoutePins(addressFromTo[0], addressFromTo[1]);
 
-        //delete this when ui is updated
-        Address[] temp = new Address[3];
-        temp[0] = addressFromTo[0];
-        temp[1] = tempAddress;
-        temp[2] = addressFromTo[1];
-        addressFromTo = temp;
 
         if (transportOption == null) {
             transportOption = TransportOption.CAR;
@@ -690,9 +682,6 @@ public class MapView {
             }
             drawRoute(path);
             System.out.println(routeInfo(path));
-
-            //Delete this when ui is updated
-            tempAddress = null;
 
         } else {
             pathfinder = model.pathfind(addressFromTo, transportOption);
@@ -822,14 +811,6 @@ public class MapView {
         }
 
         return sb.toString();
-    }
-
-    //delete this when ui is updated
-    private static Address tempAddress;
-
-    public static void tempAdd(Address address) {
-        if (tempAddress != null) return;
-        tempAddress = address;
     }
 
     private void setColorBoolean(boolean color, boolean value) {
