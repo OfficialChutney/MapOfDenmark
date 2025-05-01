@@ -54,6 +54,10 @@ public class Pathfinder {
         visited = new ConcurrentHashMap<>();
         visitedBack = new ConcurrentHashMap<>();
 
+
+        System.out.println(addressFromTo[0]);
+        System.out.println(addressFromTo[1]);
+
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
 
@@ -269,11 +273,12 @@ public class Pathfinder {
      * as an iterable of edges, and {@code null} if no such path
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
-    public Iterable<Road> pathTo() {
+    public Stack<Road> pathTo() {
         if (meetingPoint == -1) return null;
 
         Stack<Road> path = new Stack<>();
         Stack<Road> reversePath = new Stack<>();
+
 
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
             path.push(e);
@@ -283,8 +288,13 @@ public class Pathfinder {
             reversePath.push(e);
         }
 
+        Stack<Road> correctedPath = new Stack<>();
         while (!reversePath.isEmpty()) {
-            path.push(reversePath.pop());
+            correctedPath.push(reversePath.pop());
+        }
+
+        while (!correctedPath.isEmpty()) {
+            path.insertElementAt(correctedPath.pop(),0);
         }
 
         Road first = path.firstElement();

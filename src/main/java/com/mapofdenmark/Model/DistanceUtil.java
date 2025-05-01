@@ -165,8 +165,8 @@ public class DistanceUtil {
         return 2 * r * Math.asin(Math.sqrt(a));
     }
 
-    public static double distance (Point2D.Float point1, Point2D.Float point2) {
-        return distance(point1.x, point1.y, point2.x, point2.y);
+    public static double distance(Point2D.Float a, Point2D.Float b) {
+        return distance(a.y, a.x, b.y, b.x);
     }
 
     /**

@@ -16,6 +16,7 @@ public class UI {
     private Model model;
     private SearchBar toAddress;
     private SearchBar fromAddress;
+    private Address[] addressFromTo;
 
 
 
@@ -27,17 +28,22 @@ public class UI {
         fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
         zoomBarCanvas = controller.getZoomBarCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
+        addressFromTo = null;
     }
 
 
-    public void drawZoomIndicator(double mapWidthKm, double canvasWidth) {
+    public void drawZoomIndicator(double mapWidthKm){
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-        double pixelsPerKm = 640 / mapWidthKm;
+        double size = Math.min(controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
+
+        double pixelsPerKm = (size / mapWidthKm);
+
 
         double[] niceScales = {0.01, // 10 meters
                 0.001,// 1 meter
+                0.05,
                 0.01, // 10 meters
                 0.02, // 20 meters
                 0.05, // 50 meters
@@ -82,6 +88,13 @@ public class UI {
         Address[] addressFromTo = new Address[2];
         addressFromTo[0] = fromAddress.getSelectedAddress();
         addressFromTo[1] = toAddress.getSelectedAddress();
+
+        if(addressFromTo[0] == null || addressFromTo[1] == null) {
+            addressFromTo = this.addressFromTo;
+        } else {
+            this.addressFromTo = addressFromTo;
+        }
+
         return addressFromTo;
     }
 }

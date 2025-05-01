@@ -9,6 +9,15 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a directed graph of roads between vertices, supporting edge insertion,
+ * adjacency queries, reverse adjacency, and nearest-highway lookup via a KD-tree.
+ * <p>
+ * Vertices are implicitly numbered from 0 upward as edges are added. Each road
+ * is a directed edge; a reverse edge is stored internally for reverse traversal.
+ * A KD-tree of selected highways may be built for fast nearest-neighbor queries by geographic location.
+ * </p>
+ */
 public class Graph implements Serializable {
     @Serial
     private static final long serialVersionUID = -7619498373245093524L;
@@ -18,6 +27,9 @@ public class Graph implements Serializable {
     private List<Bag<Road>> adj, adjBack;
     private KDTree<Road> highways;
 
+    /**
+     * Initializes an empty graph with no vertices or edges.
+     */
     public Graph() {
         this.V = 0;
         this.E = 0;
@@ -25,6 +37,12 @@ public class Graph implements Serializable {
         adjBack = new ArrayList<>();
     }
 
+    /**
+     * Ensures that vertex <code>v</code> exists in the adjacency lists, expanding
+     * the internal structures as necessary.
+     *
+     * @param v the vertex index to ensure exists (non-negative)
+     */
     private void ensureVertexExists(int v) {
         while (v >= adj.size()) {
             adj.add(new Bag<>());
@@ -33,6 +51,12 @@ public class Graph implements Serializable {
         }
     }
 
+    /**
+     * Adds a directed edge (road) to the graph, from {@code e.from()} to {@code e.to()}.
+     * Also records the reverse edge for backward adjacency queries.
+     *
+     * @param e the Road object representing a directed edge
+     */
     public void addEdge(Road e) {
         int v = e.from();
         int w = e.to();
@@ -45,6 +69,12 @@ public class Graph implements Serializable {
         E++;
     }
 
+    /**
+     * Internally adds the reverse of the given edge to the reverse-adjacency list.
+     * This supports efficient backward graph traversals.
+     *
+     * @param e the Road whose reverse edge is to be recorded
+     */
     public void addReverseEdge(Road e) {
         int v = e.to();
         int w = e.from();
@@ -53,6 +83,13 @@ public class Graph implements Serializable {
         adjBack.get(v).add(e);
     }
 
+    /**
+     * Returns an iterable of all outgoing roads from vertex {@code v}.
+     *
+     * @param v the vertex whose outgoing edges are requested
+     * @return iterable over Road instances leaving <code>v</code>
+     * @throws IllegalArgumentException if <code>v</code> is out of range
+     */
     public Iterable<Road> adj(int v) {
         if (v < 0 || v >= adj.size()) {
             throw new IllegalArgumentException("vertex " + v + " does not exist");
@@ -60,6 +97,13 @@ public class Graph implements Serializable {
         return adj.get(v);
     }
 
+    /**
+     * Returns an iterable of all incoming roads to vertex {@code v}.
+     *
+     * @param v the vertex whose incoming edges are requested
+     * @return iterable over Road instances entering <code>v</code>
+     * @throws IllegalArgumentException if <code>v</code> is out of range
+     */
     public Iterable<Road> adjBack(int v) {
         if (v < 0 || v >= adjBack.size()) {
             throw new IllegalArgumentException("vertex " + v + " does not exist");
@@ -67,6 +111,14 @@ public class Graph implements Serializable {
         return adjBack.get(v);
     }
 
+    /**
+     * Returns an iterable over all directed edges in the graph.
+     *<p>
+     * Note: Each forward edge appears exactly once; reverse edges are not included.
+     *</p>
+     *
+     * @return iterable over all Road edges
+     */
     public Iterable<Road> edges() {
         Bag<Road> list = new Bag<>();
         for (Bag<Road> edges : adj) {
@@ -85,14 +137,37 @@ public class Graph implements Serializable {
         return E;
     }
 
+    /**
+     * Sets the collection of roads to be indexed in a KD-tree for nearest-highway queries.
+     *<p>
+     * Builds a KD-tree over the given list of highways with the specified bucket size.
+     *</p>
+     *
+     * @param highways list of Road objects to index spatially
+     */
     public void setTree(List<Road> highways) {
         this.highways = new KDNode<>(highways, 1000);
     }
 
+    /**
+     * Finds the nearest highway road segment to the given geographic point.
+     *
+     * @param address the query point (latitude/longitude)
+     * @return the Road instance nearest to <code>address</code>
+     */
     public Road getRoad(Point2D.Float address) {
         return highways.nearest(address);
     }
 
+    public String getNearestRoadName(Point2D.Float queryPoint) {
+        return highways.nearest(queryPoint, false).getName();
+    }
+
+    /**
+     * Converts the internal KD-tree nodes to coordinate representations for visualization.
+     *
+     * @implNote Delegates to KDTree.nodesToCoords(true).
+     */
     public void nodesToCoords() {
         highways.nodesToCoords(true);
     }

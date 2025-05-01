@@ -1,8 +1,6 @@
 package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.View.MapView;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
@@ -15,19 +13,55 @@ import javafx.scene.text.Text;
 public class UIController {
 
     @FXML
-    private CheckMenuItem debug_full_geometry;
+    private CheckMenuItem showFPS;
 
     @FXML
-    private CheckMenuItem debug_view_margin;
+    private ListView<String> stringListView;
 
     @FXML
-    private ListView<Address> fromListView;
+    private CheckMenuItem darkMode;
+
+    @FXML
+    private CheckMenuItem debugFullGeometry;
+
+    @FXML
+    private CheckMenuItem debugViewMargin;
+
+    @FXML
+    private MenuItem deleteLastPin;
+
+    @FXML
+    private MenuItem deletePins;
+
+    @FXML
+    private Pane directionsPane;
+
+    @FXML
+    private Button findRoute;
 
     @FXML
     private VBox fromAddressBox;
 
     @FXML
+    private ListView<Address> fromListView;
+
+    @FXML
     private TextField fromaddress;
+
+    @FXML
+    private CheckMenuItem grayScale;
+
+    @FXML
+    private CheckMenuItem hideLeftPane;
+
+    @FXML
+    private CheckMenuItem hidePins;
+
+    @FXML
+    private Label hoverInfoLabel;
+
+    @FXML
+    private Pane hoverPane;
 
     @FXML
     private Pane leftPane;
@@ -39,13 +73,34 @@ public class UIController {
     private Canvas mapCanvas;
 
     @FXML
-    private ListView<Address> toListView;
+    private StackPane mapCanvasPane;
+
+    @FXML
+    private CheckMenuItem placePins;
+
+    @FXML
+    private CheckMenuItem randomColor;
+
+    @FXML
+    private CheckMenuItem showDirectionsPane;
 
     @FXML
     private VBox toAddressBox;
 
     @FXML
+    private ListView<Address> toListView;
+
+    @FXML
     private TextField toaddress;
+
+    @FXML
+    private CheckMenuItem transportModeBicycle;
+
+    @FXML
+    private CheckMenuItem transportModeCar;
+
+    @FXML
+    private CheckMenuItem transportModeWalking;
 
     @FXML
     private Canvas zoomBarCanvas;
@@ -59,56 +114,8 @@ public class UIController {
     @FXML
     private Text zoomText;
 
-    @FXML
-    private StackPane mapCanvasPane;
-
-    @FXML
-    private CheckMenuItem randomColor;
-
-    @FXML
-    private CheckMenuItem hidePins;
-
-    @FXML
-    private MenuItem deletePins;
-
-    @FXML
-    private MenuItem deleteLastPin;
-
-    @FXML
-    private Label findRoute;
-
-    @FXML
-    private CheckMenuItem placePins;
-
-    @FXML
-    private CheckMenuItem hideLeftPane;
-
-    @FXML
-    private CheckMenuItem transportModeWalking;
-
-    @FXML
-    private CheckMenuItem transportModeBicycle;
-
-    @FXML
-    private CheckMenuItem transportModeCar;
-
-    @FXML
-    private CheckMenuItem darkMode;
-
-    @FXML
-    private CheckMenuItem debugMode;
-
-    @FXML
-    private CheckMenuItem grayScale;
-
-    @FXML
-    private Label hoverInfoLabel;
-    @FXML
-    private Pane hoverPane;
-
-
-    //LeftPane UI
-    public Label getRouteMenu(){ return findRoute; }
+//LeftPane UI
+    public Button getFindRoute(){ return findRoute; }
 
     public TextField getFromaddress() { return fromaddress; }
 
@@ -124,14 +131,16 @@ public class UIController {
         return toListView;
     }
 
-    public VBox getFromAddressBox() { return fromAddressBox; }
+    public VBox getFromAddressBox() {
+        return fromAddressBox;
+    }
 
     public VBox getToAddressBox() {
         return toAddressBox;
     }
 
-    public CheckMenuItem getHideLeftPane() {
-        return hideLeftPane;
+    public Pane getLeftPane() {
+        return leftPane;
     }
 
     public CheckMenuItem getRandomColor() {
@@ -170,6 +179,16 @@ public class UIController {
 
     public CheckMenuItem getGrayScale() { return grayScale; }
 
+    public CheckMenuItem getDebugFullGeometry(){
+        return debugFullGeometry;
+    }
+
+    public CheckMenuItem getDebugViewMargin(){
+        return debugViewMargin;
+    }
+
+    public CheckMenuItem getShowFPS() {return showFPS; }
+
     //Canvas UI
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -185,21 +204,26 @@ public class UIController {
         return mapCanvasPane;
     }
 
-    public Label getHoverInfoLabel() { return hoverInfoLabel; }
+    public Label getHoverInfoLabel() {
+        return hoverInfoLabel;
+    }
 
     //Top Menu UI
-    public CheckMenuItem getDebugMode() { return debugMode; }
 
-    public Pane getLeftPane() {
-        return leftPane;
+    public CheckMenuItem getHideLeftPane() {
+        return hideLeftPane;
     }
 
-    public CheckMenuItem getDebug_full_geometry(){
-        return debug_full_geometry;
+    public CheckMenuItem getShowDirectionsPane() {
+        return showDirectionsPane;
     }
 
-    public CheckMenuItem getDebug_view_margin(){
-        return debug_view_margin;
+    //Right Panel UI
+    public Pane getDirectionsPane() { return directionsPane; }
+
+    public ListView<String> getAddressDirectionsList() {
+        return stringListView;
     }
+
 
 }

@@ -47,7 +47,7 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @param ignoreDuplicate a set of items to skip from consideration
      * @return the nearest item found that meets the search criteria
      */
-    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate);
+    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull);
 
     /**
      * Finds the nearest item to the specified search point.
@@ -56,7 +56,11 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @return the nearest item found
      */
     public T nearest(Point2D.Float searchPoint) {
-        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, true);
+    }
+
+    public T nearest(Point2D.Float searchPoint, boolean nameCanNull) {
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, nameCanNull);
     }
 
     /**
@@ -67,7 +71,7 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @return the nearest non-duplicate item found
      */
     public T nearestNonDuplicate(Point2D.Float searchPoint, Set<T> ignoreDuplicate) {
-        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, ignoreDuplicate);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, ignoreDuplicate, true);
     }
 
     /**

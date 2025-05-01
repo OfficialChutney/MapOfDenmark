@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
@@ -21,15 +23,23 @@
         <StackPane fx:id="mapCanvasPane" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
                 <Canvas fx:id="mapCanvas" />
+                <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
+                    <children>
+                        <Label fx:id="hoverInfoLabel" style="-fx-background-color: white; -fx-border-color: black; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5;" text="Label" visible="false" />
+                    </children>
+                </Pane>
                 <StackPane fx:id="zoomContainer" alignment="BOTTOM_RIGHT" mouseTransparent="true" pickOnBounds="false" prefHeight="150.0" prefWidth="200.0">
                     <children>
                         <VBox fx:id="zoomBox" alignment="BOTTOM_RIGHT">
                             <children>
-                                <Canvas fx:id="zoomBarCanvas" height="200.0" width="200.0" />
-                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" />
+                                <Canvas fx:id="zoomBarCanvas" height="100.0" width="300.0" />
+                                <Text fx:id="zoomText" fill="#2c3e50" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-font-size: 13; -fx-font-weight: bold;" text="Text" textAlignment="CENTER" wrappingWidth="138.88867211341858" />
                             </children>
                         </VBox>
                     </children>
+                    <StackPane.margin>
+                        <Insets />
+                    </StackPane.margin>
                 </StackPane>
                 <BorderPane fx:id="mainBorderPane" pickOnBounds="false">
                     <top>
@@ -38,13 +48,14 @@
                                 <Menu mnemonicParsing="false" text="Edit">
                                     <items>
                                         <CheckMenuItem fx:id="hideLeftPane" mnemonicParsing="false" text="Skjul Venstre Panel" />
+                              <CheckMenuItem fx:id="showDirectionsPane" mnemonicParsing="false" text="Vis Højre Panel" />
                                     </items>
                                 </Menu>
                             </menus>
                         </MenuBar>
                     </top>
                     <left>
-                        <Pane fx:id="leftPane" opacity="0.5" prefWidth="202.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
+                        <Pane fx:id="leftPane" opacity="0.5" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
                                 <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.0">
                                     <font>
@@ -65,7 +76,7 @@
                                         <ListView fx:id="fromListView" prefWidth="170.0" />
                                     </children>
                                 </VBox>
-                                <MenuBar layoutX="45.0" layoutY="419.0" style="-fx-background-color: transparent;">
+                                <MenuBar layoutX="22.0" layoutY="394.0" style="-fx-background-color: transparent;">
                                     <menus>
                                         <Menu mnemonicParsing="false" text="Pins">
                                             <items>
@@ -73,6 +84,33 @@
                                                 <MenuItem fx:id="deletePins" mnemonicParsing="false" text="Delete All Pins" />
                                                 <CheckMenuItem fx:id="hidePins" mnemonicParsing="false" text="Hide Pins" />
                                                 <CheckMenuItem fx:id="placePins" mnemonicParsing="false" text="Place Pins" />
+                                            </items>
+                                        </Menu>
+                                        <Menu mnemonicParsing="false" text="Transport Mode">
+                                            <items>
+                                                <CheckMenuItem fx:id="transportModeBicycle" mnemonicParsing="false" text="🚲 Bicycle" />
+                                                <CheckMenuItem fx:id="transportModeWalking" mnemonicParsing="false" text="👣 Walking" />
+                                                <CheckMenuItem fx:id="transportModeCar" mnemonicParsing="false" text="🚗 Car" />
+                                            </items>
+                                        </Menu>
+                                    </menus>
+                                </MenuBar>
+                                <MenuBar layoutX="47.0" layoutY="349.0" style="-fx-background-color: transparent;">
+                           <menus>
+                              <Menu mnemonicParsing="false">
+                                 <graphic>
+                                    <Button fx:id="findRoute" mnemonicParsing="false" text="Find Route" />
+                                 </graphic>
+                              </Menu>
+                           </menus>
+                                </MenuBar>
+                                <MenuBar layoutX="33.0" layoutY="437.0" style="-fx-background-color: transparent;">
+                                    <menus>
+                                        <Menu mnemonicParsing="false" text="🤓 Debug">
+                                            <items>
+                                    <CheckMenuItem fx:id="debugFPS" mnemonicParsing="false" text="Show FPS" />
+                                                <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
+                                                <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
                                             </items>
                                         </Menu>
                                         <Menu mnemonicParsing="false" text="Colors">
@@ -84,41 +122,22 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
-                                <MenuBar layoutY="360.0" prefHeight="25.0" prefWidth="200.0" style="-fx-background-color: transparent;">
-                                    <menus>
-                                        <Menu mnemonicParsing="false">
-                                            <graphic>
-                                                <Label fx:id="findRoute" text="Find Route" />
-                                            </graphic>
-                                        </Menu>
-                                        <Menu mnemonicParsing="false" text="Transport Mode">
-                                            <items>
-                                                <CheckMenuItem fx:id="transportModeBicycle" mnemonicParsing="false" text="Bicycle" />
-                                                <CheckMenuItem fx:id="transportModeWalking" mnemonicParsing="false" text="Walking" />
-                                                <CheckMenuItem fx:id="transportModeCar" mnemonicParsing="false" text="Car" />
-                                            </items>
-                                        </Menu>
-                                    </menus>
-                                </MenuBar>
-                        <MenuBar layoutX="66.0" layoutY="474.0" style="-fx-background-color: transparent;">
-                           <menus>
-                              <Menu mnemonicParsing="false" text="Debug">
-                                <items>
-                                              <CheckMenuItem fx:id="debug_full_geometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
-                                    <CheckMenuItem fx:id="debug_view_margin" mnemonicParsing="false" text="Visible Map View Margin" />
-                                </items>
-                              </Menu>
-                           </menus>
-                        </MenuBar>
                             </children>
                         </Pane>
                     </left>
+               <right>
+                  <Pane fx:id="directionsPane" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" style="-fx-background-color: #dfe6e9; -fx-managed: false;" visible="false" BorderPane.alignment="CENTER">
+                     <children>
+                        <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Directions" textAlignment="CENTER" wrappingWidth="206.0">
+                           <font>
+                              <Font name="System Bold" size="22.0" />
+                           </font>
+                        </Text>
+                                 <ListView fx:id="stringDirectionList" layoutY="44.0" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" />
+                     </children>
+                  </Pane>
+               </right>
                 </BorderPane>
-                <Pane fx:id="hoverPane" mouseTransparent="true" pickOnBounds="false">
-                    <children>
-                        <Label fx:id="hoverInfoLabel" style="-fx-background-color: white; -fx-border-color: black; -fx-padding: 5; -fx-background-radius: 5; -fx-border-radius: 5;" text="Label" visible="false" />
-                    </children>
-                </Pane>
             </children>
         </StackPane>
     </children>
