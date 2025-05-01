@@ -16,8 +16,6 @@ import com.mapofdenmark.View.Controllers.UIController;
 import javafx.animation.AnimationTimer;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -28,7 +26,6 @@ import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.*;
-import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.VBox;
@@ -58,9 +55,10 @@ public class MapView {
     private GraphicsContext gc;
 
     // UI controller and stage
-    private UIController controller;
+    private UIController UIController;
     private Stage stage;
     private UI ui;
+    private View view;
 
     // Underlying data model
     private final Model model;
@@ -100,9 +98,6 @@ public class MapView {
     public boolean showFPS = false;
 
     // FPS tracking
-    private long lastFpsCheckTime = System.nanoTime();
-    private int frameCounter = 0;
-    private int fps = 0;
     private Label fpsLabel;
 
     // color choice
@@ -346,15 +341,15 @@ public class MapView {
      * Sets up the graphics context, binds canvas size listeners, and performs initial draw.
      */
     public void setUpApplication() {
-        gc = controller.getMapCanvas().getGraphicsContext2D();
-        ui = new UI(controller, model);
+        gc = UIController.getMapCanvas().getGraphicsContext2D();
+        ui = new UI(UIController, model);
 
-        controller.getMapCanvas().widthProperty().bind(controller.getMapCanvasPane().widthProperty());
-        controller.getMapCanvas().heightProperty().bind(controller.getMapCanvasPane().heightProperty());
+        UIController.getMapCanvas().widthProperty().bind(UIController.getMapCanvasPane().widthProperty());
+        UIController.getMapCanvas().heightProperty().bind(UIController.getMapCanvasPane().heightProperty());
 
         //redraw on resize
-        controller.getMapCanvas().widthProperty().addListener(e -> redraw());
-        controller.getMapCanvas().heightProperty().addListener(e -> redraw());
+        UIController.getMapCanvas().widthProperty().addListener(e -> redraw());
+        UIController.getMapCanvas().heightProperty().addListener(e -> redraw());
 
         //draw once
         gc.setFill(waterColor);
@@ -386,39 +381,10 @@ public class MapView {
     }
 
     /**
-     * Takes a screenshot when the stage is first shown and saves it as a center-cropped icon.
-     */
-    public void screenShot() {
-        stage.setOnShown(evt -> {
-            waterColor = Color.TRANSPARENT;
-            redraw();
-            Canvas c = controller.getMapCanvas();
-            double size = Math.min(c.getWidth(), c.getHeight());
-            double x = (c.getWidth() - size) / 2;
-            double y = (c.getHeight() - size) / 2;
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT); // Makes the background transparent
-            params.setViewport(new Rectangle2D(x, y, size, size));
-            WritableImage img = new WritableImage((int) size, (int) size);
-            c.snapshot(params, img);
-            File dir = new File("./mapIcons");
-            dir.mkdirs();
-            try {
-                ImageIO.write(SwingFXUtils.fromFXImage(img, null), "png",
-                        new File(dir, model.getFilename() + ".png"));
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            waterColor = Color.web("#aad3df", 1);
-            redraw();
-        });
-    }
-
-    /**
      * Redraws the map, including all map layers, route, and pins.
      */
     public void redraw() {
-        Canvas c = controller.getMapCanvas();
+        Canvas c = UIController.getMapCanvas();
         if (c.getWidth() <= 0 || c.getHeight() <= 0) return;
         gc.setTransform(new Affine());
         gc.setFill(chooseColorEffect(waterColor));
@@ -531,7 +497,7 @@ public class MapView {
         );
 
         // Calculate pixels per meter
-        return controller.getMapCanvas().getWidth() / (widthMeters * 1000);
+        return UIController.getMapCanvas().getWidth() / (widthMeters * 1000);
     }
 
     /**
@@ -558,7 +524,7 @@ public class MapView {
             int level = getZoomLevel(getCurrentZoom(tempTotal));
             if (level >= 20 || level <= 8) return;
             totalZoomFactor = tempTotal;
-            javafx.geometry.Point2D pivot = controller.getMapCanvas()
+            javafx.geometry.Point2D pivot = UIController.getMapCanvas()
                     .getLocalToParentTransform()
                     .inverseTransform(mouseX, mouseY);
             trans.prependTranslation(-pivot.getX(), -pivot.getY());
@@ -577,12 +543,12 @@ public class MapView {
      */
     public Bound getCurrentBound() {
         padding = debugPadding ? 150 : 0;
-        double px = Math.min(padding, controller.getMapCanvas().getWidth() / 2);
-        double py = Math.min(padding, controller.getMapCanvas().getHeight() / 2);
+        double px = Math.min(padding, UIController.getMapCanvas().getWidth() / 2);
+        double py = Math.min(padding, UIController.getMapCanvas().getHeight() / 2);
         Point2D.Float topLeft = canvasToLatLon(px, py);
         Point2D.Float bottomRight = canvasToLatLon(
-                controller.getMapCanvas().getWidth() - px,
-                controller.getMapCanvas().getHeight() - py);
+                UIController.getMapCanvas().getWidth() - px,
+                UIController.getMapCanvas().getHeight() - py);
         Bound screenBound = new Bound();
         screenBound.setLat(topLeft.y);
         screenBound.setLat(bottomRight.y);
@@ -602,8 +568,8 @@ public class MapView {
     public Point2D.Float canvasToLatLon(double canvasX, double canvasY) {
         try {
             javafx.geometry.Point2D base = trans.inverseTransform(canvasX, canvasY);
-            double w = controller.getMapCanvas().getWidth();
-            double h = controller.getMapCanvas().getHeight();
+            double w = UIController.getMapCanvas().getWidth();
+            double h = UIController.getMapCanvas().getHeight();
             Bound mb = model.getMapBound();
             double scaleX = w / (mb.getMaxLon() - mb.getMinLon());
             double scaleY = h / (mb.getMaxLat() - mb.getMinLat());
@@ -636,8 +602,8 @@ public class MapView {
      * @return canvas coordinates
      */
     public Point2D.Float geoLocationToCanvas(Point2D.Float geoPoint) {
-        double w = controller.getMapCanvas().getWidth();
-        double h = controller.getMapCanvas().getHeight();
+        double w = UIController.getMapCanvas().getWidth();
+        double h = UIController.getMapCanvas().getHeight();
         Bound mb = model.getMapBound();
         double scaleX = w / (mb.getMaxLon() - mb.getMinLon());
         double scaleY = h / (mb.getMaxLat() - mb.getMinLat());
@@ -722,7 +688,7 @@ public class MapView {
      * @return the map Canvas
      */
     public Canvas getMapCanvas() {
-        return controller.getMapCanvas();
+        return view.getMapCanvas();
     }
 
     /**
@@ -796,36 +762,7 @@ public class MapView {
     }
 
 
-    /**
-     * Handles hover events to show the nearest road name after a delay.
-     *
-     * @param x the cursor's x-coordinate on the canvas
-     * @param y the cursor's y-coordinate on the canvas
-     */
-    private void handleHover(double x, double y) {
-        hoverTimer.stop();
-        Label lbl = controller.getHoverInfoLabel();
-        lbl.setVisible(false);
-        hoverTimer.setOnFinished(ev -> {
-            Point2D.Float geo = canvasToLatLon(x, y);
-            String name = model.getNearestRoadName(geo);
-            System.out.println(name);
-            if (name != null) {
-                lbl.setText("Road: " + name);
-                double lx = x + 15;
-                double ly = y - 25;
-                if (lx + lbl.getWidth() > controller.getMapCanvas().getWidth())
-                    lx = x - lbl.getWidth() - 15;
-                if (ly < 0) ly = 5;
-                lbl.setLayoutX(lx);
-                lbl.setLayoutY(ly);
-                lbl.setOpacity(0);
-                lbl.setVisible(true);
-                fadeIn.playFromStart();
-            }
-        });
-        hoverTimer.playFromStart();
-    }
+
 
     private Address[][] subAdd(Address[] addresses) {
         Address[][] newAdd = new Address[addresses.length - 1][2];
@@ -932,10 +869,10 @@ public class MapView {
 
         fpsLabel.setText("FPS: " + realFps);
 
-        if (showFPS && !controller.getMapCanvasPane().getChildren().contains(fpsLabel)) {
-            controller.getMapCanvasPane().getChildren().add(fpsLabel);
+        if (showFPS && !UIController.getMapCanvasPane().getChildren().contains(fpsLabel)) {
+            UIController.getMapCanvasPane().getChildren().add(fpsLabel);
         } else if (!showFPS) {
-            controller.getMapCanvasPane().getChildren().remove(fpsLabel);
+            UIController.getMapCanvasPane().getChildren().remove(fpsLabel);
         }
     }
 

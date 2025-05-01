@@ -9,6 +9,7 @@ public class View {
     private Launcher launcher;
     private Loader loader;
     private MapView mapView;
+    private String fileName;
 
     public View(Controller controller) {
         this.controller = controller;
@@ -29,8 +30,10 @@ public class View {
         return loader.start();
     }
 
-    public void stopLoader() {
+    public void parsingDone(String name) {
+        this.fileName = name;
         loader.stop();
+        controller.parsingDone(name);
     }
 
     public MapView startMapApplication(String name) {

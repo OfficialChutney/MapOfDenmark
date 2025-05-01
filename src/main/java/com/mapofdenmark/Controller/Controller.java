@@ -53,7 +53,7 @@ public class Controller {
     }
 
     public void startParsing(String file) {
-        model.startParsing(View.startLoader(), file);
+        model.startParsing(view.startLoader(), file);
     }
 
     public void parsingDone(String name) {
@@ -75,5 +75,9 @@ public class Controller {
 
     public static void setObjectFileDone(boolean objectFileDone) {
         Controller.objectFileDone = objectFileDone;
+    }
+
+    public UIController getUiController(){
+        return uiController;
     }
 }

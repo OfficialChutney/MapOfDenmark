@@ -11,6 +11,7 @@ import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.*;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import com.mapofdenmark.View.Controllers.LoadingController;
+import com.mapofdenmark.View.View;
 import javafx.application.Platform;
 
 import java.awt.geom.Point2D;
@@ -25,12 +26,12 @@ public class Model {
     private EnumMap<ElementTypes, KDTree<Way>> wayMap;
     private EnumMap<ElementTypes, KDTree<Place>> placeMap;
     private Bound mapBound;
-    private Controller controller;
+    private View view;
     private Graph graph;
     private String filename;
 
-    public Model(Controller controller) {
-        this.controller = controller;
+    public Model(View view) {
+        this.view = view;
     }
 
 
@@ -49,7 +50,7 @@ public class Model {
             placeMap = contentWrapper.getPlaceMap();
             StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
             StringDictionary.setAlphabet(contentWrapper.getAlphabet());
-            controller.parsingDone(getFilename());
+            view.parsingDone(getFilename());
         });
     }
 
