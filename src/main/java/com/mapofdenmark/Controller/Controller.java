@@ -179,6 +179,7 @@ public class Controller {
         // Route button click to trigger pathfinding
         uiController.getFindRoute().setOnAction(e -> {
             model.findRoute(transportOption, view.getSelectedAddresses());
+            uiController.getShowDirectionsPane().fire();
         });
 
         uiController.getAddViaRoute().setOnAction(e -> {

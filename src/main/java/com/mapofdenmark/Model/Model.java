@@ -145,11 +145,11 @@ public class Model {
 
             for (int i = 0; i < newAdd.length; i++) {
                 pathfinder = pathfind(newAdd[i], transportOption);
-                for (Road r : pathfinder.pathTo()) {
-                    path.add(r);
+                for (int j = pathfinder.pathTo().size(); j > 0; j--) {
+                    path.add(pathfinder.pathTo().get(j - 1));
                 }
             }
-            route = path;
+            route = flip(path);
             view.setDirectionsPane(route);
             requestRedraw();
         } else {
