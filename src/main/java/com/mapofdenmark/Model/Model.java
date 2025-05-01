@@ -65,8 +65,8 @@ public class Model {
         return addressMap;
     }
 
-    public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption, boolean firstPath) {
-        return new Pathfinder(graph, addressFromTo, transportOption, firstPath);
+    public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
+        return new Pathfinder(graph, addressFromTo, transportOption);
     }
 
     public String getNearestRoadName(Point2D.Float queryPoint) {

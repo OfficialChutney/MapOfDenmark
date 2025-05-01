@@ -41,7 +41,7 @@ public class Pathfinder {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean firstPath) {
+    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption) {
         maxSpeed = 0;
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
@@ -288,8 +288,7 @@ public class Pathfinder {
         }
 
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
-            if (firstPath) reversePath.push(e);
-            else           reversePath.addFirst(e);
+            reversePath.addFirst(e);
         }
 
         while (!reversePath.isEmpty()) path.addFirst(reversePath.pop());

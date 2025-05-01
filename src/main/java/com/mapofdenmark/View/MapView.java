@@ -757,16 +757,17 @@ public class MapView {
             List<Road> path = new LinkedList<>();
 
             for (int i = 0; i < newAdd.length; i++) {
-                pathfinder = model.pathfind(newAdd[i], transportOption, i == 0);
+                pathfinder = model.pathfind(newAdd[i], transportOption);
                 for (int j = pathfinder.pathTo().size(); j > 0; j--) {
                     path.add(pathfinder.pathTo().get(j - 1));
                 }
             }
-            drawRoute(path);
-            finalPath = path;
+
+            drawRoute(flip(path));
+            finalPath = flip(path);
 
         } else {
-            pathfinder = model.pathfind(addressFromTo, transportOption, true);
+            pathfinder = model.pathfind(addressFromTo, transportOption);
 
             drawRoute(pathfinder.pathTo());
             finalPath = pathfinder.pathTo();
@@ -945,5 +946,11 @@ public class MapView {
 
     public void removeViaAddress(int id) {
         ui.removeViaAddress(id);
+    }
+
+    private List<Road> flip (List<Road> roads) {
+        LinkedList<Road> flipped = new LinkedList<>();
+        for (Road r : roads) flipped.addFirst(r);
+        return flipped;
     }
 }
