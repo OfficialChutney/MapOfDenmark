@@ -17,7 +17,6 @@ import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -27,21 +26,15 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
-
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.util.Duration;
-
 import java.util.*;
-
 import javax.imageio.ImageIO;
 import java.awt.geom.Point2D;
 import java.io.File;
@@ -224,8 +217,8 @@ public class MapView {
                 findRoute();
                 ListView<String> directions = controller.getStringListView();
                 String[] cutDirections = stringCutter(routeInfo(finalPath));
-                for (int i = 0; i < cutDirections.length; i++) {
-                    directions.getItems().add(cutDirections[i]);
+                for (String cut : cutDirections) {
+                    directions.getItems().add(cut);
                 }
             });
 
@@ -739,9 +732,9 @@ public class MapView {
 
         } else {
             pathfinder = model.pathfind(addressFromTo, transportOption);
-            System.out.println(pathfinder.pathTo());
-            ;
+
             drawRoute(pathfinder.pathTo());
+            finalPath = pathfinder.pathTo();
         }
     }
 
@@ -811,7 +804,7 @@ public class MapView {
         return newAdd;
     }
 
-    public String routeInfo(Iterable<Road> iterator) {
+    public String routeInfo(Stack<Road> iterator) {
         Stack<Road> path = new Stack<>();
         StringBuilder sb = new StringBuilder();
         boolean first = true;
