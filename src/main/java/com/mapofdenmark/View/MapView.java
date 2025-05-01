@@ -160,32 +160,11 @@ public class MapView {
 
             //Color Logic End:
 
-
-
-
-
             // Canvas click events for pin placement
-
-
-
-
-
-
-
-
-            // Hover label setup for displaying nearest road name
-            hoverTimer = new PauseTransition(Duration.seconds(1));
-            fadeIn = new FadeTransition(Duration.millis(300), view.getUIController().getHoverInfoLabel());
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
 
             //Debugging:
 
-
-
-
             // Color Listerners End:
-
 
             //application icon
             stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
@@ -208,7 +187,22 @@ public class MapView {
         //redraw on resize
         //draw once
         gc.setFill(waterColor);
-        redraw();
+    }
+
+    public void setupHoverFade() {
+        // Hover label setup for displaying nearest road name
+        hoverTimer = new PauseTransition(Duration.seconds(1));
+        fadeIn = new FadeTransition(Duration.millis(300), view.getUIController().getHoverInfoLabel());
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+    }
+
+    public void setupName(String name) {
+        name = name.split(" ")[0];
+        name = name.split("-")[0];
+        name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+        stage.setTitle("Map of "+name);
+        view.getUIController().getUITitleScreen().setText("Map of "+name);
     }
 
     /**
@@ -318,7 +312,7 @@ public class MapView {
 
         for (int i = 0; i < routePinList.size(); i++) {
             if (i + 1 == routePinList.size()) {
-                routePinList.get(i).drawFlag(geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas));
+                routePinList.get(i).drawFlag(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
             } else {
                 routePinList.get(i).drawPin(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(), totalZoomFactor);
             }
@@ -480,81 +474,6 @@ public class MapView {
         return totalZoomFactor;
     }
 
-    /**
-     * Finds and draws a route between two addresses. Defaults to CAR if none selected.
-     */
-    public void findRoute() {
-        System.out.println("Finding route ...");
-        Address[] addressFromTo = ui.getAddresses();
-        if (addressFromTo[0] == null || addressFromTo[1] == null) return;
-
-        clearRoutePins();
-        placeRoutePins(addressFromTo);
-
-
-        if (transportOption == null) {
-            transportOption = TransportOption.CAR;
-        }
-
-        Pathfinder pathfinder;
-
-        if (addressFromTo.length > 2) {
-            Address[][] newAdd = subAdd(addressFromTo);
-            List<Road> path = new LinkedList<>();
-
-            for (int i = 0; i < newAdd.length; i++) {
-                pathfinder = model.pathfind(newAdd[i], transportOption);
-                for (Road r : pathfinder.pathTo()) {
-                    path.add(r);
-                }
-            }
-            drawRoute(path);
-            finalPath = path;
-
-        } else {
-            pathfinder = model.pathfind(addressFromTo, transportOption);
-
-            drawRoute(pathfinder.pathTo());
-            finalPath = pathfinder.pathTo();
-        }
-    }
-
-    private void placeRoutePins(Address[] addresses) {
-        for(Address address : addresses){
-            Point2D.Float startPoint = new Point2D.Float((float) address.getX(), (float) address.getY());
-            routePinList.add(new Pin(Color.hsb(240, 0.5, 1), startPoint, gc, this));
-        }
-    }
-
-    private void clearRoutePins() {
-        routePinList.clear();
-    }
-
-    /**
-     * Sets the computed route for display and redraws the map.
-     *
-     * @param iterator the sequence of Road segments representing the route
-     */
-    public void drawRoute(List<Road> iterator) {
-        route = iterator;
-        if (route == null) System.out.println("No route found");
-        redraw();
-    }
-
-
-
-
-    private Address[][] subAdd(Address[] addresses) {
-        Address[][] newAdd = new Address[addresses.length - 1][2];
-
-        for (int i = 0; i < addresses.length - 1; i++) {
-            newAdd[i][0] = addresses[i];
-            newAdd[i][1] = addresses[i + 1];
-        }
-
-        return newAdd;
-    }
-
     public String routeInfo(List<Road> iterator) {
         Stack<Road> path = new Stack<>();
         StringBuilder sb = new StringBuilder();
@@ -615,6 +534,7 @@ public class MapView {
         return input.split("_");
     }
 
+    //FPS debugging
     private AnimationTimer fpsTimer;
     private long lastFpsTime = 0;
     private int renderedFrames = 0;
@@ -649,10 +569,10 @@ public class MapView {
 
         fpsLabel.setText("FPS: " + realFps);
 
-        if (showFPS && !uiController.getMapCanvasPane().getChildren().contains(fpsLabel)) {
-            uiController.getMapCanvasPane().getChildren().add(fpsLabel);
+        if (showFPS && !view.getUIController().getMapCanvasPane().getChildren().contains(fpsLabel)) {
+            view.getUIController().getMapCanvasPane().getChildren().add(fpsLabel);
         } else if (!showFPS) {
-            uiController.getMapCanvasPane().getChildren().remove(fpsLabel);
+            view.getUIController().getMapCanvasPane().getChildren().remove(fpsLabel);
         }
     }
 

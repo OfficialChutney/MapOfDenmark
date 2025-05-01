@@ -15,6 +15,7 @@ import com.mapofdenmark.View.Pin;
 import com.mapofdenmark.View.SearchBar;
 import com.mapofdenmark.View.View;
 import javafx.application.Platform;
+import javafx.scene.paint.Color;
 
 import java.awt.geom.Point2D;
 import java.nio.file.Paths;

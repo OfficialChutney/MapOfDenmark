@@ -98,8 +98,13 @@ public class View {
     public String getFileName(){
         return fileName;
     }
+
     public void setMapBound(Bound mapBound){
         this.mapBound = mapBound;
+    }
+
+    public Bound getMapBound(){
+        return mapBound;
     }
 
     public void handleHover(double x, double y, Label lbl) {

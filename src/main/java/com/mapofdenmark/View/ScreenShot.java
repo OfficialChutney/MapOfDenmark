@@ -39,7 +39,7 @@ public class ScreenShot {
                 e.printStackTrace();
             }
             mapView.setWaterColor(Color.web("#aad3df", 1));
-            mapView.redraw();
+            mapView.requestRedraw();
         });
     }
 }
