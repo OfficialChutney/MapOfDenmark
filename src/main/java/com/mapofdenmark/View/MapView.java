@@ -118,6 +118,7 @@ public class MapView {
         initialize();
         screenShot();
     }
+
     // MapDiagonal used for dynamically scaling City Names:
     public double getMapDiagonal() {
         Point2D.Float leftTop = new Point2D.Float(model.getMapBound().getMinLon(), model.getMapBound().getMaxLat());
@@ -165,18 +166,19 @@ public class MapView {
             });
 
             // Right pane hide button functionality
-            controller.getShowDirectionsPane().selectedProperty().addListener((obs, was, isSelected) -> {
-                controller.getDirectionsPane().setVisible(isSelected);
-                controller.getDirectionsPane().setManaged(isSelected);
-                controller.getDirectionsPane().setMouseTransparent(!isSelected);
+            controller.getShowDirectionsPane().setOnAction(e -> {
+                boolean nextVisible = !controller.getDirectionsPane().isVisible();
+                controller.getDirectionsPane().setVisible(nextVisible);
+                controller.getDirectionsPane().setManaged(nextVisible);
+                if (nextVisible) controller.getDirectionsPane().toFront();
             });
 
-            // Right pane hide button dynamic text
+            // Skift tekst baseret på om pane’en er synlig
             controller.getShowDirectionsPane().textProperty().bind(
-                    javafx.beans.binding.Bindings.when(controller.getShowDirectionsPane().selectedProperty())
+                    javafx.beans.binding.Bindings.when(controller.getDirectionsPane().visibleProperty())
                             .then("Skjul Højre Panel")
-                            .otherwise("Vis Højre Panel"));
-
+                            .otherwise("Vis Højre Panel")
+            );
 
             // Canvas click events for pin placement
             controller.getMapCanvas().setOnMouseClicked(e -> {
@@ -212,11 +214,11 @@ public class MapView {
 
             // Route button click to trigger pathfinding
             controller.getFindRoute().setOnAction(e -> {
-                controller.getShowDirectionsPane().setSelected(true);
+                controller.getShowDirectionsPane().fire();
                 findRoute();
                 ListView<String> directions = controller.getStringListView();
                 String[] cutDirections = stringCutter(routeInfo(finalPath));
-                for (int i = 0; i < cutDirections.length; i++ ) {
+                for (int i = 0; i < cutDirections.length; i++) {
                     directions.getItems().add(cutDirections[i]);
                 }
             });
@@ -261,7 +263,7 @@ public class MapView {
             controller.getShowFPS().selectedProperty().addListener((obs, was, isNow) -> setShowFPS(isNow));
 
 
-                //Color Listeners Start:
+            //Color Listeners Start:
             controller.getRandomColor().selectedProperty().addListener((obs, was, place) -> {
                 color_epilepsy = place;
                 redraw();
@@ -429,11 +431,11 @@ public class MapView {
 
         for (ElementTypes type : ElementTypes.values()) {
 
-            if(!type.name().startsWith("PLACE_")) {
+            if (!type.name().startsWith("PLACE_")) {
                 continue;
             }
 
-            if (type.layer > currentZoom|| model.getPlaceMap().get(type) == null)
+            if (type.layer > currentZoom || model.getPlaceMap().get(type) == null)
                 continue;
 
 
@@ -447,7 +449,7 @@ public class MapView {
 
         }
         for (Pin pin : routePinList) {
-            if(routePinList.isEmpty()) continue;
+            if (routePinList.isEmpty()) continue;
             pin.drawPin();
         }
 
