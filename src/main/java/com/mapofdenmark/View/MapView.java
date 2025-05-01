@@ -433,7 +433,7 @@ public class MapView {
 
 
             for (Place place : visiblePlaces) {
-                //place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
+                place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
             }
 
         }
