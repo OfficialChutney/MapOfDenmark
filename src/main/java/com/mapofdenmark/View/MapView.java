@@ -449,7 +449,6 @@ public class MapView {
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
-        //System.out.println(realFps);
         drawFps();
 
     }
@@ -862,7 +861,10 @@ public class MapView {
         Label fpsLabel = new Label("FPS: " + realFps);
         fpsLabel.setTextFill(Color.BLACK);
         fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-        controller.getMapCanvasPane().getChildren().add(fpsLabel);
+        if(showFPS) controller.getMapCanvasPane().getChildren().add(fpsLabel);
+        else {
+            controller.getMapCanvasPane().getChildren().remove(fpsLabel);
+        }
     }
 }
 
