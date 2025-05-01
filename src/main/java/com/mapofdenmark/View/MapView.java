@@ -12,6 +12,7 @@ import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Place;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.animation.AnimationTimer;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
@@ -100,6 +101,12 @@ public class MapView {
     private double padding = 0;
     public boolean showFPS = false;
 
+    // FPS tracking
+    private long lastFpsCheckTime = System.nanoTime();
+    private int frameCounter = 0;
+    private int fps = 0;
+    private Label fpsLabel;
+
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
 
@@ -118,7 +125,6 @@ public class MapView {
         initialize();
         screenShot();
     }
-
     // MapDiagonal used for dynamically scaling City Names:
     public double getMapDiagonal() {
         Point2D.Float leftTop = new Point2D.Float(model.getMapBound().getMinLon(), model.getMapBound().getMaxLat());
@@ -319,6 +325,7 @@ public class MapView {
         mapDiagonal = getMapDiagonal();
         System.out.println("Map Diagonal: " + mapDiagonal);
         stage.show();
+        startFpsTimer();
     }
 
     /**
@@ -408,7 +415,7 @@ public class MapView {
 
                 double t = (double) i / Math.max(total - 1, 1);
                 double hue = 120 * t;
-                Color color = Color.hsb(hue, 0.5, 1);
+                Color color = Color.hsb(hue + 120, 0.5, 1);
 
                 gc.setStroke(color);
                 double scaleFactor = 1 / Math.sqrt(trans.determinant());
@@ -448,12 +455,17 @@ public class MapView {
             }
 
         }
-        for (Pin pin : routePinList) {
-            if (routePinList.isEmpty()) continue;
-            pin.drawPin();
+
+        for(int i = 0; i < routePinList.size(); i++){
+            if (i + 1 == routePinList.size()){
+                routePinList.get(i).drawFlag();
+            } else{
+                routePinList.get(i).drawPin();
+            }
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
+        drawFps();
 
     }
 
@@ -713,16 +725,15 @@ public class MapView {
             System.out.println(pathfinder.pathTo());
             ;
             drawRoute(pathfinder.pathTo());
-            finalPath = pathfinder.pathTo();
         }
     }
 
     private void placeRoutePins(Address from, Address to) {
         Point2D.Float startPoint = new Point2D.Float((float) from.getX(), (float) from.getY());
-        routePinList.add(new Pin(Color.GREEN, startPoint, gc, this));
+        routePinList.add(new Pin(Color.hsb(240, 0.5, 1), startPoint, gc, this));
 
         Point2D.Float endPoint = new Point2D.Float((float) to.getX(), (float) to.getY());
-        routePinList.add(new Pin(Color.RED, endPoint, gc, this));
+        routePinList.add(new Pin(Color.hsb(120, 0.5, 1), endPoint, gc, this));
     }
 
     private void clearRoutePins() {
@@ -835,11 +846,51 @@ public class MapView {
 
             dir = angleDegrees;
         }
+
         return sb.toString();
     }
 
     private String[] stringCutter(String input) {
         return input.split("_");
+    }
+    private AnimationTimer fpsTimer;
+    private long lastFpsTime = 0;
+    private int renderedFrames = 0;
+    private int realFps = 0;
+
+    public void startFpsTimer() {
+        fpsTimer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                renderedFrames++;
+                if (lastFpsTime == 0) {
+                    lastFpsTime = now;
+                } else if (now - lastFpsTime >= 1_000_000_000L) {
+                    realFps = renderedFrames;
+                    renderedFrames = 0;
+                    lastFpsTime = now;
+                }
+            }
+        };
+        fpsTimer.start();
+    }
+
+    private void drawFps(){
+        if (fpsLabel == null) {
+            fpsLabel = new Label();
+            fpsLabel.setTextFill(Color.BLACK);
+            fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
+            fpsLabel.setLayoutX(10);
+            fpsLabel.setLayoutY(10);
+        }
+
+        fpsLabel.setText("FPS: " + realFps);
+
+        if (showFPS && !controller.getMapCanvasPane().getChildren().contains(fpsLabel)) {
+            controller.getMapCanvasPane().getChildren().add(fpsLabel);
+        } else if (!showFPS) {
+            controller.getMapCanvasPane().getChildren().remove(fpsLabel);
+        }
     }
 }
 
