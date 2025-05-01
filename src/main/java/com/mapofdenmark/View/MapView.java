@@ -853,8 +853,6 @@ public class MapView {
         Label fpsLabel = new Label("FPS: " + realFps);
         fpsLabel.setTextFill(Color.BLACK);
         fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-        fpsLabel.setLayoutX(controller.getMapCanvasPane().getWidth());
-        fpsLabel.setLayoutY(controller.getMapCanvasPane().getHeight());
         controller.getMapCanvasPane().getChildren().add(fpsLabel);
     }
 }
