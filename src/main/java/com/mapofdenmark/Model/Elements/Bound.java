@@ -64,4 +64,11 @@ public class Bound implements Serializable {
                 '}';
     }
 
+    public void setMaxLon(float v) {
+        this.maxLon = Math.max(v, this.maxLon);
+    }
+
+    public void setMinLon(float v) {
+        this.minLon = Math.min(v, this.minLon);
+    }
 }

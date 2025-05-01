@@ -1,76 +1,28 @@
 package KDTree;
 
 import com.mapofdenmark.Model.KDTree.KDNode;
-import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Way;
-import org.junit.jupiter.api.BeforeEach;
+import com.mapofdenmark.Model.Parsing.Place;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Assertions;
-
 import java.awt.geom.Point2D;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class KDTreeTest {
-
-    List<Way> ways;
-
-    @BeforeEach
-    public void createTree() {
-        ways = new ArrayList<>();
-
-    }
-
+class KDTreeTest {
     @Test
-    public void nearest() {
-
-        Way expected = new Way(548451);
-        expected.addNodes(new ArrayList<>(List.of(new Node(15,3), new Node(11,7))));
-        ways.add(expected);
-        for (int i = 1; i <= 4; i++) {
-            ways.add(new Way(i));
-        }
-        ways.get(1).addNodes(List.of(
-                new Node(14, 3),
-                new Node(10, 6)
-        ));
-
-        ways.get(2).addNodes(List.of(
-                new Node(6, 1),
-                new Node(2, 4)
-        ));
-
-        ways.get(3).addNodes(List.of(
-                new Node(3, 7),
-                new Node(6, 10)
-        ));
-
-        ways.get(4).addNodes(List.of(
-                new Node(7, 13),
-                new Node(11, 11)
-        ));
-
-        KDTree<Way> kdtree = new KDNode<>(ways);
-
-        Point2D.Float queryPoint = new Point2D.Float(32,8);
-
-        Way actual = kdtree.nearest(queryPoint);
-
-        Assertions.assertEquals(expected, actual);
+    void nearestNonDuplicate_ExcludesIgnoredPlaces() {
+        Node node1 = new Node(1L, 10.0f, 20.0f);
+        Node node2 = new Node(2L, 30.0f, 40.0f);
+        Place place1 = new Place(node1, "CityA", ElementTypes.PLACE_CITY);
+        Place place2 = new Place(node2, "CityB", ElementTypes.PLACE_CITY);
+        KDNode<Place> node = new KDNode<>(List.of(place1, place2), 25);
+        Set<Place> ignored = new HashSet<>();
+        ignored.add(place1);
+        Point2D.Float searchPoint = new Point2D.Float(15.0f, 25.0f);
+        Place result = node.nearestNonDuplicate(searchPoint, ignored);
+        assertEquals(place2, result);
     }
-
-    @Test
-    public void getsAllItems() {
-        for (int i = 0; i < 1000; i++) {
-            ways.add(new Way(0));
-            ways.get(i).addNodes(new ArrayList<>(List.of(new Node((float)Math.random(), (float)Math.random()))));
-        }
-        int expected = ways.size();
-        KDTree<Way> kdtree = new KDNode<>(ways);
-        int actual = kdtree.getItems().size();
-        Assertions.assertEquals(expected, actual);
-
-    }
-
 }

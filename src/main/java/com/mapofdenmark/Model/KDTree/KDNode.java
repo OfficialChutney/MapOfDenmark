@@ -352,4 +352,11 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             rightRef.nodesToCoords(purgeHighways);
         }
     }
+
+    public KDTree<T> getLeftRef() {
+        return leftRef;
+    }
+    public KDTree<T> getRightRef() {
+        return rightRef;
+    }
 }

@@ -86,7 +86,7 @@ public enum ElementTypes {
     HIGHWAY_TRUNK(Color.web("FBC0AC"),  11,1),       // Motor-trafikvej.
     HIGHWAY_RESIDENTIAL(Color.web("F1EEE8"),16,2), // Vej i beboerområde.
     HIGHWAY_CYCLEWAY(Color.web("95b1db",0),17,1),	// Cykelsti.
-    HIGHWAY_FOOTWAY(Color.web("#edebe8"),16,2),	// Gangsti.
+    HIGHWAY_FOOTWAY(Color.web("#edebe8"),16,1),	// Gangsti.
     HIGHWAY_SERVICE(Color.web("FEFEFE"),16,2),	// Serviceveje
     PEDESTRIAN_AREA(Color.web("DDDDE9"),15,1),	// Gå-gade-område
     HIGHWAY_PEDESTRIAN(Color.web("DDDDE9"),15,1),	// Gå-gade

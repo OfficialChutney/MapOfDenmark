@@ -128,6 +128,10 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         bound = null;
     }
 
+    public Bound getBound() {
+        return bound;
+    }
+
     /**
      * Converts nodes to coordinates for each item and optionally purges highway-related data.
      *
