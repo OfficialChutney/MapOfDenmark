@@ -76,9 +76,6 @@ public class MapView {
     // Color management
     private final Random rand = new Random();
     private Color waterColor = Color.TRANSPARENT;
-    private final BooleanProperty randomColorBoolean = new SimpleBooleanProperty();
-    private final BooleanProperty darkModeBoolean = new SimpleBooleanProperty();
-    private final BooleanProperty grayScaleBoolean = new SimpleBooleanProperty();
 
     // Pins
     private final List<Pin> pinList = new ArrayList<>();
@@ -101,20 +98,20 @@ public class MapView {
     private Label fpsLabel;
 
     // color choice
-    private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
+    private boolean color_darkmode = false;
+    private boolean color_grayscale = false;
+    private boolean color_epilepsy = false;
 
     /**
      * Constructs a MapView linked to the specified model.
      *
      * @param model the data model containing map bounds and pathfinding logic
      */
-    public MapView(Model model, String name) {
+    public MapView(Model model) {
         this.model = model;
         this.stage = new Stage();
         this.transportOption = null;
-
-        initialize(name);
-        screenShot();
+        UIController = view.getUiController();
     }
 
     // MapDiagonal used for dynamically scaling City Names:
@@ -129,11 +126,12 @@ public class MapView {
     /**
      * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
      */
-    public void initialize(String name) {
+    public UIController initialize(String name) {
         try {
+            UIController controller = new UIController();
+            ScreenShot.screenShot(this,stage, view.getFileName());
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
-            controller = fxmlLoader.getController();
             name = name.split(" ")[0];
             name = name.split("-")[0];
 
@@ -144,7 +142,6 @@ public class MapView {
             stage.setTitle("Map of "+name);
 
             stage.setOnCloseRequest((WindowEvent event) -> {
-                // Create confirmation alert
 
                 if (!Controller.isObjectFileDone()) {
 
@@ -153,13 +150,11 @@ public class MapView {
                     alert.setHeaderText("The object file is still being generated");
                     alert.setContentText("If you close the program, the object file may be corrupt");
 
-                    // Custom buttons
                     ButtonType buttonYes = new ButtonType("Exit");
                     ButtonType buttonNo = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
 
                     alert.getButtonTypes().setAll(buttonYes, buttonNo);
 
-                    // Show and wait for response
                     alert.showAndWait().ifPresent(response -> {
                         if (response == buttonNo) {
                             event.consume();
@@ -168,20 +163,7 @@ public class MapView {
                 }
             });
 
-            //Color Logic Start:
-            randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
-            darkModeBoolean.bind(controller.getDarkMode().selectedProperty());
-            grayScaleBoolean.bind(controller.getGrayScale().selectedProperty());
 
-            controller.getRandomColor().selectedProperty().addListener((obs, was, isNow) -> {
-                redraw();
-            });
-            controller.getDarkMode().selectedProperty().addListener((obs, was, isNow) -> {
-                redraw();
-            });
-            controller.getGrayScale().selectedProperty().addListener((obs, was, isNow) -> {
-                redraw();
-            });
             //Color Logic End:
 
             // Left pane hover to adjust opacity
@@ -270,30 +252,8 @@ public class MapView {
             });
 
             // Ensure only one transport mode is selected at a time
-            CheckMenuItem bike = controller.getTransportModeBicycle();
-            CheckMenuItem walk = controller.getTransportModeWalking();
-            CheckMenuItem car = controller.getTransportModeCar();
-            bike.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) {
-                    walk.setSelected(false);
-                    car.setSelected(false);
-                    transportOption = TransportOption.BIKE;
-                } else if (transportOption == TransportOption.BIKE) transportOption = null;
-            });
-            walk.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) {
-                    bike.setSelected(false);
-                    car.setSelected(false);
-                    transportOption = TransportOption.WALK;
-                } else if (transportOption == TransportOption.WALK) transportOption = null;
-            });
-            car.selectedProperty().addListener((obs, was, isSelected) -> {
-                if (isSelected) {
-                    bike.setSelected(false);
-                    walk.setSelected(false);
-                    transportOption = TransportOption.CAR;
-                } else if (transportOption == TransportOption.CAR) transportOption = null;
-            });
+
+
 
             // Hover label setup for displaying nearest road name
             hoverTimer = new PauseTransition(Duration.seconds(1));
@@ -304,31 +264,16 @@ public class MapView {
 
 
             //Debugging:
-            controller.getDebugViewMargin().selectedProperty().addListener((obs, was, isNow) -> setDebugPadding(isNow));
-            controller.getDebugFullGeometry().selectedProperty().addListener((obs, was, isNow) -> setDebugDecimation(isNow));
-            controller.getShowFPS().selectedProperty().addListener((obs, was, isNow) -> setShowFPS(isNow));
 
 
-            //Color Listeners Start:
-            controller.getRandomColor().selectedProperty().addListener((obs, was, place) -> {
-                color_epilepsy = place;
-                redraw();
-            });
 
-            controller.getGrayScale().selectedProperty().addListener((obs, was, place) -> {
-                color_grayscale = place;
-                redraw();
-            });
 
-            controller.getDarkMode().selectedProperty().addListener((obs, was, place) -> {
-                color_darkmode = place;
-                redraw();
-            });
             // Color Listerners End:
 
 
             //application icon
             stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
+            return fxmlLoader.getController();
 
 
         } catch (
@@ -658,19 +603,16 @@ public class MapView {
         return 8;
     }
 
-    private void setDebugPadding(boolean value) {
+    public void setDebugPadding(boolean value) {
         debugPadding = value;
-        redraw();
     }
 
-    private void setDebugDecimation(boolean value) {
+    public void setDebugDecimation(boolean value) {
         debugDecimation = value;
-        redraw();
     }
 
-    private void setShowFPS(boolean value) {
+    public void setShowFPS(boolean value) {
         showFPS = value;
-        redraw();
     }
 
     /**
@@ -882,5 +824,50 @@ public class MapView {
 
     public void removeViaAddress(int id) {
         ui.removeViaAddress(id);
+    }
+
+    public void setColor_darkmode(boolean color_darkmode) {
+        this.color_darkmode = color_darkmode;
+    }
+
+    public void setColor_grayscale(boolean color_grayscale) {
+        this.color_grayscale = color_grayscale;
+    }
+
+    public void setColor_epilepsy(boolean color_epilepsy) {
+        this.color_epilepsy = color_epilepsy;
+    }
+    public Color getWaterColor(){
+        return waterColor;
+    }
+    public void setWaterColor(Color color){
+        waterColor = color;
+    }
+
+    /**
+     * Handles hover events to show the nearest road name after a delay.
+     *
+     * @param x the cursor's x-coordinate on the canvas
+     * @param y the cursor's y-coordinate on the canvas
+     */
+    private void handleHover(double x, double y, Canvas mapCanvas, Label lbl, String roadName) {
+        hoverTimer.stop();
+        lbl.setVisible(false);
+        hoverTimer.setOnFinished(ev -> {
+            if (roadName != null) {
+                lbl.setText("Road: " + roadName);
+                double lx = x + 15;
+                double ly = y - 25;
+                if (lx + lbl.getWidth() > mapCanvas.getWidth())
+                    lx = x - lbl.getWidth() - 15;
+                if (ly < 0) ly = 5;
+                lbl.setLayoutX(lx);
+                lbl.setLayoutY(ly);
+                lbl.setOpacity(0);
+                lbl.setVisible(true);
+                fadeIn.playFromStart();
+            }
+        });
+        hoverTimer.playFromStart();
     }
 }
