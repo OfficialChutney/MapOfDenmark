@@ -105,7 +105,7 @@ public class Place extends Node implements KDItem, Serializable {
 
 
 
-        Font font = new Font("Arial", adjustedPixelSize);
+        Font font = new Font("Monospaced", adjustedPixelSize);
         gc.setFont(font);
 
         String name = getName();

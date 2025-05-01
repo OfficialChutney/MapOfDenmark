@@ -12,6 +12,7 @@ import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Place;
 import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.animation.AnimationTimer;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
@@ -96,6 +97,11 @@ public class MapView {
     public boolean debugDecimation = false;
     public boolean debugPadding = false;
     private double padding = 0;
+
+    // FPS tracking
+    private long lastFpsCheckTime = System.nanoTime();
+    private int frameCounter = 0;
+    private int fps = 0;
 
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
@@ -301,6 +307,7 @@ public class MapView {
         mapDiagonal = getMapDiagonal();
         System.out.println("Map Diagonal: " + mapDiagonal);
         stage.show();
+        startFpsTimer();
     }
 
     /**
@@ -356,7 +363,7 @@ public class MapView {
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         int currentZoom = getZoomLevel(getCurrentZoom(totalZoomFactor));
-        System.out.println(currentZoom);
+        //System.out.println(currentZoom);
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
@@ -426,7 +433,7 @@ public class MapView {
 
 
             for (Place place : visiblePlaces) {
-                place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
+                //place.draw(geoLocationToCanvas(place), gc, type, scaleFactor, visibleDiagonal);
             }
 
         }
@@ -436,6 +443,8 @@ public class MapView {
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
+        System.out.println(realFps);
+        drawFps();
 
     }
 
@@ -835,6 +844,37 @@ public class MapView {
     private void setColorBoolean(boolean color, boolean value) {
         color = value;
         redraw();
+    }
+    private AnimationTimer fpsTimer;
+    private long lastFpsTime = 0;
+    private int renderedFrames = 0;
+    private int realFps = 0;
+
+    public void startFpsTimer() {
+        fpsTimer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                renderedFrames++;
+                if (lastFpsTime == 0) {
+                    lastFpsTime = now;
+                } else if (now - lastFpsTime >= 1_000_000_000L) {
+                    realFps = renderedFrames;
+                    renderedFrames = 0;
+                    lastFpsTime = now;
+                    System.out.println("Real FPS: " + realFps);
+                }
+            }
+        };
+        fpsTimer.start();
+    }
+
+    private void drawFps(){
+        Label fpsLabel = new Label("FPS: " + realFps);
+        fpsLabel.setTextFill(Color.BLACK);
+        fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
+        fpsLabel.setLayoutX(controller.getMapCanvasPane().getWidth());
+        fpsLabel.setLayoutY(controller.getMapCanvasPane().getHeight());
+        controller.getMapCanvasPane().getChildren().add(fpsLabel);
     }
 }
 
