@@ -74,6 +74,43 @@ public class Pin {
         gc.setLineWidth(lineWidth);
         gc.strokeLine(x, y, x, y - stemHeight);
     }
+    public void drawFlag() {
+        Point2D.Float base = mapView.geoLocationToCanvas(geoLocation);
+        float x = base.x;
+        float y = base.y;
+
+        // Dynamic scaling based on zoom
+        float baseStemHeight = 24;
+        float baseLineWidth = 2.5f;
+        float zoomFactor = (float) mapView.getTotalZoomFactor();
+
+        float stemHeight = baseStemHeight / zoomFactor;
+        if (stemHeight > 56) stemHeight = 56;
+
+        float lineWidth = baseLineWidth / zoomFactor;
+        if (lineWidth > 6) lineWidth = 6;
+
+        float flagWidth = 16 / zoomFactor;
+        float flagHeight = 10 / zoomFactor;
+        if (flagWidth > 32) flagWidth = 32;
+        if (flagHeight > 20) flagHeight = 20;
+
+        float topY = y - stemHeight;
+
+        // Draw the stem
+        gc.setStroke(Color.BLACK);
+        gc.setLineWidth(lineWidth);
+        gc.strokeLine(x, y, x, topY);
+
+        // Draw the flag
+        Color originalFill = (Color) gc.getFill();
+        gc.setFill(pinColor); // same color as pin for consistency
+        gc.fillRect(x, topY, flagWidth, flagHeight);
+        gc.setStroke(Color.BLACK);
+        gc.strokeRect(x, topY, flagWidth, flagHeight);
+        gc.setFill(originalFill);
+    }
+
 
     /**
      * Returns the color of this pin.
