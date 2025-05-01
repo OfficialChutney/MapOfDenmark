@@ -74,26 +74,24 @@
                                         <Font name="System Bold" size="22.0"/>
                                     </font>
                                 </Text>
-                                <VBox fx:id="toAddressBox" layoutX="16.0" layoutY="157.0" prefHeight="170.0"
-                                      prefWidth="170.0">
-                                    <children>
-                                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:"
-                                              wrappingWidth="96.0"/>
-                                        <TextField fx:id="toaddress" prefHeight="25.0"
-                                                   style="-fx-background-color: #b2bec3;"/>
-                                        <ListView fx:id="toListView" prefHeight="400.0"/>
-                                    </children>
-                                </VBox>
-                                <VBox fx:id="fromAddressBox" layoutX="15.0" layoutY="75.0" prefHeight="170.0"
-                                      prefWidth="170.0">
-                                    <children>
-                                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:"
-                                              wrappingWidth="96.0"/>
-                                        <TextField fx:id="fromaddress" prefHeight="25.0"
-                                                   style="-fx-background-color: #b2bec3;"/>
-                                        <ListView fx:id="fromListView" prefWidth="170.0"/>
-                                    </children>
-                                </VBox>
+                        <VBox fx:id="addresses" layoutX="15.0" layoutY="79.0" prefHeight="251.0" prefWidth="171.0">
+                           <children>
+                                      <VBox fx:id="fromAddressBox" prefHeight="170.0" prefWidth="170.0">
+                                          <children>
+                                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
+                                              <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
+                                              <ListView fx:id="fromListView" prefWidth="170.0" />
+                                          </children>
+                                      </VBox>
+                                      <VBox fx:id="toAddressBox" prefHeight="170.0" prefWidth="170.0">
+                                          <children>
+                                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
+                                              <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
+                                              <ListView fx:id="toListView" prefHeight="400.0" />
+                                          </children>
+                                      </VBox>
+                           </children>
+                        </VBox>
                                 <MenuBar layoutX="22.0" layoutY="394.0" style="-fx-background-color: transparent;">
                                     <menus>
                                         <Menu mnemonicParsing="false" text="Pins">
@@ -120,14 +118,24 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
-                                <MenuBar layoutX="47.0" layoutY="349.0" style="-fx-background-color: transparent;">
-                                    <menus>
-                                        <Menu mnemonicParsing="false">
-                                            <graphic>
-                                                <Button fx:id="findRoute" mnemonicParsing="false" text="Find Route"/>
-                                            </graphic>
-                                        </Menu>
-                                    </menus>
+                                <MenuBar layoutX="7.0" layoutY="351.0" style="-fx-background-color: transparent;">
+                           <menus>
+                              <Menu mnemonicParsing="false">
+                                 <graphic>
+                                    <Button fx:id="findRoute" mnemonicParsing="false" style="-fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-focus-traversable: false;" text="Find Route" />
+                                 </graphic>
+                              </Menu>
+                              <Menu mnemonicParsing="false">
+                                 <graphic>
+                                    <Button fx:id="addViaRoute" mnemonicParsing="false" style="-fx-faint-focus-color: transparent; -fx-focus-color: transparent; -fx-focus-traversable: false;" text="+" />
+                                 </graphic>
+                              </Menu>
+                              <Menu mnemonicParsing="false">
+                                 <graphic>
+                                    <Button fx:id="deleteViaRoute" mnemonicParsing="false" style="-fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-focus-traversable: false;" text="-" />
+                                 </graphic>
+                              </Menu>
+                           </menus>
                                 </MenuBar>
                                 <MenuBar layoutX="33.0" layoutY="437.0" style="-fx-background-color: transparent;">
                                     <menus>

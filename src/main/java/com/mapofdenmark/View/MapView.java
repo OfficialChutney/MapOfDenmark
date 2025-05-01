@@ -21,17 +21,17 @@ import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Cursor;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.SnapshotParameters;
+import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 
@@ -227,6 +227,23 @@ public class MapView {
                 for (int i = 0; i < cutDirections.length; i++) {
                     directions.getItems().add(cutDirections[i]);
                 }
+            });
+
+            controller.getAddViaRoute().setOnAction(e -> {
+                Map.Entry<Integer, VBox> entry = controller.createViaAddressBox();
+                if(entry != null) {
+                    createViaAddress(entry);
+                }
+
+            });
+
+            controller.getDeleteViaRoute().setOnAction(e -> {
+                int id = controller.deleteViaAddress();
+
+                if(id != -1) {
+                    removeViaAddress(id);
+                }
+
             });
 
             // Ensure only one transport mode is selected at a time
@@ -891,6 +908,14 @@ public class MapView {
         } else if (!showFPS) {
             controller.getMapCanvasPane().getChildren().remove(fpsLabel);
         }
+    }
+
+    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+        ui.createViaAddress(viaAddress);
+    }
+
+    public void removeViaAddress(int id) {
+        ui.removeViaAddress(id) ;
     }
 }
 

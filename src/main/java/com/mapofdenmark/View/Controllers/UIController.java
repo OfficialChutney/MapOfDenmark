@@ -2,6 +2,7 @@ package com.mapofdenmark.View.Controllers;
 
 import com.mapofdenmark.Model.Elements.Address;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
@@ -10,7 +11,21 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class UIController {
+
+    private Map<Integer, VBox> viaAddresses;
+
+    @FXML
+    private VBox addresses;
+
+    @FXML
+    private Button addViaRoute;
+
+    @FXML
+    private Button deleteViaRoute;
 
     @FXML
     private CheckMenuItem debugFPS;
@@ -115,6 +130,11 @@ public class UIController {
     private Text zoomText;
 
 //LeftPane UI
+    @FXML
+    public void initialize() {
+        viaAddresses = new HashMap<>();
+    }
+
     public Button getFindRoute(){ return findRoute; }
 
     public TextField getFromaddress() { return fromaddress; }
@@ -223,5 +243,68 @@ public class UIController {
 
     public ListView<String> getStringListView() {
         return stringListView;
+    }
+
+    public Map.Entry<Integer, VBox> createViaAddressBox() {
+
+        if(viaAddresses.size() >= 3) {
+            return null;
+        }
+
+        VBox viaAddressBox = new VBox();
+        viaAddressBox.setPrefSize(170.0, 170.0);
+
+        Text fromLabel = new Text("Via Address:");
+        fromLabel.setWrappingWidth(96.0);
+
+        TextField viaAddress = new TextField();
+        viaAddress.setPrefHeight(25.0);
+        viaAddress.setStyle("-fx-background-color: #b2bec3;");
+
+        ListView<String> viaListView = new ListView<>();
+        viaListView.setPrefWidth(170.0);
+
+        viaAddressBox.getChildren().addAll(fromLabel, viaAddress, viaListView);
+        int id = viaAddresses.size();
+        viaAddresses.put(id, viaAddressBox);
+        int index = addresses.getChildren().size();
+        Node fromAddress = addresses.getChildren().getLast();
+        addresses.getChildren().set(index - 1, viaAddressBox);
+        addresses.getChildren().add(fromAddress);
+
+        for (Map.Entry<Integer, VBox> entry : viaAddresses.entrySet()) {
+            if(entry.getKey().equals(id)) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    public int deleteViaAddress() {
+
+        if(viaAddresses.isEmpty()) {
+            return -1;
+        }
+
+        VBox vboxToRemove = (VBox) addresses.getChildren().remove(addresses.getChildren().size() - 2);
+        int idToRemove = -1;
+        for (Map.Entry<Integer, VBox> entry : viaAddresses.entrySet()) {
+            if(entry.getValue().equals(vboxToRemove)) {
+                idToRemove = entry.getKey();
+                viaAddresses.remove(idToRemove);
+                break;
+            }
+        }
+
+        return idToRemove;
+    }
+
+    public Button getAddViaRoute() {
+        return addViaRoute;
+    }
+
+    public Button getDeleteViaRoute() {
+        return deleteViaRoute;
     }
 }

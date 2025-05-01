@@ -3,10 +3,16 @@ package com.mapofdenmark.View;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.View.Controllers.UIController;
+import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
+
+import java.util.*;
 
 public class UI {
     private UIController controller;
@@ -16,8 +22,7 @@ public class UI {
     private Model model;
     private SearchBar toAddress;
     private SearchBar fromAddress;
-    private Address[] addressFromTo;
-
+    private Map<Integer, SearchBar> viaAddresses;
 
 
     public UI(UIController controller, Model model) {
@@ -28,11 +33,11 @@ public class UI {
         fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
         zoomBarCanvas = controller.getZoomBarCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
-        addressFromTo = null;
+        viaAddresses = new HashMap<>();
     }
 
 
-    public void drawZoomIndicator(double mapWidthKm){
+    public void drawZoomIndicator(double mapWidthKm) {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
@@ -85,17 +90,45 @@ public class UI {
     }
 
     public Address[] getAddresses() {
-        Address[] addressFromTo = new Address[2];
-        addressFromTo[0] = fromAddress.getSelectedAddress();
-        addressFromTo[1] = toAddress.getSelectedAddress();
+        Address[] addressFromTo;
 
-        if(addressFromTo[0] == null || addressFromTo[1] == null) {
-            addressFromTo = this.addressFromTo;
+        if(viaAddresses.isEmpty()) {
+            addressFromTo = new Address[2];
+            addressFromTo[0] = fromAddress.getSelectedAddress();
+            addressFromTo[addressFromTo.length - 1] = toAddress.getSelectedAddress();
         } else {
-            this.addressFromTo = addressFromTo;
+            List<Address> addressFromToList = new ArrayList<>();
+
+            addressFromToList.add(fromAddress.getSelectedAddress());
+            for (SearchBar searchBar : viaAddresses.values()) {
+                if(searchBar.getSelectedAddress() != null) {
+                    addressFromToList.add(searchBar.getSelectedAddress());
+                }
+            }
+            addressFromToList.add(toAddress.getSelectedAddress());
+            addressFromTo = addressFromToList.toArray(new Address[0]);
         }
 
         return addressFromTo;
+    }
+
+    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+        TextField field = null;
+        ListView<Address> listView = null;
+
+        for (Node n : viaAddress.getValue().getChildren()) {
+            if(n instanceof TextField t) {
+                field = t;
+            } else if(n instanceof ListView<?> l) {
+                listView = (ListView<Address>) l;
+            }
+        }
+
+        viaAddresses.put(viaAddress.getKey(), new SearchBar(model.getAddressMap(), field, listView, viaAddress.getValue()));
+    }
+
+    public void removeViaAddress(int id) {
+        viaAddresses.remove(id);
     }
 }
 

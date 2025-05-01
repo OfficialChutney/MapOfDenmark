@@ -39,7 +39,6 @@ public enum ElementTypes {
     LEISURE_PLAYGROUND(Color.web("ADD19E"),16,1),			// Legeplads.
     LEISURE_SPORT(Color.web("DBF7DE"),16,1),				// Sportsareal.
     LEISURE_SPORT_CENTRE(Color.web("dffde2"), 16,1),
-    LEISURE_NATURE_RESERVE(Color.web("bbd5b3", 0.4), 15,1),
 
     // Natural:
     NATURAL_COASTLINE(Color.web("FFF1BA"),0,1), 			// Kystlinje.

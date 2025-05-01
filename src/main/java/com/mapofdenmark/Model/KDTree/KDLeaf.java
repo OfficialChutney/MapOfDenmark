@@ -24,7 +24,6 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     T[] array;
     Bound bound;
 
-
     /**
      * Constructs a KDLeaf with the specified array of items and current depth.
      * Calculates the bounding box based on the items.

@@ -734,7 +734,6 @@ public class OSMParser extends OSMContentHandler {
                     case "playground" -> elementType = ElementTypes.LEISURE_PLAYGROUND;
                     case "golf_course", "pitch", "track" -> elementType = ElementTypes.LEISURE_SPORT;
                     case "sports-centre" -> elementType = ElementTypes.LEISURE_SPORT_CENTRE;
-                    case "nature_reserve" -> elementType = ElementTypes.LEISURE_NATURE_RESERVE;
                 }
             }
             case "amenity" -> {
