@@ -125,8 +125,6 @@ public class SearchBar {
         listView.setMouseTransparent(false);
         listView.setPickOnBounds(true);
         container.setPrefHeight(170.0);
-
-
     }
 
     /**

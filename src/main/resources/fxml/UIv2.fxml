@@ -95,7 +95,7 @@
                                         </Menu>
                                     </menus>
                                 </MenuBar>
-                                <MenuBar layoutX="59.0" layoutY="349.0" style="-fx-background-color: transparent;">
+                                <MenuBar layoutX="47.0" layoutY="349.0" style="-fx-background-color: transparent;">
                            <menus>
                               <Menu mnemonicParsing="false">
                                  <graphic>
@@ -108,6 +108,7 @@
                                     <menus>
                                         <Menu mnemonicParsing="false" text="🤓 Debug">
                                             <items>
+                                    <CheckMenuItem fx:id="debugFPS" mnemonicParsing="false" text="Show FPS" />
                                                 <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
                                                 <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
                                             </items>
@@ -132,7 +133,7 @@
                               <Font name="System Bold" size="22.0" />
                            </font>
                         </Text>
-                                 <ListView fx:id="addressDirectionsList" layoutY="44.0" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" />
+                                 <ListView fx:id="stringDirectionList" layoutY="44.0" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" />
                      </children>
                   </Pane>
                </right>

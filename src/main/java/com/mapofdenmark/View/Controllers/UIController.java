@@ -13,7 +13,10 @@ import javafx.scene.text.Text;
 public class UIController {
 
     @FXML
-    private ListView<Address> addressDirectionsList;
+    private CheckMenuItem showFPS;
+
+    @FXML
+    private ListView<String> stringListView;
 
     @FXML
     private CheckMenuItem darkMode;
@@ -184,6 +187,8 @@ public class UIController {
         return debugViewMargin;
     }
 
+    public CheckMenuItem getShowFPS() {return showFPS; }
+
     //Canvas UI
     public Canvas getMapCanvas() {
         return mapCanvas;
@@ -216,8 +221,8 @@ public class UIController {
     //Right Panel UI
     public Pane getDirectionsPane() { return directionsPane; }
 
-    public ListView<Address> getAddressDirectionsList() {
-        return addressDirectionsList;
+    public ListView<String> getAddressDirectionsList() {
+        return stringListView;
     }
 
 
