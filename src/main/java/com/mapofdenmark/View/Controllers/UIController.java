@@ -16,7 +16,7 @@ public class UIController {
     private CheckMenuItem showFPS;
 
     @FXML
-    private ListView<Address> addressDirectionsList;
+    private ListView<String> stringListView;
 
     @FXML
     private CheckMenuItem darkMode;
@@ -221,8 +221,8 @@ public class UIController {
     //Right Panel UI
     public Pane getDirectionsPane() { return directionsPane; }
 
-    public ListView<Address> getAddressDirectionsList() {
-        return addressDirectionsList;
+    public ListView<String> getAddressDirectionsList() {
+        return stringListView;
     }
 
 
