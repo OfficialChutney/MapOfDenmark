@@ -707,7 +707,7 @@ public class MapView {
         if (addressFromTo[0] == null || addressFromTo[1] == null) return;
 
         clearRoutePins();
-        placeRoutePins(addressFromTo[0], addressFromTo[1]);
+        placeRoutePins(addressFromTo);
 
 
         if (transportOption == null) {
@@ -737,12 +737,11 @@ public class MapView {
         }
     }
 
-    private void placeRoutePins(Address from, Address to) {
-        Point2D.Float startPoint = new Point2D.Float((float) from.getX(), (float) from.getY());
-        routePinList.add(new Pin(Color.hsb(240, 0.5, 1), startPoint, gc, this));
-
-        Point2D.Float endPoint = new Point2D.Float((float) to.getX(), (float) to.getY());
-        routePinList.add(new Pin(Color.hsb(120, 0.5, 1), endPoint, gc, this));
+    private void placeRoutePins(Address[] addresses) {
+        for(Address address : addresses){
+            Point2D.Float startPoint = new Point2D.Float((float) address.getX(), (float) address.getY());
+            routePinList.add(new Pin(Color.hsb(240, 0.5, 1), startPoint, gc, this));
+        }
     }
 
     private void clearRoutePins() {
