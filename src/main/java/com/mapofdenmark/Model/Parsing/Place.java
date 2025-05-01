@@ -21,7 +21,7 @@ public class Place extends Node implements KDItem, Serializable {
 
     private byte[] placeName;
     private ElementTypes placeType;
-    private WritableImage image;
+    private transient WritableImage image;
     private double imageWidth;
     private double imageHeight;
 
