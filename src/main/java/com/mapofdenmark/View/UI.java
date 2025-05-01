@@ -15,25 +15,29 @@ import javafx.scene.text.Text;
 import java.util.*;
 
 public class UI {
-    private UIController controller;
+    //private UIController controller;
     private Text zoomText;
+    private Canvas mapCanvas;
     private Canvas zoomBarCanvas;
     private GraphicsContext zoomGC;
-    private Model model;
+    //private Model model;
     private SearchBar toAddress;
     private SearchBar fromAddress;
     private Map<Integer, SearchBar> viaAddresses;
+    private MapView mapView;
 
 
-    public UI(UIController controller, Model model) {
-        this.model = model;
-        this.controller = controller;
-        zoomText = controller.getZoomText();
-        toAddress = new SearchBar(model.getAddressMap(), controller.getToaddress(), controller.getToListView(), controller.getToAddressBox());
-        fromAddress = new SearchBar(model.getAddressMap(), controller.getFromaddress(), controller.getFromListView(), controller.getFromAddressBox());
-        zoomBarCanvas = controller.getZoomBarCanvas();
+    public UI(UIController uiController, MapView mapView) {
+        zoomText = uiController.getZoomText();
+        toAddress = new SearchBar(uiController.getToaddress(), uiController.getToListView(), uiController.getToAddressBox());
+        mapView.addEventToSearchBar(toAddress);
+        fromAddress = new SearchBar(uiController.getFromaddress(), uiController.getFromListView(), uiController.getFromAddressBox());
+        mapView.addEventToSearchBar(fromAddress);
+        zoomBarCanvas = uiController.getZoomBarCanvas();
+        mapCanvas = uiController.getMapCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
         viaAddresses = new HashMap<>();
+        this.mapView = mapView;
     }
 
 
@@ -41,7 +45,7 @@ public class UI {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
 
-        double size = Math.min(controller.getMapCanvas().getWidth(), controller.getMapCanvas().getHeight());
+        double size = Math.min(mapCanvas.getWidth(), mapCanvas.getHeight());
 
         double pixelsPerKm = (size / mapWidthKm);
 
@@ -123,8 +127,9 @@ public class UI {
                 listView = (ListView<Address>) l;
             }
         }
-
-        viaAddresses.put(viaAddress.getKey(), new SearchBar(model.getAddressMap(), field, listView, viaAddress.getValue()));
+        SearchBar viaSearchBar = new SearchBar(field, listView, viaAddress.getValue());
+        viaAddresses.put(viaAddress.getKey(), viaSearchBar);
+        mapView.addEventToSearchBar(viaSearchBar);
     }
 
     public void removeViaAddress(int id) {

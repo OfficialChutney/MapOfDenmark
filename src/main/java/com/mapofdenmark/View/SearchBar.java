@@ -26,59 +26,20 @@ public class SearchBar {
 
     private final ListView<Address> listView;
     private final TextField searchField;
-    private final InvertedIndexWithTST invertedIndexMap;
     private final VBox container;
 
     /**
      * Constructs a SearchBar with the given search index, input field, suggestion list, and container.
      *
-     * @param invertedIndexMap the search index used for autocomplete queries
      * @param searchField      the TextField into which the user types their query
      * @param listView         the ListView that displays autocomplete suggestions
      * @param container        the VBox wrapping the search field and suggestion list
      */
-    public SearchBar(InvertedIndexWithTST invertedIndexMap, TextField searchField, ListView<Address> listView, VBox container) {
+    public SearchBar(TextField searchField, ListView<Address> listView, VBox container) {
         this.searchField = searchField;
         this.listView = listView;
-        this.invertedIndexMap = invertedIndexMap;
         this.container = container;
-
         hideList();
-
-        searchField.textProperty().addListener((obs, oldText, newText) ->
-                updateSearchResults(newText)
-        );
-
-        searchField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
-            if (!isNowFocused) {
-                // Vent til fokus‐ændringen er “fuldført”
-                Platform.runLater(() -> {
-                    if (!listView.isFocused()) {
-                        hideList();
-                    }
-                });
-            }
-        });
-
-        listView.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
-            if (!isNowFocused) {
-                hideList();
-            }
-        });
-
-        listView.setOnMouseClicked(event -> {
-            handleSelection();
-            System.out.println("clicked");
-        });
-
-        listView.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.ENTER) {
-                handleSelection();
-            }
-        });
-
-        searchField.setPromptText(" 🔍 Search address...");
-        searchField.setStyle("-fx-prompt-text-fill: gray;");
     }
 
     /**
@@ -87,18 +48,10 @@ public class SearchBar {
      * Suggestions are only fetched for inputs of length 2 or more. If no suggestions are found,
      * the list is hidden; otherwise it is populated and shown.
      *
-     * @param input the current text input from the search field
      */
-    private void updateSearchResults(String input) {
+    public void updateSearchResults(List<Address> results) {
         listView.getItems().clear();
 
-        if (input.length() < 3) {
-            // Do not suggest for short input
-            hideList();
-            return;
-        }
-
-        List<Address> results = invertedIndexMap.autoCompleteSearch(removeCommas(input), 5);
         if (results.isEmpty()) {
             hideList();
             return;
@@ -107,13 +60,6 @@ public class SearchBar {
         listView.getItems().setAll(results);
         // Automatically show the list when there are results
         showList();
-
-        // Tryk Enter på tastatur
-        listView.setOnKeyPressed(event -> {
-            switch (event.getCode()) {
-                case ENTER -> handleSelection();
-            }
-        });
     }
 
     /**
@@ -130,22 +76,12 @@ public class SearchBar {
     /**
      * Hides the suggestion list and resets the container height to its default.
      */
-    private void hideList() {
+    public void hideList() {
             listView.setVisible(false);
             listView.setManaged(false);
             listView.setMouseTransparent(true);
             listView.setPickOnBounds(false);
             container.setPrefHeight(45.0);
-    }
-
-    /**
-     * Removes all commas from the input string to normalize search terms.
-     *
-     * @param input the string to sanitize
-     * @return a new string without commas, or null if the input was null
-     */
-    public String removeCommas(String input) {
-        return (input == null) ? null : input.replace(",", "");
     }
 
     /**
@@ -156,7 +92,7 @@ public class SearchBar {
     public Address getSelectedAddress() {
         return selectedAddress;
     }
-    private void handleSelection() {
+    public void handleSelection() {
         System.out.println("Clicked on ListView");
         System.out.println("Visible: " + listView.isVisible());
         System.out.println("MouseTransparent: " + listView.isMouseTransparent());
@@ -172,5 +108,13 @@ public class SearchBar {
             searchField.setText(addr.toString());
             hideList();
         }
+    }
+
+    public ListView<Address> getListView() {
+        return listView;
+    }
+
+    public TextField getSearchField() {
+        return searchField;
     }
 }

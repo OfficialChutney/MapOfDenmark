@@ -1,9 +1,16 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.transform.Affine;
+
+import java.awt.geom.Point2D;
+import java.util.Map;
 
 public class View {
 
@@ -12,6 +19,7 @@ public class View {
     private Loader loader;
     private MapView mapView;
     private String fileName;
+    private Bound mapBound;
 
     public View(Controller controller) {
         this.controller = controller;
@@ -39,8 +47,10 @@ public class View {
     }
 
     public UIController startMapApplication(String name) {
-        this.mapView = new MapView(controller.getModel());
+        this.mapView = new MapView(mapBound, this);
         UIController uiController = mapView.initialize(name);
+        mapView.setMapCanvas(uiController.getMapCanvas());
+        mapView.setTrans(uiController.getTrans());
         mapView.start();
         return uiController;
     }
@@ -62,7 +72,7 @@ public class View {
     }
 
     public void setColorGrayMode(boolean grayMode) {
-        mapView.setColor_darkmode(grayMode);
+        mapView.setColor_grayscale(grayMode);
     }
 
     public void setEpilepsyMode(boolean epilepsyMode) {
@@ -84,8 +94,44 @@ public class View {
     public UIController getUiController(){
         return controller.getUiController();
     }
+
     public String getFileName(){
         return fileName;
+    }
+    public void setMapBound(Bound mapBound){
+        this.mapBound = mapBound;
+    }
+
+    public void handleHover(double x, double y, Label lbl) {
+        mapView.handleHover(x, y, lbl);
+    }
+
+    public void requestHoverRoadName(Point2D.Float queryPoint) {
+        controller.requestHoverRoadName(queryPoint);
+    }
+
+    public void setHoverRoadName(String roadName) {
+        mapView.setHoverRoadName(roadName);
+    }
+
+    public UIController getUIController(){
+        return controller.getUiController();
+    }
+
+    public void setShowPins(boolean showPins) {
+        mapView.setShowPins(showPins);
+    }
+
+    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+        mapView.createViaAddress(viaAddress);
+    }
+
+    public void removeViaAddress(int id) {
+        mapView.removeViaAddress(id);
+    }
+
+    public void addEventToSearchBar(SearchBar searchBar) {
+        controller.addEventToSearchBar(searchBar);
     }
 
 }

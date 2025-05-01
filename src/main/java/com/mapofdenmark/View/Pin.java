@@ -14,51 +14,38 @@ public class Pin {
     private Color pinColor;
 
     /** Geographic location of the pin (longitude, latitude). */
-    Point2D.Float geoLocation;
-
-    /** GraphicsContext where the pin is drawn. */
-    GraphicsContext gc;
-
-    /** Reference to the MapView for coordinate transformations. */
-    MapView mapView;
+    private Point2D.Float geoLocation;
 
     /**
      * Constructs a new pin with the given properties.
      *
-     * @param pinColor the color of the pin
      * @param location geographic location of the pin
-     * @param gc graphics context where the pin will be drawn
-     * @param mapView the MapView instance for coordinate mapping
      */
-    Pin(Color pinColor, Point2D.Float location, GraphicsContext gc, MapView mapView) {
-        this.gc = gc;
-        this.pinColor = pinColor;
+    public Pin(Point2D.Float location) {
+        this.pinColor = MapUtil.randomColor();
         this.geoLocation = location;
-        this.mapView = mapView;
         System.out.println(location);
     }
 
     /**
      * Draws the pin on the map, scaling its size based on the current zoom level.
      */
-    public void drawPin() {
-        Point2D.Float base = mapView.geoLocationToCanvas(geoLocation);
+    public void drawPin(GraphicsContext gc, Point2D.Float base, double zoomFactor) {
         float x = base.x;
         float y = base.y;
 
         // Dynamic scaling based on zoom
         float baseRadius = 6;
         float baseLineWidth = 2.5f;
-        float zoomFactor = (float) mapView.getTotalZoomFactor();
 
-        float radius = baseRadius / zoomFactor;
+        double radius = baseRadius / zoomFactor;
         if (radius > 14) radius = 14;
 
-        float lineWidth = baseLineWidth / zoomFactor;
+        double lineWidth = baseLineWidth / zoomFactor;
         if (lineWidth > 6) lineWidth = 6;
 
-        float stemHeight = radius * 4;
-        float centerY = y - stemHeight - radius;
+        double stemHeight = radius * 4;
+        double centerY = y - stemHeight - radius;
 
         // Draw the circle
         Color originalFill = (Color) gc.getFill();
@@ -74,28 +61,26 @@ public class Pin {
         gc.setLineWidth(lineWidth);
         gc.strokeLine(x, y, x, y - stemHeight);
     }
-    public void drawFlag() {
-        Point2D.Float base = mapView.geoLocationToCanvas(geoLocation);
+    public void drawFlag(GraphicsContext gc, Point2D.Float base, double zoomFactor) {
         float x = base.x;
         float y = base.y;
 
         // Dynamic scaling based on zoom
         float baseStemHeight = 24;
         float baseLineWidth = 2.5f;
-        float zoomFactor = (float) mapView.getTotalZoomFactor();
 
-        float stemHeight = baseStemHeight / zoomFactor;
+        double stemHeight = baseStemHeight / zoomFactor;
         if (stemHeight > 56) stemHeight = 56;
 
-        float lineWidth = baseLineWidth / zoomFactor;
+        double lineWidth = baseLineWidth / zoomFactor;
         if (lineWidth > 6) lineWidth = 6;
 
-        float flagWidth = 16 / zoomFactor;
-        float flagHeight = 10 / zoomFactor;
+        double flagWidth = 16 / zoomFactor;
+        double flagHeight = 10 / zoomFactor;
         if (flagWidth > 32) flagWidth = 32;
         if (flagHeight > 20) flagHeight = 20;
 
-        float topY = y - stemHeight;
+        double topY = y - stemHeight;
 
         // Draw the stem
         gc.setStroke(Color.BLACK);
@@ -119,5 +104,9 @@ public class Pin {
      */
     public Color getPinColor() {
         return pinColor;
+    }
+
+    public Point2D.Float getGeoLocation() {
+        return geoLocation;
     }
 }

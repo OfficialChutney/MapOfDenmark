@@ -10,6 +10,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.scene.transform.Affine;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -132,10 +133,17 @@ public class UIController {
     @FXML
     private Text zoomText;
 
+    private Affine trans;
+
 //LeftPane UI
     @FXML
     public void initialize() {
         viaAddresses = new HashMap<>();
+        trans = new Affine();
+
+        mapCanvas.widthProperty().bind(mapCanvasPane.widthProperty());
+        mapCanvas.heightProperty().bind(mapCanvasPane.heightProperty());
+
     }
 
     public Button getFindRoute(){ return findRoute; }
@@ -313,5 +321,9 @@ public class UIController {
 
     public Text getUITitleScreen() {
         return UITitleScreen;
+    }
+
+    public Affine getTrans() {
+        return trans;
     }
 }

@@ -1,23 +1,36 @@
 package com.mapofdenmark.Controller;
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.View.Controllers.UIController;
 import com.mapofdenmark.View.MapView;
+import com.mapofdenmark.View.Pin;
+import com.mapofdenmark.View.SearchBar;
 import com.mapofdenmark.View.View;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
-import javafx.geometry.Point2D;
+import javafx.application.Platform;
+import javafx.scene.Cursor;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import java.awt.geom.Point2D;
+import java.util.Map;
 
+import static com.mapofdenmark.View.MapUtil.canvasToLatLon;
 
 public class Controller {
     private double lastX;
     private double lastY;
     private View view;
     private Model model;
+    private boolean placePins;
+
     // Hover information transitions
     private PauseTransition hoverTimer;
     private FadeTransition fadeIn;
@@ -34,17 +47,18 @@ public class Controller {
 
     private void initializeProgram(String name) {
         uiController = view.startMapApplication(name);
+        uiController.getUITitleScreen().setText("Map of " + name);
         initializePan();
         initializeZoom();
     }
 
     private void initializePan() {
-        view.getMapCanvas().setOnMousePressed(e -> {
+        uiController.getMapCanvas().setOnMousePressed(e -> {
             lastX = e.getX();
             lastY = e.getY();
         });
 
-        view.getMapCanvas().setOnMouseDragged(e -> {
+        uiController.getMapCanvas().setOnMouseDragged(e -> {
             double dx = e.getX() - lastX;
             double dy = e.getY() - lastY;
 
@@ -57,9 +71,9 @@ public class Controller {
     }
 
     private void initializeZoom() {
-        view.getMapCanvas().setOnScroll(e -> {
+        uiController.getMapCanvas().setOnScroll(e -> {
             double zoomFactor = (e.getDeltaY() > 0) ? 1.05 : 0.95;
-            Point2D sceneCoords = view.getMapCanvas().localToScene(e.getX(), e.getY());
+            javafx.geometry.Point2D sceneCoords = view.getMapCanvas().localToScene(e.getX(), e.getY());
             view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
         });
     }
@@ -125,12 +139,140 @@ public class Controller {
         });
     }
 
-    private void initializeHover() {
+    private void initializePins() {
+        uiController.getMapCanvas().setOnMouseClicked(e -> {
+            if (placePins) {
+                Point2D.Float geo = canvasToLatLon(e.getX(), e.getY(),mapBound,mapCanvas, trans);
+                model.addPin(new Pin(geo));
+            }
+        });
 
-        uiController.getMapCanvas().setOnMouseMoved(e -> handleHover(e.getX(), e.getY()));
+        //Pin Logic Start:
+        uiController.getHidePins().selectedProperty().addListener((obs, was, hide) -> {
+            view.setShowPins(!hide);
+        });
+        uiController.getDeletePins().setOnAction(e -> {
+            model.deletePins();
+        });
+        uiController.getDeleteLastPin().setOnAction(e -> {
+            model.deleteLastPin();
+        });
+        uiController.getPlacePins().selectedProperty().addListener((obs, was, place) -> {
+            placePins = place;
+            uiController.getMapCanvas().setCursor(place ? Cursor.CROSSHAIR : Cursor.DEFAULT);
+        });
+        // Pin Logic End:
     }
 
+    private void initializeSearchBar() {
+        // Route button click to trigger pathfinding
+        uiController.getFindRoute().setOnAction(e -> {
+            uiController.getShowDirectionsPane().fire();
+            findRoute();
+            ListView<String> directions = uiController.getStringListView();
+            String[] cutDirections = stringCutter(routeInfo(finalPath));
+            for (String cut : cutDirections) {
+                directions.getItems().add(cut);
+            }
+        });
 
+        uiController.getAddViaRoute().setOnAction(e -> {
+            Map.Entry<Integer, VBox> entry = uiController.createViaAddressBox();
+            if (entry != null) {
+                view.createViaAddress(entry);
+            }
+
+        });
+
+        uiController.getDeleteViaRoute().setOnAction(e -> {
+            int id = uiController.deleteViaAddress();
+
+            if (id != -1) {
+                view.removeViaAddress(id);
+            }
+
+        });
+
+        // Ensure only one transport mode is selected at a time
+    }
+
+    private void initializeHover() {
+        uiController.getMapCanvas().setOnMouseMoved(e -> {
+            view.handleHover(e.getX(), e.getY(), uiController.getHoverInfoLabel());
+        });
+    }
+
+    private void initializeUIPane() {
+        // Left pane hover to adjust opacity
+        uiController.getLeftPane().setOnMouseEntered(e -> uiController.getLeftPane().setOpacity(0.9));
+        uiController.getLeftPane().setOnMouseExited(e -> uiController.getLeftPane().setOpacity(0.5));
+
+        // Left pane hide button functionality
+        uiController.getHideLeftPane().selectedProperty().addListener((obs, was, isSelected) -> {
+            uiController.getLeftPane().setVisible(!isSelected);
+            uiController.getLeftPane().setManaged(!isSelected);
+        });
+
+        // Right pane hide button functionality
+        uiController.getShowDirectionsPane().setOnAction(e -> {
+            boolean nextVisible = !uiController.getDirectionsPane().isVisible();
+            uiController.getDirectionsPane().setVisible(nextVisible);
+            uiController.getDirectionsPane().setManaged(nextVisible);
+            if (nextVisible) uiController.getDirectionsPane().toFront();
+        });
+
+        // Skift tekst baseret på om pane’en er synlig
+        uiController.getShowDirectionsPane().textProperty().bind(
+                javafx.beans.binding.Bindings.when(uiController.getDirectionsPane().visibleProperty())
+                        .then("Skjul Højre Panel")
+                        .otherwise("Vis Højre Panel")
+        );
+    }
+
+    public void initializeCanvasListener() {
+        uiController.getMapCanvas().widthProperty().addListener(e -> redraw());
+        uiController.getMapCanvas().heightProperty().addListener(e -> redraw());
+    }
+
+    public void addEventToSearchBar(SearchBar searchBar) {
+        TextField searchField = searchBar.getSearchField();
+        ListView<Address> listView = searchBar.getListView();
+
+        searchField.textProperty().addListener((obs, oldText, newText) ->
+                model.updateSearchResults(searchBar, newText)
+        );
+
+        searchField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
+                // Vent til fokus‐ændringen er “fuldført”
+                Platform.runLater(() -> {
+                    if (!listView.isFocused()) {
+                        searchBar.hideList();
+                    }
+                });
+            }
+        });
+
+        listView.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
+            if (!isNowFocused) {
+                searchBar.hideList();
+            }
+        });
+
+        listView.setOnMouseClicked(event -> {
+            searchBar.handleSelection();
+            System.out.println("clicked");
+        });
+
+        listView.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                searchBar.handleSelection();
+            }
+        });
+
+        searchField.setPromptText(" 🔍 Search address...");
+        searchField.setStyle("-fx-prompt-text-fill: gray;");
+    }
 
 
 
@@ -161,4 +303,9 @@ public class Controller {
     public UIController getUiController(){
         return uiController;
     }
+
+    public void requestHoverRoadName(Point2D.Float queryPoint) {
+        model.requestHoverRoadName(queryPoint);
+    }
+
 }
