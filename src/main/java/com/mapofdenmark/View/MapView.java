@@ -16,6 +16,7 @@ import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -27,6 +28,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
@@ -46,10 +48,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.awt.geom.Point2D;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
@@ -104,6 +102,8 @@ public class MapView {
 
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
+
+    Stack<Road> finalPath;
 
     /**
      * Constructs a MapView linked to the specified model.
@@ -168,6 +168,7 @@ public class MapView {
             controller.getShowDirectionsPane().selectedProperty().addListener((obs, was, isSelected) -> {
                 controller.getDirectionsPane().setVisible(isSelected);
                 controller.getDirectionsPane().setManaged(isSelected);
+                controller.getDirectionsPane().setMouseTransparent(!isSelected);
             });
 
             // Right pane hide button dynamic text
@@ -213,6 +214,11 @@ public class MapView {
             controller.getFindRoute().setOnAction(e -> {
                 controller.getShowDirectionsPane().setSelected(true);
                 findRoute();
+                ListView<String> directions = controller.getStringListView();
+                String[] cutDirections = stringCutter(routeInfo(finalPath));
+                for (int i = 0; i < cutDirections.length; i++ ) {
+                    directions.getItems().add(cutDirections[i]);
+                }
             });
 
             // Ensure only one transport mode is selected at a time
@@ -698,13 +704,14 @@ public class MapView {
                 }
             }
             drawRoute(path);
-            System.out.println(routeInfo(path));
+            finalPath = path;
 
         } else {
             pathfinder = model.pathfind(addressFromTo, transportOption);
             System.out.println(pathfinder.pathTo());
             ;
             drawRoute(pathfinder.pathTo());
+            finalPath = pathfinder.pathTo();
         }
     }
 
@@ -827,6 +834,10 @@ public class MapView {
             dir = angleDegrees;
         }
         return sb.toString();
+    }
+
+    private String[] stringCutter(String input) {
+        return input.split("_");
     }
 }
 

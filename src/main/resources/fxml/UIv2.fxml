@@ -133,7 +133,7 @@
                               <Font name="System Bold" size="22.0" />
                            </font>
                         </Text>
-                                 <ListView fx:id="stringDirectionList" layoutY="44.0" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" />
+                                 <ListView fx:id="stringListView" layoutY="44.0" mouseTransparent="true" pickOnBounds="false" prefWidth="200.0" />
                      </children>
                   </Pane>
                </right>
