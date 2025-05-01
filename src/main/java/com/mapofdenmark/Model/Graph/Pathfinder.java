@@ -357,8 +357,8 @@ public class Pathfinder {
                 Arrays.copyOfRange(last.coords(), 0, lastIndex + 2)
         );
 
-        path.insertElementAt(newLast, 0);
-        path.push(newFirst);
+        path.insertElementAt(newFirst, 0);
+        path.push(newLast);
 
         return path;
     }
