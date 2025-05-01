@@ -49,6 +49,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.awt.geom.Point2D;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
@@ -529,8 +532,6 @@ public class MapView {
         redraw();
     }
 
-
-
     /**
      * Handles hover events to show the nearest road name after a delay.
      * @param x the cursor's x-coordinate on the canvas
@@ -611,11 +612,11 @@ public class MapView {
                 curLength += r.getLength();
             } else if (diff > 0) {
                 curLength += r.getLength();
-                sb.append(String.format("Turn left after %.1f km. ", curLength));
+                sb.append(String.format("Turn left after %.1f km._", curLength));
                 curLength = 0.0;
             } else {
                 curLength += r.getLength();
-                sb.append(String.format("Turn right after %.1f km. ", curLength));
+                sb.append(String.format("Turn right after %.1f km._", curLength));
                 curLength = 0.0;
             }
 
@@ -623,7 +624,6 @@ public class MapView {
 
             dir = angleDegrees;
         }
-
         return sb.toString();
     }
 
