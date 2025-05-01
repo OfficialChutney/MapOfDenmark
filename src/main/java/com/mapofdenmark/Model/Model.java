@@ -182,4 +182,12 @@ public class Model {
         return newAdd;
     }
 
+    private List<Road> flip (List<Road> roads) {
+        LinkedList<Road> flipped = new LinkedList<>();
+        for (Road r : roads) flipped.addFirst(r);
+        return flipped;
+    }
+
+
+
 }

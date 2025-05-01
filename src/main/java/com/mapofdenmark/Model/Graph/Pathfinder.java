@@ -30,6 +30,7 @@ public class Pathfinder {
     private volatile int meetingPoint = -1;
     private ExecutorService executor;
     private Address from, to;
+    private boolean firstPath;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -48,6 +49,8 @@ public class Pathfinder {
             }
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
+
+        this.firstPath = firstPath;
 
         from = addressFromTo[0];
         to = addressFromTo[addressFromTo.length - 1];
@@ -280,18 +283,15 @@ public class Pathfinder {
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
 
-
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
             path.add(e);
         }
 
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
-            reversePath.push(e);
+            reversePath.addFirst(e);
         }
 
-        while (!reversePath.isEmpty()) {
-            path.add(reversePath.pop());
-        }
+        while (!reversePath.isEmpty()) path.addFirst(reversePath.pop());
 
         Road first = path.getFirst();
         Road last = path.getLast();
