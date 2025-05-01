@@ -68,7 +68,8 @@ public class MapView {
 
     // Route planning
     private TransportOption transportOption;
-    private Stack<Road> route;
+    private List<Road> route;
+    private List<Road> finalPath;
 
     // Color management
     private final Random rand = new Random();
@@ -102,8 +103,6 @@ public class MapView {
 
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
-
-    Stack<Road> finalPath;
 
     /**
      * Constructs a MapView linked to the specified model.
@@ -719,12 +718,12 @@ public class MapView {
 
         if (addressFromTo.length > 2) {
             Address[][] newAdd = subAdd(addressFromTo);
-            Stack<Road> path = new Stack<>();
+            List<Road> path = new LinkedList<>();
 
             for (int i = 0; i < newAdd.length; i++) {
                 pathfinder = model.pathfind(newAdd[i], transportOption);
                 for (Road r : pathfinder.pathTo()) {
-                    path.push(r);
+                    path.add(r);
                 }
             }
             drawRoute(path);
@@ -755,7 +754,7 @@ public class MapView {
      *
      * @param iterator the sequence of Road segments representing the route
      */
-    public void drawRoute(Stack<Road> iterator) {
+    public void drawRoute(List<Road> iterator) {
         route = iterator;
         if (route == null) System.out.println("No route found");
         redraw();
@@ -804,7 +803,7 @@ public class MapView {
         return newAdd;
     }
 
-    public String routeInfo(Stack<Road> iterator) {
+    public String routeInfo(List<Road> iterator) {
         Stack<Road> path = new Stack<>();
         StringBuilder sb = new StringBuilder();
         boolean first = true;

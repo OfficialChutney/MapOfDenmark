@@ -12,6 +12,7 @@ import com.sun.jdi.connect.Transport;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -273,35 +274,29 @@ public class Pathfinder {
      * as an iterable of edges, and {@code null} if no such path
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
-    public Stack<Road> pathTo() {
+    public List<Road> pathTo() {
         if (meetingPoint == -1) return null;
 
-        Stack<Road> path = new Stack<>();
+        List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
 
 
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
-            path.push(e);
+            path.add(e);
         }
 
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
             reversePath.push(e);
         }
 
-        Stack<Road> correctedPath = new Stack<>();
         while (!reversePath.isEmpty()) {
-            correctedPath.push(reversePath.pop());
+            path.add(reversePath.pop());
         }
 
-        while (!correctedPath.isEmpty()) {
-            path.insertElementAt(correctedPath.pop(),0);
-        }
-
-        Road first = path.firstElement();
-        Road last = path.peek();
-
+        Road first = path.getFirst();
+        Road last = path.getLast();
         path.removeFirst();
-        if (!path.isEmpty()) path.pop();
+        path.removeLast();
 
         Point2D.Float bestFirstNode = null;
         double bestFirstDist = Double.POSITIVE_INFINITY;
@@ -357,8 +352,8 @@ public class Pathfinder {
                 Arrays.copyOfRange(last.coords(), 0, lastIndex + 2)
         );
 
-        path.insertElementAt(newFirst, 0);
-        path.push(newLast);
+        path.addFirst(newFirst);
+        path.add(newLast);
 
         return path;
     }
