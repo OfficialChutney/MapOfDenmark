@@ -103,6 +103,7 @@ public class MapView {
     private long lastFpsCheckTime = System.nanoTime();
     private int frameCounter = 0;
     private int fps = 0;
+    private Label fpsLabel;
 
     // color choice
     private boolean color_epilepsy = false, color_grayscale = false, color_darkmode = false;
@@ -403,7 +404,7 @@ public class MapView {
 
                 double t = (double) i / Math.max(total - 1, 1);
                 double hue = 120 * t;
-                Color color = Color.hsb(hue, 0.5, 1);
+                Color color = Color.hsb(hue + 120, 0.5, 1);
 
                 gc.setStroke(color);
                 double scaleFactor = 1 / Math.sqrt(trans.determinant());
@@ -443,9 +444,13 @@ public class MapView {
             }
 
         }
-        for (Pin pin : routePinList) {
-            if(routePinList.isEmpty()) continue;
-            pin.drawPin();
+
+        for(int i = 0; i < routePinList.size(); i++){
+            if (i + 1 == routePinList.size()){
+                routePinList.get(i).drawFlag();
+            } else{
+                routePinList.get(i).drawPin();
+            }
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
@@ -714,10 +719,10 @@ public class MapView {
 
     private void placeRoutePins(Address from, Address to) {
         Point2D.Float startPoint = new Point2D.Float((float) from.getX(), (float) from.getY());
-        routePinList.add(new Pin(Color.GREEN, startPoint, gc, this));
+        routePinList.add(new Pin(Color.hsb(240, 0.5, 1), startPoint, gc, this));
 
         Point2D.Float endPoint = new Point2D.Float((float) to.getX(), (float) to.getY());
-        routePinList.add(new Pin(Color.RED, endPoint, gc, this));
+        routePinList.add(new Pin(Color.hsb(120, 0.5, 1), endPoint, gc, this));
     }
 
     private void clearRoutePins() {
@@ -850,7 +855,6 @@ public class MapView {
                     realFps = renderedFrames;
                     renderedFrames = 0;
                     lastFpsTime = now;
-                    System.out.println("Real FPS: " + realFps);
                 }
             }
         };
@@ -858,11 +862,19 @@ public class MapView {
     }
 
     private void drawFps(){
-        Label fpsLabel = new Label("FPS: " + realFps);
-        fpsLabel.setTextFill(Color.BLACK);
-        fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-        if(showFPS) controller.getMapCanvasPane().getChildren().add(fpsLabel);
-        else {
+        if (fpsLabel == null) {
+            fpsLabel = new Label();
+            fpsLabel.setTextFill(Color.BLACK);
+            fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
+            fpsLabel.setLayoutX(10);
+            fpsLabel.setLayoutY(10);
+        }
+
+        fpsLabel.setText("FPS: " + realFps);
+
+        if (showFPS && !controller.getMapCanvasPane().getChildren().contains(fpsLabel)) {
+            controller.getMapCanvasPane().getChildren().add(fpsLabel);
+        } else if (!showFPS) {
             controller.getMapCanvasPane().getChildren().remove(fpsLabel);
         }
     }
