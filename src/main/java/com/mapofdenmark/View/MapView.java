@@ -757,16 +757,16 @@ public class MapView {
             List<Road> path = new LinkedList<>();
 
             for (int i = 0; i < newAdd.length; i++) {
-                pathfinder = model.pathfind(newAdd[i], transportOption);
-                for (Road r : pathfinder.pathTo()) {
-                    path.add(r);
+                pathfinder = model.pathfind(newAdd[i], transportOption, i == 0);
+                for (int j = pathfinder.pathTo().size(); j > 0; j--) {
+                    path.add(pathfinder.pathTo().get(j - 1));
                 }
             }
             drawRoute(path);
             finalPath = path;
 
         } else {
-            pathfinder = model.pathfind(addressFromTo, transportOption);
+            pathfinder = model.pathfind(addressFromTo, transportOption, true);
 
             drawRoute(pathfinder.pathTo());
             finalPath = pathfinder.pathTo();

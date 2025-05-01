@@ -93,6 +93,7 @@ public class SearchBar {
         listView.getItems().clear();
 
         if (input.length() < 3) {
+            selectedAddress = null;
             // Do not suggest for short input
             hideList();
             return;
