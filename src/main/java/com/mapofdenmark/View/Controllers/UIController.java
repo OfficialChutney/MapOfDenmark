@@ -82,7 +82,7 @@ public class UIController {
     private CheckMenuItem randomColor;
 
     @FXML
-    private CheckMenuItem showDirectionsPane;
+    private MenuItem showDirectionsPane;
 
     @FXML
     private VBox toAddressBox;
@@ -214,7 +214,7 @@ public class UIController {
         return hideLeftPane;
     }
 
-    public CheckMenuItem getShowDirectionsPane() {
+    public MenuItem getShowDirectionsPane() {
         return showDirectionsPane;
     }
 
