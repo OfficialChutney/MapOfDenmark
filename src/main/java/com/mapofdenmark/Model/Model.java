@@ -1,6 +1,5 @@
 package com.mapofdenmark.Model;
 
-import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
@@ -21,6 +20,7 @@ import java.awt.geom.Point2D;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedList;
 import java.util.List;
 
 
@@ -36,6 +36,7 @@ public class Model {
     private String filename;
     private final List<Pin> pinList = new ArrayList<>();
     private final List<Pin> routePinList = new ArrayList<>();
+    private List<Road> route = null;
 
     public Model(View view) {
         this.view = view;
@@ -62,53 +63,36 @@ public class Model {
         });
     }
 
-    public Bound getMapBound() {
-        return mapBound;
-    }
-
     public EnumMap<ElementTypes, KDTree<Way>> getWayMap() {
         return wayMap;
-    }
-
-    public InvertedIndexWithTST getAddressMap() {
-        return addressMap;
     }
 
     public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
         return new Pathfinder(graph, addressFromTo, transportOption);
     }
 
-    public String getNearestRoadName(Point2D.Float queryPoint) {
-        return graph.getNearestRoadName(queryPoint);
-    }
-
     public String getFilename() {
         String nameWithExtension = Paths.get(filename).getFileName().toString();
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
-
-    public EnumMap<ElementTypes, KDTree<Place>> getPlaceMap() {
-        return placeMap;
-    }
-
     public void requestHoverRoadName(Point2D.Float queryPoint) {
         view.setHoverRoadName(graph.getNearestRoadName(queryPoint));
     }
 
     public void addPin(Pin pin) {
         pinList.add(pin);
-        redraw();
+        requestRedraw();
     }
 
     public void deletePins() {
         pinList.clear();
-        redraw();
+        requestRedraw();
     }
 
     public void deleteLastPin() {
         if (!pinList.isEmpty()) {
             pinList.remove(pinList.size() - 1);
-            redraw();
+            requestRedraw();
         }
     }
 
@@ -132,6 +116,70 @@ public class Model {
      */
     public String removeCommas(String input) {
         return (input == null) ? null : input.replace(",", "");
+    }
+
+    public void requestRedraw() {
+        view.redraw(wayMap, placeMap, pinList, routePinList, route);
+    }
+
+    /**
+     * Finds and draws a route between two addresses. Defaults to CAR if none selected.
+     */
+    public void findRoute(TransportOption transportOption, Address[] addressFromTo) {
+        System.out.println("Finding route ...");
+        if (addressFromTo[0] == null || addressFromTo[1] == null) return;
+
+        clearRoutePins();
+        placeRoutePins(addressFromTo);
+
+
+        if (transportOption == null) {
+            transportOption = TransportOption.CAR;
+        }
+
+        Pathfinder pathfinder;
+
+        if (addressFromTo.length > 2) {
+            Address[][] newAdd = subAdd(addressFromTo);
+            List<Road> path = new LinkedList<>();
+
+            for (int i = 0; i < newAdd.length; i++) {
+                pathfinder = pathfind(newAdd[i], transportOption);
+                for (Road r : pathfinder.pathTo()) {
+                    path.add(r);
+                }
+            }
+            route = path;
+            view.setDirectionsPane(route);
+            requestRedraw();
+        } else {
+            pathfinder = pathfind(addressFromTo, transportOption);
+            route = pathfinder.pathTo();
+            view.setDirectionsPane(route);
+            requestRedraw();
+        }
+    }
+
+    private void clearRoutePins() {
+        routePinList.clear();
+    }
+
+    private void placeRoutePins(Address[] addresses) {
+        for(Address address : addresses){
+            Point2D.Float startPoint = new Point2D.Float((float) address.getX(), (float) address.getY());
+            routePinList.add(new Pin(startPoint, Color.hsb(240, 0.5, 1)));
+        }
+    }
+
+    private Address[][] subAdd(Address[] addresses) {
+        Address[][] newAdd = new Address[addresses.length - 1][2];
+
+        for (int i = 0; i < addresses.length - 1; i++) {
+            newAdd[i][0] = addresses[i];
+            newAdd[i][1] = addresses[i + 1];
+        }
+
+        return newAdd;
     }
 
 }

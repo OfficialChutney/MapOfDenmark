@@ -46,10 +46,19 @@ public class Controller {
 
 
     private void initializeProgram(String name) {
-        uiController = view.startMapApplication(name);
-        uiController.getUITitleScreen().setText("Map of " + name);
+        view.startMapApplication(name);
         initializePan();
         initializeZoom();
+        initializeDebugMode();
+        initializeCanvasListener();
+        initializeHover();
+        initializePan();
+        initializeColorModes();
+        initializePins();
+        initializeUIPane();
+        initializeFindRouteButton();
+        initializePathChoiceButtons();
+        model.requestRedraw();
     }
 
     private void initializePan() {
@@ -64,6 +73,7 @@ public class Controller {
 
             if (e.isPrimaryButtonDown()) {
                 view.pan(dx, dy);
+                model.requestRedraw();
             }
             lastX = e.getX();
             lastY = e.getY();
@@ -75,21 +85,22 @@ public class Controller {
             double zoomFactor = (e.getDeltaY() > 0) ? 1.05 : 0.95;
             javafx.geometry.Point2D sceneCoords = view.getMapCanvas().localToScene(e.getX(), e.getY());
             view.zoom(zoomFactor, sceneCoords.getX(), sceneCoords.getY());
+            model.requestRedraw();
         });
     }
 
     private void initializeDebugMode() {
         uiController.getDebugViewMargin().selectedProperty().addListener((obs, was, isNow) -> {
             view.setDebugPadding(isNow);
-            redraw();
+            model.requestRedraw();
         });
         uiController.getDebugFullGeometry().selectedProperty().addListener((obs, was, isNow) -> {
             view.setDebugDecimation(isNow);
-            redraw();
+            model.requestRedraw();
         });
         uiController.getShowFPS().selectedProperty().addListener((obs, was, isNow) -> {
             view.setShowFPS(isNow);
-            redraw();
+            model.requestRedraw();
         });
     }
 
@@ -125,24 +136,24 @@ public class Controller {
         //Color Listeners Start:
         uiController.getRandomColor().selectedProperty().addListener((obs, was, place) -> {
             view.setEpilepsyMode(place);
-            redraw();
+            model.requestRedraw();
         });
 
         uiController.getGrayScale().selectedProperty().addListener((obs, was, place) -> {
             view.setColorGrayMode(place);
-            redraw();
+            model.requestRedraw();
         });
 
         uiController.getDarkMode().selectedProperty().addListener((obs, was, place) -> {
             view.setColorDarkMode(place);
-            redraw();
+            model.requestRedraw();
         });
     }
 
     private void initializePins() {
         uiController.getMapCanvas().setOnMouseClicked(e -> {
             if (placePins) {
-                Point2D.Float geo = canvasToLatLon(e.getX(), e.getY(),mapBound,mapCanvas, trans);
+                Point2D.Float geo = canvasToLatLon(e.getX(), e.getY(),view.getMapBound(), uiController.getMapCanvas(), uiController.getTrans());
                 model.addPin(new Pin(geo));
             }
         });
@@ -164,16 +175,10 @@ public class Controller {
         // Pin Logic End:
     }
 
-    private void initializeSearchBar() {
+    private void initializeFindRouteButton() {
         // Route button click to trigger pathfinding
         uiController.getFindRoute().setOnAction(e -> {
-            uiController.getShowDirectionsPane().fire();
-            findRoute();
-            ListView<String> directions = uiController.getStringListView();
-            String[] cutDirections = stringCutter(routeInfo(finalPath));
-            for (String cut : cutDirections) {
-                directions.getItems().add(cut);
-            }
+            model.findRoute(transportOption, view.getSelectedAddresses());
         });
 
         uiController.getAddViaRoute().setOnAction(e -> {
@@ -230,8 +235,8 @@ public class Controller {
     }
 
     public void initializeCanvasListener() {
-        uiController.getMapCanvas().widthProperty().addListener(e -> redraw());
-        uiController.getMapCanvas().heightProperty().addListener(e -> redraw());
+        uiController.getMapCanvas().widthProperty().addListener(e -> model.requestRedraw());
+        uiController.getMapCanvas().heightProperty().addListener(e -> model.requestRedraw());
     }
 
     public void addEventToSearchBar(SearchBar searchBar) {
@@ -306,6 +311,14 @@ public class Controller {
 
     public void requestHoverRoadName(Point2D.Float queryPoint) {
         model.requestHoverRoadName(queryPoint);
+    }
+
+    public void requestRedraw() {
+        model.requestRedraw();
+    }
+
+    public void setUiController(UIController controller) {
+        this.uiController = controller;
     }
 
 }

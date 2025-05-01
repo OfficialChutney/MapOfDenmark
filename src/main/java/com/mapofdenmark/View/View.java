@@ -1,15 +1,24 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Place;
+import com.mapofdenmark.Model.Parsing.Way;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import com.mapofdenmark.View.Controllers.UIController;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.layout.VBox;
 import javafx.scene.transform.Affine;
 
 import java.awt.geom.Point2D;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public class View {
@@ -46,13 +55,13 @@ public class View {
         controller.parsingDone(name);
     }
 
-    public UIController startMapApplication(String name) {
+    public void startMapApplication(String name) {
         this.mapView = new MapView(mapBound, this);
-        UIController uiController = mapView.initialize(name);
+        UIController uiController = mapView.initialize();
+        controller.setUiController(uiController);
         mapView.setMapCanvas(uiController.getMapCanvas());
         mapView.setTrans(uiController.getTrans());
-        mapView.start();
-        return uiController;
+        mapView.start(name);
     }
 
     public void pan(double dx, double dy) {
@@ -60,7 +69,7 @@ public class View {
     }
 
     public Canvas getMapCanvas() {
-        return mapView.getMapCanvas();
+        return getUIController().getMapCanvas();
     }
 
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
@@ -139,4 +148,21 @@ public class View {
         controller.addEventToSearchBar(searchBar);
     }
 
-}
+    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route) {
+        mapView.redraw(wayMap, placeMap, pinList, routePinList, route);
+    }
+
+    public Address[] getSelectedAddresses() {
+        return mapView.getSelectedAddresses();
+    }
+
+    public void setDirectionsPane(List<Road> route) {
+        mapView.setDirectionsPane(route);
+    }
+
+    public void requestRedraw() {
+        controller.requestRedraw();
+    }
+
+
+    }

@@ -62,20 +62,13 @@ public class MapView {
     private UI ui;
     private View view;
     private Canvas mapCanvas;
-    private UIController uiController;
 
     // Zoom settings
     private double initialZoomLevel;
     private double totalZoomFactor = 1.0;
     private int nodeDecimationInterval = 20;
 
-    // Route planning
-    private TransportOption transportOption;
-    private List<Road> route;
-    private List<Road> finalPath;
-
     // Color management
-    private final Random rand = new Random();
     private Color waterColor = Color.TRANSPARENT;
 
     // Pins
@@ -108,8 +101,6 @@ public class MapView {
         this.view = view;
         this.mapBound = mapBound;
         this.stage = new Stage();
-        this.transportOption = null;
-        uiController = view.getUiController();
     }
 
     // MapDiagonal used for dynamically scaling City Names:
@@ -122,18 +113,13 @@ public class MapView {
     /**
      * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
      */
-    public UIController initialize(String name) {
+    public UIController initialize() {
         try {
             ScreenShot.screenShot(this,stage, view.getFileName());
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
-            name = name.split(" ")[0];
-            name = name.split("-")[0];
-
-            name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
-
             stage.setScene(new Scene(root));
-            stage.setTitle("Map of "+name);
+
 
             stage.setOnCloseRequest((WindowEvent event) -> {
 
@@ -157,15 +143,6 @@ public class MapView {
                 }
             });
 
-
-            //Color Logic End:
-
-            // Canvas click events for pin placement
-
-            //Debugging:
-
-            // Color Listerners End:
-
             //application icon
             stage.getIcons().add(new Image(getClass().getResource("/img/glorp_app_icon.png").toExternalForm()));
             return fxmlLoader.getController();
@@ -178,14 +155,11 @@ public class MapView {
     /**
      * Sets up the graphics context, binds canvas size listeners, and performs initial draw.
      */
-    public void setUpApplication() {
+    public void setUpApplication(String name) {
         gc = mapCanvas.getGraphicsContext2D();
         ui = new UI(view.getUIController(), this);
-
-
-
-        //redraw on resize
-        //draw once
+        setupHoverFade();
+        setupName(name);
         gc.setFill(waterColor);
     }
 
@@ -208,9 +182,9 @@ public class MapView {
     /**
      * Displays the view by initializing zoom level and showing the stage.
      */
-    public void start() {
+    public void start(String name) {
         initializeZoomLevel(mapBound);
-        setUpApplication();
+        setUpApplication(name);
         mapDiagonal = getMapDiagonal();
         System.out.println("Map Diagonal: " + mapDiagonal);
         stage.show();
@@ -232,7 +206,7 @@ public class MapView {
     /**
      * Redraws the map, including all map layers, route, and pins.
      */
-    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList) {
+    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route) {
         if (mapCanvas.getWidth() <= 0 || mapCanvas.getHeight() <= 0) return;
         gc.setTransform(new Affine());
         gc.setFill(chooseColorEffect(waterColor));
@@ -314,7 +288,7 @@ public class MapView {
             if (i + 1 == routePinList.size()) {
                 routePinList.get(i).drawFlag(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
             } else {
-                routePinList.get(i).drawPin(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(), totalZoomFactor);
+                routePinList.get(i).drawPin(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
             }
         }
 
@@ -341,7 +315,6 @@ public class MapView {
      */
     public void pan(double dx, double dy) {
         trans.prependTranslation(dx, dy);
-        redraw();
     }
 
     /**
@@ -363,7 +336,6 @@ public class MapView {
             trans.prependTranslation(-pivot.getX(), -pivot.getY());
             trans.prependScale(zoomFactor, zoomFactor);
             trans.prependTranslation(pivot.getX(), pivot.getY());
-            redraw();
         } catch (NonInvertibleTransformException e) {
             System.err.println("Zoom failed: " + e.getMessage());
         }
@@ -530,6 +502,16 @@ public class MapView {
         return sb.toString();
     }
 
+    public void setDirectionsPane(List<Road> route) {
+        ListView<String> directions = view.getUIController().getStringListView();
+        String[] cutDirections = stringCutter(routeInfo(route));
+        for (String cut : cutDirections) {
+            directions.getItems().add(cut);
+        }
+    }
+
+
+
     private String[] stringCutter(String input) {
         return input.split("_");
     }
@@ -656,6 +638,14 @@ public class MapView {
 
     public void addEventToSearchBar(SearchBar bar) {
         view.addEventToSearchBar(bar);
+    }
+
+    public Address[] getSelectedAddresses() {
+        return ui.getAddresses();
+    }
+
+    public void requestRedraw() {
+        view.requestRedraw();
     }
 
 }

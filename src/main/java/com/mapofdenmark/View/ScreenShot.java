@@ -20,7 +20,7 @@ public class ScreenShot {
     public static void screenShot(MapView mapView, Stage stage, String fileName) {
         stage.setOnShown(evt -> {
             mapView.setWaterColor(Color.TRANSPARENT);
-            mapView.redraw();
+            mapView.requestRedraw();
             Canvas c = mapView.getMapCanvas();
             double size = Math.min(c.getWidth(), c.getHeight());
             double x = (c.getWidth() - size) / 2;

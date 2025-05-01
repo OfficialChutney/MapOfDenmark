@@ -27,6 +27,12 @@ public class Pin {
         System.out.println(location);
     }
 
+    public Pin(Point2D.Float location, Color color) {
+        this.pinColor = color;
+        this.geoLocation = location;
+        System.out.println(location);
+    }
+
     /**
      * Draws the pin on the map, scaling its size based on the current zoom level.
      */
