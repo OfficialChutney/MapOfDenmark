@@ -14,7 +14,6 @@ public class View {
         this.controller = controller;
         this.launcher = new Launcher(this);
         this.loader = new Loader();
-        this.mapView = new MapView(controller.getModel());
     }
 
     public void startLauncher() {
@@ -34,7 +33,8 @@ public class View {
         loader.stop();
     }
 
-    public MapView startMapApplication() {
+    public MapView startMapApplication(String name) {
+        this.mapView = new MapView(controller.getModel(), name);
         mapView.start();
         return mapView;
     }

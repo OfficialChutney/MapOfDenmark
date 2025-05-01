@@ -13,6 +13,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.sql.SQLOutput;
 
 public class LauncherController {
 
@@ -62,6 +63,11 @@ public class LauncherController {
         } else {
             file = fileToLoad.getAbsolutePath();
         }
+
+        if(file.contains("null")) {
+            return;
+        }
+
         launcher.fileChoosen(file);
     }
 

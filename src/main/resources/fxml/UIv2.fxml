@@ -58,7 +58,7 @@
                     <left>
                         <Pane fx:id="leftPane" opacity="0.5" prefWidth="200.0" style="-fx-background-color: #dfe6e9;" BorderPane.alignment="CENTER">
                             <children>
-                                <Text layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.0">
+                                <Text fx:id="UITitleScreen" layoutX="-3.0" layoutY="38.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Map Of Denmark" textAlignment="CENTER" wrappingWidth="206.0">
                                     <font>
                                         <Font name="System Bold" size="22.0" />
                                     </font>

@@ -1,5 +1,6 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
@@ -26,6 +27,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.*;
+import javafx.scene.control.ListView;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.VBox;
@@ -33,6 +36,7 @@ import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
+import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import java.util.*;
 import javax.imageio.ImageIO;
@@ -110,14 +114,15 @@ public class MapView {
      *
      * @param model the data model containing map bounds and pathfinding logic
      */
-    public MapView(Model model) {
+    public MapView(Model model, String name) {
         this.model = model;
         this.stage = new Stage();
         this.transportOption = null;
 
-        initialize();
+        initialize(name);
         screenShot();
     }
+
     // MapDiagonal used for dynamically scaling City Names:
     public double getMapDiagonal() {
         Point2D.Float leftTop = new Point2D.Float(model.getMapBound().getMinLon(), model.getMapBound().getMaxLat());
@@ -130,13 +135,44 @@ public class MapView {
     /**
      * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
      */
-    public void initialize() {
+    public void initialize(String name) {
         try {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             controller = fxmlLoader.getController();
+            name = name.split(" ")[0];
+            name = name.split("-")[0];
+
+            name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+
+            controller.getUITitleScreen().setText("Map of " + name);
             stage.setScene(new Scene(root));
-            stage.setTitle("Map of Denmark");
+            stage.setTitle("Map of "+name);
+
+            stage.setOnCloseRequest((WindowEvent event) -> {
+                // Create confirmation alert
+
+                if (!Controller.isObjectFileDone()) {
+
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Object file not created");
+                    alert.setHeaderText("The object file is still being generated");
+                    alert.setContentText("If you close the program, the object file may be corrupt");
+
+                    // Custom buttons
+                    ButtonType buttonYes = new ButtonType("Exit");
+                    ButtonType buttonNo = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+                    alert.getButtonTypes().setAll(buttonYes, buttonNo);
+
+                    // Show and wait for response
+                    alert.showAndWait().ifPresent(response -> {
+                        if (response == buttonNo) {
+                            event.consume();
+                        }
+                    });
+                }
+            });
 
             //Color Logic Start:
             randomColorBoolean.bind(controller.getRandomColor().selectedProperty());
@@ -224,7 +260,7 @@ public class MapView {
 
             controller.getAddViaRoute().setOnAction(e -> {
                 Map.Entry<Integer, VBox> entry = controller.createViaAddressBox();
-                if(entry != null) {
+                if (entry != null) {
                     createViaAddress(entry);
                 }
 
@@ -233,7 +269,7 @@ public class MapView {
             controller.getDeleteViaRoute().setOnAction(e -> {
                 int id = controller.deleteViaAddress();
 
-                if(id != -1) {
+                if (id != -1) {
                     removeViaAddress(id);
                 }
 
@@ -466,10 +502,10 @@ public class MapView {
 
         }
 
-        for(int i = 0; i < routePinList.size(); i++){
-            if (i + 1 == routePinList.size()){
+        for (int i = 0; i < routePinList.size(); i++) {
+            if (i + 1 == routePinList.size()) {
                 routePinList.get(i).drawFlag();
-            } else{
+            } else {
                 routePinList.get(i).drawPin();
             }
         }
@@ -863,6 +899,7 @@ public class MapView {
     private String[] stringCutter(String input) {
         return input.split("_");
     }
+
     private AnimationTimer fpsTimer;
     private long lastFpsTime = 0;
     private int renderedFrames = 0;
@@ -885,7 +922,7 @@ public class MapView {
         fpsTimer.start();
     }
 
-    private void drawFps(){
+    private void drawFps() {
         if (fpsLabel == null) {
             fpsLabel = new Label();
             fpsLabel.setTextFill(Color.BLACK);
@@ -909,8 +946,6 @@ public class MapView {
     }
 
     public void removeViaAddress(int id) {
-        ui.removeViaAddress(id) ;
+        ui.removeViaAddress(id);
     }
 }
-
-

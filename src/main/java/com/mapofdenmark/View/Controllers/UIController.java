@@ -19,6 +19,9 @@ public class UIController {
     private Map<Integer, VBox> viaAddresses;
 
     @FXML
+    private Text UITitleScreen;
+
+    @FXML
     private VBox addresses;
 
     @FXML
@@ -306,5 +309,9 @@ public class UIController {
 
     public Button getDeleteViaRoute() {
         return deleteViaRoute;
+    }
+
+    public Text getUITitleScreen() {
+        return UITitleScreen;
     }
 }

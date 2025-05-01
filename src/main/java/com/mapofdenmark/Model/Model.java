@@ -49,7 +49,7 @@ public class Model {
             placeMap = contentWrapper.getPlaceMap();
             StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
             StringDictionary.setAlphabet(contentWrapper.getAlphabet());
-            controller.parsingDone();
+            controller.parsingDone(getFilename());
         });
     }
 

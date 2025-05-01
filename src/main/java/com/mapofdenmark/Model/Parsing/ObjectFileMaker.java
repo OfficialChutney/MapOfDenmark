@@ -1,5 +1,7 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Controller.Controller;
+
 import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -47,7 +49,8 @@ public class ObjectFileMaker extends Thread {
             ObjectOutputStream oos = new ObjectOutputStream(bos);
             oos.writeObject(contentWrapper);
             oos.close();
-            System.out.println("Done making OBJ FILE");
+            System.out.println("Object file done");
+            Controller.setObjectFileDone(true);
         } catch(IOException e) {
             e.printStackTrace();
         }

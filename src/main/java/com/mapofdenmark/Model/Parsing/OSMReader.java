@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.View.Controllers.LoadingController;
 import org.xml.sax.SAXException;
@@ -81,6 +82,7 @@ public class OSMReader extends Thread {
         lc.updateInfoText("Loading object file...", true);
         ObjectInputStream oos = new ObjectInputStream(progressStream);
         parsingDone((ContentWrapper) oos.readObject());
+        Controller.setObjectFileDone(true);
     }
 
     /**

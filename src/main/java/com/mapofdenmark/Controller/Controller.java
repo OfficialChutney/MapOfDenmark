@@ -11,6 +11,7 @@ public class Controller {
     private double lastY;
     private View View;
     private Model model;
+    private static boolean objectFileDone = false;
 
     public Controller() {
         model = new Model(this);
@@ -18,8 +19,8 @@ public class Controller {
     }
 
 
-    private void initializeProgram() {
-        MapView mapview = View.startMapApplication();
+    private void initializeProgram(String name) {
+        MapView mapview = View.startMapApplication(name);
         initializePan(mapview);
         initializeZoom(mapview);
 
@@ -55,9 +56,9 @@ public class Controller {
         model.startParsing(View.startLoader(), file);
     }
 
-    public void parsingDone() {
+    public void parsingDone(String name) {
         View.stopLoader();
-        initializeProgram();
+        initializeProgram(name);
     }
 
     public void start() {
@@ -66,5 +67,13 @@ public class Controller {
 
     public Model getModel() {
         return model;
+    }
+
+    public static boolean isObjectFileDone() {
+        return objectFileDone;
+    }
+
+    public static void setObjectFileDone(boolean objectFileDone) {
+        Controller.objectFileDone = objectFileDone;
     }
 }
