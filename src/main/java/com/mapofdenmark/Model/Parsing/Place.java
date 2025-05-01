@@ -2,7 +2,9 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
@@ -19,11 +21,27 @@ public class Place extends Node implements KDItem, Serializable {
 
     private byte[] placeName;
     private ElementTypes placeType;
+    private WritableImage image;
+    private double imageWidth;
+    private double imageHeight;
 
     public Place(Node n, String name, ElementTypes placeType) {
         super(n.getID(), n.x, n.y);
         placeName = StringDictionary.getByteChar(name);
         this.placeType = placeType;
+    }
+
+    public void initializeImage(String name) {
+        Text text = new Text(name);
+        text.setFont(new Font("Arial", 24));
+        text.setFill(Color.BLACK);
+        text.setStrokeWidth(0);
+        text.setSmooth(true);
+        SnapshotParameters params = new SnapshotParameters();
+        params.setFill(Color.TRANSPARENT); // transparent background
+        image = text.snapshot(params, null);
+        imageHeight = text.getLayoutBounds().getHeight();
+        imageWidth = text.getLayoutBounds().getWidth();
     }
 
     @Override
@@ -83,12 +101,15 @@ public class Place extends Node implements KDItem, Serializable {
     }
 
     public void draw(Point2D.Float placePoint, GraphicsContext gc, ElementTypes elementType, double factor, double mapDiagonal) {
-        // Opacity control based on zoom & scale
-        double opacity = Math.min(1, Math.max(factor * Math.log(mapDiagonal) * 60, 0));
-        gc.setStroke(Color.web("#3f4247", opacity));
-        gc.setFill(Color.web("#3f4247", opacity));
+        if (image == null) {
+            initializeImage(getName());
+        }
 
-        // Base label size by place type
+        // Opacity control based on zoom & scale
+        double opacity = Math.min(1, Math.max(factor * Math.log(mapDiagonal) * 100, 0));
+        gc.setGlobalAlpha(opacity);
+
+        // Base label size by place type (same as original logic)
         int baseSizeMeters = switch (elementType) {
             case PLACE_CITY -> 30;
             case PLACE_TOWN -> 20;
@@ -97,25 +118,21 @@ public class Place extends Node implements KDItem, Serializable {
             default -> throw new RuntimeException("Trying to draw place. Elementtype not a PLACE. Type: " + elementType);
         };
 
+        // Adjusted height in pixels for the given zoom
+        double targetHeight = (baseSizeMeters * factor * 3) / Math.log(mapDiagonal * 2);
 
-        double adjustedPixelSize = (baseSizeMeters * factor * 3) / Math.log(mapDiagonal*2);
+        // Calculate scaling factor from original rendered image size
+        double scale = targetHeight / imageHeight;
 
-
-
-
-
-
-        Font font = new Font("Monospaced", adjustedPixelSize);
-        gc.setFont(font);
-
-        String name = getName();
-        Text text = new Text(name);
-        text.setFont(font);
-        double textWidth = text.getLayoutBounds().getWidth();
-        double textHeight = text.getLayoutBounds().getHeight();
-
-        gc.fillText(name, placePoint.x - textWidth / 2, placePoint.y + textHeight / 4);
+        // Center and scale draw
+        gc.save();
+        gc.translate(placePoint.x, placePoint.y);
+        gc.scale(scale, scale);
+        gc.drawImage(image, -imageWidth / 2, imageHeight / 4);
+        gc.restore();
+        gc.setGlobalAlpha(1.0); // Reset alpha
     }
+
 
 
 }
