@@ -75,6 +75,10 @@ public class Pin extends Point2D.Float {
         gc.setLineWidth(lineWidth);
         gc.strokeLine(x, y, x, y - stemHeight);
     }
+
+    /**
+     * Draws the flag on the map, scaling its size based on the current zoom level.
+     */
     public void drawFlag(GraphicsContext gc, Point2D.Float base, double zoomFactor) {
         float x = base.x;
         float y = base.y;

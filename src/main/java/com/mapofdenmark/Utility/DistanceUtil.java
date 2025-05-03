@@ -199,19 +199,6 @@ public class DistanceUtil {
         return distance(way.getNodes());
     }
 
-    /**
-     * Tests whether a point lies inside (or on) an axis-aligned bounding box.
-     *
-     * @param point the query point
-     * @param bound the bounding box
-     * @return true if point.x in [minLon,maxLon] and point.y in [minLat,maxLat]
-     */
-    public static boolean pointInsideBox(Point2D.Float point, Bound bound) {
-        return !(point.x > bound.getMaxLon()
-                || point.x < bound.getMinLon()
-                || point.y > bound.getMaxLat()
-                || point.y < bound.getMinLat());
-    }
 
     /**
      * Computes intersection point of two line segments, or null if they do not intersect.
@@ -271,6 +258,22 @@ public class DistanceUtil {
                 && bound1.getMaxLon() <= bound2.getMaxLon()
                 && bound1.getMinLat() >= bound2.getMinLat()
                 && bound1.getMaxLat() <= bound2.getMaxLat();
+    }
+    /**
+     * Tests whether a point lies inside (or on) an axis-aligned bounding box.
+     *
+     * @param point the query point
+     * @param bound the bounding box
+     * @return true if point.x in [minLon,maxLon] and point.y in [minLat,maxLat]
+     */
+    public static boolean isInsideBox(Point2D point, Bound bound) {
+        double lon = point.getX();
+        double lat = point.getY();
+
+        return lon >= bound.getMinLon()
+                && lon <= bound.getMaxLon()
+                && lat >= bound.getMinLat()
+                && lat <= bound.getMaxLat();
     }
 
     /**

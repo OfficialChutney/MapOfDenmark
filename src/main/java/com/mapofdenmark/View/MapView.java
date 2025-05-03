@@ -625,7 +625,7 @@ public class MapView {
         hoverTimer.stop();
         lbl.setVisible(false);
         hoverTimer.setOnFinished(ev -> {
-            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans), x, y, mapBound, mapCanvas, getCurrentZoom(totalZoomFactor));
+            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans), x, y, getCurrentBound(), mapCanvas, getCurrentZoom(totalZoomFactor));
             if (hoverElementName != null) {
                 lbl.setText(hoverElementName);
                 double lx = x + 15;

@@ -79,12 +79,7 @@ public class Model {
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
     public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
-        Road road = graph.getNearestRoad(queryPoint);
-        System.out.println(zoomFactor);
-
         if(!pinList.isEmpty() || !routePinList.isEmpty()) {
-
-
             double distanceToNearestPin = Double.POSITIVE_INFINITY;
 
             Pair<Double, Pin> closestPinPair = nearestPin(pinList, distanceToNearestPin, queryPoint);
@@ -100,19 +95,16 @@ public class Model {
 
             Point2D mouseCoordPoint = new Point2D.Double(screenX, screenY);
 
-            double distanceToPixelRoad = MapUtil.geoLocationToCanvas(road.getFirstNode(), mapBound, mapCanvas).distance(mouseCoordPoint);
-            double distanceToPixelPin = MapUtil.geoLocationToCanvas(closestPin, mapBound, mapCanvas).distance(mouseCoordPoint);
+            Point2D.Float pinAsCoords = MapUtil.geoLocationToCanvas(closestPin, mapBound, mapCanvas);
 
-            double offsetZoom = Math.min(40.0, zoomFactor);
+            Bound pinBound = new Bound(pinAsCoords.x - 10, pinAsCoords.y - 40, pinAsCoords.x + 10, pinAsCoords.y + 5);
 
-            if (distanceToPixelRoad + offsetZoom > distanceToPixelPin) {
+            if (DistanceUtil.isInsideBox(mouseCoordPoint, pinBound)) {
                 view.setHoverElementName("Pin: " + closestPin.getName());
                 return;
             }
         }
-        view.setHoverElementName("Road: " + road.getName());
-
-
+        view.setHoverElementName("Road: " + graph.getNearestRoad(queryPoint).getName());
     }
 
     public Pair<Double, Pin> nearestPin(List<Pin> pins, double distanceToNearestPin, Point2D.Float queryPoint) {
