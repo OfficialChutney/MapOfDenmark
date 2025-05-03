@@ -1,12 +1,10 @@
-package com.mapofdenmark.Model.Parsing;
+package com.mapofdenmark.Model.ADT;
 
-import it.unimi.dsi.fastutil.bytes.Byte2CharArrayMap;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.bytes.Byte2CharOpenHashMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
 
-import java.io.Serializable;
 import java.util.*;
 
 /**

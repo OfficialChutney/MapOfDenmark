@@ -2,7 +2,7 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.View.Controllers.LoadingController;
+import com.mapofdenmark.Controller.UIControllers.LoadingController;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
@@ -10,10 +10,8 @@ import org.xml.sax.helpers.XMLReaderFactory;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.HashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 
 /**
  * Reads OSM or serialized object files, handles ZIP archives, parses content,

@@ -1,5 +1,7 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.Elements.Way;
+
 import java.awt.geom.Point2D;
 import java.util.Comparator;
 

@@ -1,14 +1,12 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
-import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.Utility.DistanceUtil;
+import com.mapofdenmark.Model.Elements.Node;
+import com.mapofdenmark.Model.Elements.Way;
 
-import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -43,7 +41,7 @@ public class Road extends Way implements Comparable<Road>, Serializable {
      * @param nodes ordered list of geographic nodes defining the road geometry
      * @param name encoded name byte array (may be null or empty)
      */
-    public Road(long id, RoadTagInfo roadTagInfo, List<Node> nodes, byte[] name) {
+    public Road(long id, RoadTagInfo roadTagInfo, List<Node> nodes, byte[] name, Bound bound) {
         super(id);
         v = -1;
         w = -1;
@@ -52,10 +50,7 @@ public class Road extends Way implements Comparable<Road>, Serializable {
         this.roadTagInfo = roadTagInfo;
         length = DistanceUtil.distance(nodes);
         weight = length / getMaxSpeed();
-        for (Node node : nodes) {
-            bound.setLon(node.x);
-            bound.setLat(node.y);
-        }
+        this.bound = bound;
 
         this.roadTagInfo = roadTagInfo;
     }

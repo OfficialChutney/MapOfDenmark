@@ -1,8 +1,6 @@
-package com.mapofdenmark.View;
+package com.mapofdenmark.Utility;
 
-import com.mapofdenmark.Model.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.View.Controllers.UIController;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;

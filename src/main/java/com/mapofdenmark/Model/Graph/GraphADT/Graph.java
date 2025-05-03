@@ -159,8 +159,8 @@ public class Graph implements Serializable {
         return highways.nearest(address);
     }
 
-    public String getNearestRoadName(Point2D.Float queryPoint) {
-        return highways.nearest(queryPoint, false).getName();
+    public Road getNearestRoad(Point2D.Float queryPoint) {
+        return highways.nearest(queryPoint, false);
     }
 
     /**

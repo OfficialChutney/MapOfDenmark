@@ -1,8 +1,8 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Model;
-import com.mapofdenmark.View.Controllers.UIController;
+import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -27,14 +27,14 @@ public class UI {
     private MapView mapView;
 
 
-    public UI(UIController uiController, MapView mapView) {
-        zoomText = uiController.getZoomText();
-        toAddress = new SearchBar(uiController.getToaddress(), uiController.getToListView(), uiController.getToAddressBox());
+    public UI(MapViewController mapViewController, MapView mapView) {
+        zoomText = mapViewController.getZoomText();
+        toAddress = new SearchBar(mapViewController.getToaddress(), mapViewController.getToListView(), mapViewController.getToAddressBox());
         mapView.addEventToSearchBar(toAddress);
-        fromAddress = new SearchBar(uiController.getFromaddress(), uiController.getFromListView(), uiController.getFromAddressBox());
+        fromAddress = new SearchBar(mapViewController.getFromaddress(), mapViewController.getFromListView(), mapViewController.getFromAddressBox());
         mapView.addEventToSearchBar(fromAddress);
-        zoomBarCanvas = uiController.getZoomBarCanvas();
-        mapCanvas = uiController.getMapCanvas();
+        zoomBarCanvas = mapViewController.getZoomBarCanvas();
+        mapCanvas = mapViewController.getMapCanvas();
         zoomGC = zoomBarCanvas.getGraphicsContext2D();
         viaAddresses = new HashMap<>();
         this.mapView = mapView;
@@ -116,19 +116,19 @@ public class UI {
         return addressFromTo;
     }
 
-    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+    public void createViaAddress(Pair<Integer, VBox> viaAddress) {
         TextField field = null;
         ListView<Address> listView = null;
 
-        for (Node n : viaAddress.getValue().getChildren()) {
+        for (Node n : viaAddress.getRight().getChildren()) {
             if(n instanceof TextField t) {
                 field = t;
             } else if(n instanceof ListView<?> l) {
                 listView = (ListView<Address>) l;
             }
         }
-        SearchBar viaSearchBar = new SearchBar(field, listView, viaAddress.getValue());
-        viaAddresses.put(viaAddress.getKey(), viaSearchBar);
+        SearchBar viaSearchBar = new SearchBar(field, listView, viaAddress.getRight());
+        viaAddresses.put(viaAddress.getLeft(), viaSearchBar);
         mapView.addEventToSearchBar(viaSearchBar);
     }
 

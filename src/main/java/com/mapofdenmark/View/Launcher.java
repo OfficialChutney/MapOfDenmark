@@ -1,6 +1,6 @@
 package com.mapofdenmark.View;
 
-import com.mapofdenmark.View.Controllers.LauncherController;
+import com.mapofdenmark.Controller.UIControllers.LauncherController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;

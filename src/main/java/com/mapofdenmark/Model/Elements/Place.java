@@ -1,7 +1,8 @@
-package com.mapofdenmark.Model.Parsing;
+package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.ADT.StringDictionary;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.WritableImage;
@@ -12,7 +13,6 @@ import javafx.scene.text.Text;
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.LinkedList;
 import java.util.List;
 
 public class Place extends Node implements KDItem, Serializable {

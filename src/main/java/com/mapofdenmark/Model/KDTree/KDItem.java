@@ -1,7 +1,7 @@
 package com.mapofdenmark.Model.KDTree;
 
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.Node;
+import com.mapofdenmark.Model.Elements.Node;
 
 import java.awt.geom.Point2D;
 import java.io.Serializable;

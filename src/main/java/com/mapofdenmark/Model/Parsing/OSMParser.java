@@ -1,14 +1,14 @@
 package com.mapofdenmark.Model.Parsing;
 
 
-import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.ADT.StringDictionary;
+import com.mapofdenmark.Model.Elements.*;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphHandler;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
-import com.mapofdenmark.View.Controllers.LoadingController;
+import com.mapofdenmark.Controller.UIControllers.LoadingController;
 import javafx.application.Platform;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;

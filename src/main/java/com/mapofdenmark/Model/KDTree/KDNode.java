@@ -1,6 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 
-import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 
 import java.awt.geom.Point2D;

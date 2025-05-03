@@ -1,10 +1,9 @@
-package com.mapofdenmark.Model.Parsing;
+package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.DistanceUtil;
-import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.ParserUtil;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 
 import java.awt.geom.Point2D;

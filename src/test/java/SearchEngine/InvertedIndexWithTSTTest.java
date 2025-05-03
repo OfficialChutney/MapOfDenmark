@@ -1,9 +1,8 @@
 package SearchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Parsing.StringDictionary;
+import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
-import com.mapofdenmark.View.Controllers.LoadingController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

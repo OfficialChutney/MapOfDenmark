@@ -2,8 +2,8 @@ package KDTree;
 
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Place;
+import com.mapofdenmark.Model.Elements.Node;
+import com.mapofdenmark.Model.Elements.Place;
 import org.junit.jupiter.api.Test;
 import java.awt.geom.Point2D;
 import java.util.HashSet;

@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="529.0" prefWidth="552.0" styleClass="mainAnchor" stylesheets="@css/loading.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.View.Controllers.LoadingController">
+<AnchorPane prefHeight="529.0" prefWidth="552.0" styleClass="mainAnchor" stylesheets="@css/loading.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.Controller.UIControllers.LoadingController">
    <children>
       <StackPane prefHeight="313.0" prefWidth="552.0" AnchorPane.bottomAnchor="200.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>

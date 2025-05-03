@@ -53,6 +53,20 @@ public class Bound implements Serializable {
         this.maxLon = Math.max(lon, this.maxLon);
     }
 
+    public void updateBound(Bound bound) {
+        this.minLat = Math.min(bound.getMinLat(), minLat);
+        this.minLon = Math.min(bound.getMinLon(), minLon);
+        this.maxLat = Math.max(bound.getMaxLat(), maxLat);
+        this.maxLon = Math.max(bound.getMaxLon(), maxLon);
+    }
+
+    public void updateBound(Node node) {
+        this.minLat = Math.min(node.y, minLat);
+        this.minLon = Math.min(node.x, minLon);
+        this.maxLat = Math.max(node.y, maxLat);
+        this.maxLon = Math.max(node.x, maxLon);
+    }
+
 
     @Override
     public String toString() {
@@ -64,11 +78,4 @@ public class Bound implements Serializable {
                 '}';
     }
 
-    public void setMaxLon(float v) {
-        this.maxLon = Math.max(v, this.maxLon);
-    }
-
-    public void setMinLon(float v) {
-        this.minLon = Math.min(v, this.minLon);
-    }
 }

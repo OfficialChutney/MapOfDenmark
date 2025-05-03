@@ -1,33 +1,28 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.ADT.Pair;
+import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.Graph.Pathfinder;
-import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.Place;
-import com.mapofdenmark.Model.Parsing.Way;
-import com.mapofdenmark.View.Controllers.UIController;
+import com.mapofdenmark.Model.Elements.Place;
+import com.mapofdenmark.Model.Elements.Way;
+import com.mapofdenmark.Controller.UIControllers.MapViewController;
+import com.mapofdenmark.Utility.MapUtil;
 import javafx.animation.AnimationTimer;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
-import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
-import javafx.scene.image.WritableImage;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
@@ -35,16 +30,15 @@ import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+
 import java.util.*;
-import javax.imageio.ImageIO;
 import java.awt.geom.Point2D;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.mapofdenmark.View.MapUtil.canvasToLatLon;
-import static com.mapofdenmark.View.MapUtil.geoLocationToCanvas;
+import static com.mapofdenmark.Utility.MapUtil.canvasToLatLon;
+import static com.mapofdenmark.Utility.MapUtil.geoLocationToCanvas;
 
 /**
  * View component responsible for rendering and interacting with a map of Denmark.
@@ -94,7 +88,7 @@ public class MapView {
     private boolean color_grayscale = false;
     private boolean color_epilepsy = false;
 
-    private String hoverRoadName = null;
+    private String hoverElementName = null;
 
 
     public MapView(Bound mapBound, View view) {
@@ -113,9 +107,9 @@ public class MapView {
     /**
      * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
      */
-    public UIController initialize() {
+    public MapViewController initialize() {
         try {
-            ScreenShot.screenShot(this,stage, view.getFileName());
+            ScreenShot.screenShot(this, stage, view.getFileName());
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             stage.setScene(new Scene(root));
@@ -148,7 +142,7 @@ public class MapView {
             return fxmlLoader.getController();
         } catch (
                 IOException e) {
-            throw new RuntimeException("Failed to load UI layout", e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -175,8 +169,8 @@ public class MapView {
         name = name.split(" ")[0];
         name = name.split("-")[0];
         name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
-        stage.setTitle("Map of "+name);
-        view.getUIController().getUITitleScreen().setText("Map of "+name);
+        stage.setTitle("Map of " + name);
+        view.getUIController().getUITitleScreen().setText("Map of " + name);
     }
 
     /**
@@ -206,8 +200,16 @@ public class MapView {
     /**
      * Redraws the map, including all map layers, route, and pins.
      */
-    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route) {
+    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route, Bound bound) {
         if (mapCanvas.getWidth() <= 0 || mapCanvas.getHeight() <= 0) return;
+        if (bound == null) {
+            bound = getCurrentBound();
+        } else {
+            zoomToBound(bound);
+            bound = getCurrentBound();
+        }
+
+
         gc.setTransform(new Affine());
         gc.setFill(chooseColorEffect(waterColor));
         gc.fillRect(0, 0, mapCanvas.getWidth(), mapCanvas.getHeight());
@@ -223,11 +225,11 @@ public class MapView {
 
             KDTree<Way> kdTree = wayMap.get(elementType);
 
-            gc.setLineWidth(getElementLineWidth(elementType));
+            gc.setLineWidth(getElementLineWidth(elementType, bound));
             gc.setFill(chooseColorEffect(elementType.color));
             gc.setStroke(chooseColorEffect(elementType.color));
 
-            List<Way> visibleWays = kdTree.rangeSearch(getCurrentBound());
+            List<Way> visibleWays = kdTree.rangeSearch(bound);
             for (Way way : visibleWays) {
                 way.draw(gc, mapBound, elementType, debugDecimation ? 1 : nodeDecimationInterval);
             }
@@ -248,20 +250,23 @@ public class MapView {
                 gc.setStroke(color);
                 double scaleFactor = 1 / Math.sqrt(trans.determinant());
 
-                double minPixelWidth = (MapUtil.getPixelsPerMeter(getCurrentBound(), mapCanvas) * scaleFactor) * ElementTypes.ROUTE.width;
+                double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * ElementTypes.ROUTE.width;
 
                 gc.setLineWidth(Math.max(ElementTypes.ROUTE.width * scaleFactor * 0.7, minPixelWidth));
                 road.draw(gc, mapBound, ElementTypes.ROUTE);
             }
         }
 
-        for (Pin pin : pinList) {
-            pin.drawPin(gc,geoLocationToCanvas(pin.getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
+
+        if (showPins) {
+            for (Pin pin : pinList) {
+                pin.drawPin(gc, geoLocationToCanvas(pin, mapBound, mapCanvas), totalZoomFactor);
+            }
         }
 
-        Bound current = getCurrentBound();
-        Point2D.Float topLeft = new Point2D.Float(current.getMinLon(), current.getMaxLat());
-        Point2D.Float bottomRight = new Point2D.Float(current.getMaxLon(), current.getMinLat());
+
+        Point2D.Float topLeft = new Point2D.Float(bound.getMinLon(), bound.getMaxLat());
+        Point2D.Float bottomRight = new Point2D.Float(bound.getMaxLon(), bound.getMinLat());
         double visibleDiagonal = DistanceUtil.distance(topLeft, bottomRight);
 
         for (ElementTypes type : ElementTypes.values()) {
@@ -274,21 +279,21 @@ public class MapView {
                 continue;
 
 
-            List<Place> visiblePlaces = placeMap.get(type).rangeSearch(getCurrentBound());
+            List<Place> visiblePlaces = placeMap.get(type).rangeSearch(bound);
             double scaleFactor = 1 / totalZoomFactor;
 
 
             for (Place place : visiblePlaces) {
-                place.draw(geoLocationToCanvas(place,mapBound,mapCanvas), gc, type, scaleFactor, visibleDiagonal);
+                place.draw(geoLocationToCanvas(place, mapBound, mapCanvas), gc, type, scaleFactor, visibleDiagonal);
             }
 
         }
 
         for (int i = 0; i < routePinList.size(); i++) {
             if (i + 1 == routePinList.size()) {
-                routePinList.get(i).drawFlag(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
+                routePinList.get(i).drawFlag(gc, geoLocationToCanvas(routePinList.get(i), mapBound, mapCanvas), totalZoomFactor);
             } else {
-                routePinList.get(i).drawPin(gc,geoLocationToCanvas(routePinList.get(i).getGeoLocation(),mapBound,mapCanvas), totalZoomFactor);
+                routePinList.get(i).drawPin(gc, geoLocationToCanvas(routePinList.get(i), mapBound, mapCanvas), totalZoomFactor);
             }
         }
 
@@ -304,7 +309,6 @@ public class MapView {
 
         return color;
     }
-
 
 
     /**
@@ -350,10 +354,10 @@ public class MapView {
         padding = debugPadding ? 150 : 0;
         double px = Math.min(padding, mapCanvas.getWidth() / 2);
         double py = Math.min(padding, mapCanvas.getHeight() / 2);
-        Point2D.Float topLeft = canvasToLatLon(px, py,mapBound,mapCanvas, trans);
+        Point2D.Float topLeft = canvasToLatLon(px, py, mapBound, mapCanvas, trans);
         Point2D.Float bottomRight = canvasToLatLon(
                 mapCanvas.getWidth() - px,
-                mapCanvas.getHeight() - py,mapBound,mapCanvas, trans);
+                mapCanvas.getHeight() - py, mapBound, mapCanvas, trans);
         Bound screenBound = new Bound();
         screenBound.setLat(topLeft.y);
         screenBound.setLat(bottomRight.y);
@@ -486,12 +490,30 @@ public class MapView {
                 curLength += r.getLength();
             } else if (diff > 0) {
                 curLength += r.getLength();
-                sb.append(String.format("Turn left after %.1f km._", curLength));
+
+                if(curLength < 1) {
+
+                    curLength = curLength * 1000;
+
+                    if(curLength != 0) {
+                        sb.append(String.format("Turn left after %.0f m._", curLength));
+                    }
+                } else {
+                    sb.append(String.format("Turn left after %.1f km._", curLength));
+                }
+
                 curLength = 0.0;
             } else {
-                curLength += r.getLength();
-                sb.append(String.format("Turn right after %.1f km._", curLength));
-                curLength = 0.0;
+                if(curLength < 1) {
+
+                    curLength = curLength * 1000;
+
+                    if(curLength != 0) {
+                        sb.append(String.format("Turn right after %.0f m._", curLength));
+                    }
+                } else {
+                    sb.append(String.format("Turn right after %.1f km._", curLength));
+                }
             }
 
             if (first) first = false;
@@ -509,7 +531,6 @@ public class MapView {
             directions.getItems().add(cut);
         }
     }
-
 
 
     private String[] stringCutter(String input) {
@@ -558,14 +579,14 @@ public class MapView {
         }
     }
 
-    private double getElementLineWidth(ElementTypes elementType){
+    private double getElementLineWidth(ElementTypes elementType, Bound bound) {
         double scaleFactor = 1 / Math.sqrt(trans.determinant());
-        double minPixelWidth = (MapUtil.getPixelsPerMeter(getCurrentBound(), mapCanvas) * scaleFactor) * elementType.width;
+        double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * elementType.width;
 
-        return(Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
+        return (Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
     }
 
-    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+    public void createViaAddress(Pair<Integer, VBox> viaAddress) {
         ui.createViaAddress(viaAddress);
     }
 
@@ -584,10 +605,12 @@ public class MapView {
     public void setColor_epilepsy(boolean color_epilepsy) {
         this.color_epilepsy = color_epilepsy;
     }
-    public Color getWaterColor(){
+
+    public Color getWaterColor() {
         return waterColor;
     }
-    public void setWaterColor(Color color){
+
+    public void setWaterColor(Color color) {
         waterColor = color;
     }
 
@@ -602,9 +625,9 @@ public class MapView {
         hoverTimer.stop();
         lbl.setVisible(false);
         hoverTimer.setOnFinished(ev -> {
-            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans));
-            if (hoverRoadName != null) {
-                lbl.setText("Road: " + hoverRoadName);
+            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans), x, y, mapBound, mapCanvas, getCurrentZoom(totalZoomFactor));
+            if (hoverElementName != null) {
+                lbl.setText(hoverElementName);
                 double lx = x + 15;
                 double ly = y - 25;
                 if (lx + lbl.getWidth() > mapCanvas.getWidth())
@@ -620,8 +643,8 @@ public class MapView {
         hoverTimer.playFromStart();
     }
 
-    public void setHoverRoadName(String roadName) {
-        hoverRoadName = roadName;
+    public void setHoverElementName(String elementName) {
+        hoverElementName = elementName;
     }
 
     public void setTrans(Affine trans) {
@@ -647,5 +670,67 @@ public class MapView {
     public void requestRedraw() {
         view.requestRedraw();
     }
+
+    public void zoomToBound(Bound bound) {
+        if (mapCanvas == null || trans == null) return;
+
+        double screenWidth = mapCanvas.getWidth();
+        double screenHeight = mapCanvas.getHeight();
+
+        // Step 1: Compute geo center of the target bound
+        float centerLon = (bound.getMaxLon() + bound.getMinLon()) / 2.0f;
+        float centerLat = (bound.getMaxLat() + bound.getMinLat()) / 2.0f;
+
+        // Step 2: Compare with current view center — EXIT EARLY if nearly equal
+        Bound currentBound = getCurrentBound();
+        float currentCenterLon = (currentBound.getMaxLon() + currentBound.getMinLon()) / 2.0f;
+        float currentCenterLat = (currentBound.getMaxLat() + currentBound.getMinLat()) / 2.0f;
+
+        float geoEpsilon = 0.0001f;
+        if (Math.abs(centerLon - currentCenterLon) < geoEpsilon &&
+                Math.abs(centerLat - currentCenterLat) < geoEpsilon) {
+            return;
+        }
+
+        double boxWidth = Math.abs(bound.getMaxLon() - bound.getMinLon());
+        double boxHeight = Math.abs(bound.getMaxLat() - bound.getMinLat());
+
+        double currentGeoWidth = Math.abs(currentBound.getMaxLon() - currentBound.getMinLon());
+        double currentGeoHeight = Math.abs(currentBound.getMaxLat() - currentBound.getMinLat());
+
+        double pixelsPerGeoX = screenWidth / currentGeoWidth;
+        double pixelsPerGeoY = screenHeight / currentGeoHeight;
+
+        double zoomX = screenWidth / (boxWidth * pixelsPerGeoX);
+        double zoomY = screenHeight / (boxHeight * pixelsPerGeoY);
+        double zoomFactor = Math.min(zoomX, zoomY) - 0.2;
+
+        centerOnGeo(centerLon, centerLat, screenWidth, screenHeight);
+
+        zoom(zoomFactor, screenWidth / 2.0, screenHeight / 2.0);
+    }
+
+
+    public void centerOnGeo(float targetLon, float targetLat, double screenWidth, double screenHeight) {
+        Bound currentBound = getCurrentBound();
+
+        float currentLon = (currentBound.getMaxLon() + currentBound.getMinLon()) / 2.0f;
+        float currentLat = (currentBound.getMaxLat() + currentBound.getMinLat()) / 2.0f;
+
+        float dLon = targetLon - currentLon;
+        float dLat = targetLat - currentLat;
+
+        double pixelsPerGeoX = screenWidth / Math.abs(currentBound.getMaxLon() - currentBound.getMinLon());
+        double pixelsPerGeoY = screenHeight / Math.abs(currentBound.getMaxLat() - currentBound.getMinLat());
+
+        double dx = dLon * pixelsPerGeoX;
+        double dy = -dLat * pixelsPerGeoY;
+
+        double epsilon = 0.5;
+        if (Math.abs(dx) > epsilon || Math.abs(dy) > epsilon) {
+            pan(dx, dy);
+        }
+    }
+
 
 }

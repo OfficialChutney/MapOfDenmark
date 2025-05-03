@@ -1,11 +1,14 @@
-package com.mapofdenmark.Model;
+package com.mapofdenmark.Utility;
 
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDItem;
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.Model.Elements.Node;
+import com.mapofdenmark.Model.Elements.Way;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 /**

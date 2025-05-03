@@ -19,7 +19,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane maxHeight="-1.0" maxWidth="-1.0" minHeight="0.0" minWidth="0.0" prefHeight="540.0" prefWidth="980.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.View.Controllers.UIController">
+<AnchorPane maxHeight="-1.0" maxWidth="-1.0" minHeight="0.0" minWidth="0.0" prefHeight="540.0" prefWidth="980.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mapofdenmark.Controller.UIControllers.MapViewController">
     <children>
         <StackPane fx:id="mapCanvasPane" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
@@ -52,6 +52,7 @@
                                         <MenuItem fx:id="showDirectionsPane" mnemonicParsing="false" text="Vis Højre Panel" />
                                     </items>
                                 </Menu>
+                        <Menu fx:id="pinMenu" mnemonicParsing="false" text="Your Pins" />
                             </menus>
                         </MenuBar>
                     </top>
@@ -63,29 +64,28 @@
                                         <Font name="System Bold" size="22.0" />
                                     </font>
                                 </Text>
-                        <VBox fx:id="addresses" layoutX="15.0" layoutY="79.0" prefHeight="251.0" prefWidth="171.0">
-                           <children>
-                                      <VBox fx:id="fromAddressBox" prefHeight="170.0" prefWidth="170.0">
-                                          <children>
-                                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
-                                              <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
-                                              <ListView fx:id="fromListView" prefWidth="170.0" />
-                                          </children>
-                                      </VBox>
-                                      <VBox fx:id="toAddressBox" prefHeight="170.0" prefWidth="170.0">
-                                          <children>
-                                              <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
-                                              <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
-                                              <ListView fx:id="toListView" prefHeight="400.0" />
-                                          </children>
-                                      </VBox>
-                           </children>
-                        </VBox>
+                                <VBox fx:id="addresses" layoutX="15.0" layoutY="79.0" prefHeight="251.0" prefWidth="171.0">
+                                    <children>
+                                        <VBox fx:id="fromAddressBox" prefHeight="170.0" prefWidth="170.0">
+                                            <children>
+                                                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="From Address:" wrappingWidth="96.0" />
+                                                <TextField fx:id="fromaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
+                                                <ListView fx:id="fromListView" prefWidth="170.0" />
+                                            </children>
+                                        </VBox>
+                                        <VBox fx:id="toAddressBox" prefHeight="170.0" prefWidth="170.0">
+                                            <children>
+                                                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="To Address:" wrappingWidth="96.0" />
+                                                <TextField fx:id="toaddress" prefHeight="25.0" style="-fx-background-color: #b2bec3;" />
+                                                <ListView fx:id="toListView" prefHeight="400.0" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
                                 <MenuBar layoutX="22.0" layoutY="394.0" style="-fx-background-color: transparent;">
                                     <menus>
                                         <Menu mnemonicParsing="false" text="Pins">
                                             <items>
-                                                <MenuItem fx:id="deleteLastPin" mnemonicParsing="false" text="Delete Last Pin" />
                                                 <MenuItem fx:id="deletePins" mnemonicParsing="false" text="Delete All Pins" />
                                                 <CheckMenuItem fx:id="hidePins" mnemonicParsing="false" text="Hide Pins" />
                                                 <CheckMenuItem fx:id="placePins" mnemonicParsing="false" text="Place Pins" />

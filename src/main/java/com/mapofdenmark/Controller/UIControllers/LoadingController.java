@@ -1,11 +1,11 @@
-package com.mapofdenmark.View.Controllers;
+package com.mapofdenmark.Controller.UIControllers;
 
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Relation;
-import com.mapofdenmark.Model.Parsing.Way;
+import com.mapofdenmark.Model.Elements.Node;
+import com.mapofdenmark.Model.Elements.Relation;
+import com.mapofdenmark.Model.Elements.Way;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ProgressBar;

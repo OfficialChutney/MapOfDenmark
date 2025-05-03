@@ -1,5 +1,8 @@
 package com.mapofdenmark.View;
 
+import com.mapofdenmark.Model.ADT.StringDictionary;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Utility.MapUtil;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import java.awt.geom.Point2D;
@@ -8,29 +11,34 @@ import java.awt.geom.Point2D;
  * Represents a pin on the Map of Denmark.
  * Each pin has a geographic location and is drawn with a specific color.
  */
-public class Pin {
+public class Pin extends Point2D.Float {
 
     /** The color used to draw this pin. */
     private Color pinColor;
 
+    private byte[] name;
+
+
     /** Geographic location of the pin (longitude, latitude). */
-    private Point2D.Float geoLocation;
 
     /**
      * Constructs a new pin with the given properties.
      *
      * @param location geographic location of the pin
      */
-    public Pin(Point2D.Float location) {
+    public Pin(Point2D.Float location, String name) {
         this.pinColor = MapUtil.randomColor();
-        this.geoLocation = location;
+        this.x = location.x;
+        this.y = location.y;
+        this.name = StringDictionary.getByteChar(name);
         System.out.println(location);
     }
 
-    public Pin(Point2D.Float location, Color color) {
+    public Pin(Point2D.Float location, Color color, String name) {
         this.pinColor = color;
-        this.geoLocation = location;
-        System.out.println(location);
+        this.x = location.x;
+        this.y = location.y;
+        this.name = StringDictionary.getByteChar(name);
     }
 
     /**
@@ -102,17 +110,12 @@ public class Pin {
         gc.setFill(originalFill);
     }
 
-
-    /**
-     * Returns the color of this pin.
-     *
-     * @return the pin's color
-     */
-    public Color getPinColor() {
-        return pinColor;
+    public String getName() {
+        return StringDictionary.capitalize(StringDictionary.getString(name));
     }
 
-    public Point2D.Float getGeoLocation() {
-        return geoLocation;
+    public Bound getBound() {
+        return new Bound(x - 0.01f, y - 0.01f, x + 0.01f, y + 0.01f);
+
     }
 }

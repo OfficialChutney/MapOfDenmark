@@ -1,17 +1,15 @@
 package com.mapofdenmark.Model.Parsing;
 
-import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Elements.Place;
+import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
-import it.unimi.dsi.fastutil.bytes.Byte2CharOpenHashMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
-import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.EnumMap;
 
 /**

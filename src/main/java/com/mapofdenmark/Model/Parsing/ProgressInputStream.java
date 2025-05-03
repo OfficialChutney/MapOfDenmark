@@ -1,6 +1,6 @@
 package com.mapofdenmark.Model.Parsing;
 
-import com.mapofdenmark.View.Controllers.LoadingController;
+import com.mapofdenmark.Controller.UIControllers.LoadingController;
 import org.xml.sax.InputSource;
 
 import java.io.*;

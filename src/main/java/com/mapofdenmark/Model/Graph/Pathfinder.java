@@ -1,15 +1,14 @@
 package com.mapofdenmark.Model.Graph;
 
-import com.mapofdenmark.Model.DistanceUtil;
+import com.mapofdenmark.Model.ADT.Pair;
+import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.Way;
-import com.sun.jdi.connect.Transport;
+import com.mapofdenmark.Model.Elements.Way;
 
-import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.List;
@@ -25,12 +24,12 @@ public class Pathfinder {
     private Road roadFrom;
     private Road roadTo;
     private Point2D.Float target;
+    private Point2D.Float source;
     private int maxSpeed;
     private volatile Map<Integer, Integer> visited, visitedBack;
     private volatile int meetingPoint = -1;
     private ExecutorService executor;
     private Address from, to;
-    private boolean firstPath;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -50,8 +49,6 @@ public class Pathfinder {
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
-        this.firstPath = firstPath;
-
         from = addressFromTo[0];
         to = addressFromTo[addressFromTo.length - 1];
 
@@ -66,7 +63,7 @@ public class Pathfinder {
         roadTo = G.getRoad(addressFromTo[1]);
 
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
-        Point2D.Float source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
+        source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
         int s = roadFrom.from();
 
@@ -90,8 +87,8 @@ public class Pathfinder {
         pq = new IndexMinPQ<>(G.V());
         qp = new IndexMinPQ<>(G.V());
 
-        pq.insert(s, distTo[s] + heuristics(source, transportOption));
-        qp.insert(roadTo.to(), heuristics(target, transportOption));
+        pq.insert(s, distTo[s] + heuristics(source, target,transportOption));
+        qp.insert(roadTo.to(), heuristics(target, source, transportOption));
 
         executor = Executors.newFixedThreadPool(2);
         executor.submit(() -> performForwardSearch(G, transportOption, pq));
@@ -173,7 +170,7 @@ public class Pathfinder {
 
             float[] c = r.coords();
             Point2D.Float wCoord = new Point2D.Float(c[c.length - 2], c[c.length - 1]);
-            double crowFlight = heuristics(wCoord, transportOption);
+            double crowFlight = heuristics(wCoord, target, transportOption);
 
             double priority = distTo[w] + crowFlight;
 
@@ -222,7 +219,7 @@ public class Pathfinder {
 
             float[] c = r.coords();
             Point2D.Float wCoord = new Point2D.Float(c[0], c[1]);
-            double crowFlight = heuristics(wCoord, transportOption);
+            double crowFlight = heuristics(wCoord, source,transportOption);
 
             double priority = distFrom[w] + crowFlight;
 
@@ -235,7 +232,7 @@ public class Pathfinder {
         }
     }
 
-    private double heuristics(Point2D.Float source, TransportOption transportOption){
+    private double heuristics(Point2D.Float source, Point2D.Float target, TransportOption transportOption){
         double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
         if(!(transportOption == TransportOption.CAR)) {
             return distance;
@@ -277,17 +274,19 @@ public class Pathfinder {
      * as an iterable of edges, and {@code null} if no such path
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
-    public List<Road> pathTo() {
+    public Pair<Bound, List<Road>> pathTo() {
         if (meetingPoint == -1) return null;
-
+        Bound pathBound = new Bound();
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
 
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
+            pathBound.updateBound(e.getBound());
             path.add(e);
         }
 
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
+            pathBound.updateBound(e.getBound());
             reversePath.addFirst(e);
         }
 
@@ -355,7 +354,7 @@ public class Pathfinder {
         path.addFirst(newFirst);
         path.add(newLast);
 
-        return path;
+        return new Pair<>(pathBound, path);
     }
 
     // check optimality conditions:

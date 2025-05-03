@@ -1,6 +1,4 @@
-package com.mapofdenmark.Model.Parsing;
-
-import com.mapofdenmark.Model.Elements.Address;
+package com.mapofdenmark.Model.Elements;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;

@@ -1,6 +1,8 @@
-package com.mapofdenmark.View.Controllers;
+package com.mapofdenmark.Controller.UIControllers;
 
+import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.View.Pin;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
@@ -15,9 +17,11 @@ import javafx.scene.transform.Affine;
 import java.util.HashMap;
 import java.util.Map;
 
-public class UIController {
+public class MapViewController {
 
     private Map<Integer, VBox> viaAddresses;
+
+    private Map<Pin, Menu> pins;
 
     @FXML
     private Text UITitleScreen;
@@ -133,17 +137,19 @@ public class UIController {
     @FXML
     private Text zoomText;
 
+    @FXML
+    private Menu pinMenu;
+
     private Affine trans;
 
 //LeftPane UI
     @FXML
     public void initialize() {
         viaAddresses = new HashMap<>();
+        pins = new HashMap<>();
         trans = new Affine();
-
         mapCanvas.widthProperty().bind(mapCanvasPane.widthProperty());
         mapCanvas.heightProperty().bind(mapCanvasPane.heightProperty());
-
     }
 
     public Button getFindRoute(){ return findRoute; }
@@ -184,10 +190,6 @@ public class UIController {
 
     public MenuItem getDeletePins() {
         return deletePins;
-    }
-
-    public MenuItem getDeleteLastPin() {
-        return deleteLastPin;
     }
 
     public CheckMenuItem getPlacePins() {
@@ -256,7 +258,7 @@ public class UIController {
         return stringListView;
     }
 
-    public Map.Entry<Integer, VBox> createViaAddressBox() {
+    public Pair<Integer, VBox> createViaAddressBox() {
 
         if(viaAddresses.size() >= 3) {
             return null;
@@ -283,13 +285,7 @@ public class UIController {
         addresses.getChildren().set(index - 1, viaAddressBox);
         addresses.getChildren().add(fromAddress);
 
-        for (Map.Entry<Integer, VBox> entry : viaAddresses.entrySet()) {
-            if(entry.getKey().equals(id)) {
-                return entry;
-            }
-        }
-
-        return null;
+        return new Pair<>(id, viaAddressBox);
     }
 
     public int deleteViaAddress() {
@@ -326,4 +322,36 @@ public class UIController {
     public Affine getTrans() {
         return trans;
     }
+
+    public Menu addPin(Pin pin) {
+        Menu menu = new Menu(pin.getName());
+        MenuItem jumpToPin = new MenuItem("Jump To this Pin");
+        jumpToPin.setId("jump");
+        MenuItem deletePin = new MenuItem("Delete this pin");
+        deletePin.setId("delete");
+
+        menu.getItems().add(jumpToPin);
+        menu.getItems().add(deletePin);
+
+        pinMenu.getItems().add(menu);
+        pins.put(pin, menu);
+
+        return menu;
+    }
+
+    public void deletePin(Pin pin) {
+
+        if(pins.containsKey(pin)) {
+            Menu menu = pins.remove(pin);
+            pinMenu.getItems().remove(menu);
+
+        }
+    }
+
+    public void deleteAllPins() {
+        pinMenu.getItems().clear();
+        pins.clear();
+    }
+
+
 }

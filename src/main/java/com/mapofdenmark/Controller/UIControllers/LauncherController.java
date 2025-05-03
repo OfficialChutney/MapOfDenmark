@@ -1,9 +1,8 @@
-package com.mapofdenmark.View.Controllers;
+package com.mapofdenmark.Controller.UIControllers;
 
 import com.mapofdenmark.View.Launcher;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -13,7 +12,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.sql.SQLOutput;
 
 public class LauncherController {
 

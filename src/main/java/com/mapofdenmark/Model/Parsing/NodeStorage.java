@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.Elements.Node;
 
 import java.util.LinkedList;
 import java.util.List;

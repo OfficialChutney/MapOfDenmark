@@ -1,7 +1,6 @@
 package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.Parsing.Node;
-import com.mapofdenmark.Model.Parsing.StringDictionary;
+import com.mapofdenmark.Model.ADT.StringDictionary;
 
 import java.io.Serial;
 import java.io.Serializable;

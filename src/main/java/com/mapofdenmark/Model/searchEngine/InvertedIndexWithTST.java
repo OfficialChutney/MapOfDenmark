@@ -1,8 +1,8 @@
 package com.mapofdenmark.Model.searchEngine;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Parsing.StringDictionary;
-import com.mapofdenmark.View.Controllers.LoadingController;
+import com.mapofdenmark.Model.ADT.StringDictionary;
+import com.mapofdenmark.Controller.UIControllers.LoadingController;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import java.io.Serial;

@@ -1,5 +1,8 @@
 package com.mapofdenmark.Model.Parsing;
 
+import com.mapofdenmark.Model.Elements.Node;
+import com.mapofdenmark.Model.Elements.Relation;
+import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 
@@ -83,7 +86,7 @@ public class ParserUtil {
 
                 if (checkingWay == null) {
                     String build = "Couldnt find node matching" + nodes.getLast().toString() + "\n" +
-                            "Name: " + relation.name + " ID: " + relation.getID() + "\n" +
+                            "Name: " + relation.getName() + " ID: " + relation.getID() + "\n" +
                             "Previous appended Way ID: " + prevWay.getID() + "\n" +
                             "Log list in order: " + "\n" +
                             logList;

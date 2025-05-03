@@ -1,25 +1,23 @@
 package com.mapofdenmark.View;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
-import com.mapofdenmark.Model.Parsing.Place;
-import com.mapofdenmark.Model.Parsing.Way;
-import com.mapofdenmark.View.Controllers.LoadingController;
-import com.mapofdenmark.View.Controllers.UIController;
+import com.mapofdenmark.Model.Elements.Place;
+import com.mapofdenmark.Model.Elements.Way;
+import com.mapofdenmark.Controller.UIControllers.LoadingController;
+import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
 import javafx.scene.layout.VBox;
-import javafx.scene.transform.Affine;
 
 import java.awt.geom.Point2D;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 public class View {
 
@@ -57,10 +55,10 @@ public class View {
 
     public void startMapApplication(String name) {
         this.mapView = new MapView(mapBound, this);
-        UIController uiController = mapView.initialize();
-        controller.setUiController(uiController);
-        mapView.setMapCanvas(uiController.getMapCanvas());
-        mapView.setTrans(uiController.getTrans());
+        MapViewController mapViewController = mapView.initialize();
+        controller.setUiController(mapViewController);
+        mapView.setMapCanvas(mapViewController.getMapCanvas());
+        mapView.setTrans(mapViewController.getTrans());
         mapView.start(name);
     }
 
@@ -100,7 +98,7 @@ public class View {
         mapView.setShowFPS(showFPS);
     }
 
-    public UIController getUiController(){
+    public MapViewController getUiController(){
         return controller.getUiController();
     }
 
@@ -120,15 +118,15 @@ public class View {
         mapView.handleHover(x, y, lbl);
     }
 
-    public void requestHoverRoadName(Point2D.Float queryPoint) {
-        controller.requestHoverRoadName(queryPoint);
+    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
+        controller.requestHoverRoadName(queryPoint, screenX, screenY, mapBound, mapCanvas, zoomFactor);
     }
 
-    public void setHoverRoadName(String roadName) {
-        mapView.setHoverRoadName(roadName);
+    public void setHoverElementName(String elementName) {
+        mapView.setHoverElementName(elementName);
     }
 
-    public UIController getUIController(){
+    public MapViewController getUIController(){
         return controller.getUiController();
     }
 
@@ -136,7 +134,7 @@ public class View {
         mapView.setShowPins(showPins);
     }
 
-    public void createViaAddress(Map.Entry<Integer, VBox> viaAddress) {
+    public void createViaAddress(Pair<Integer, VBox> viaAddress) {
         mapView.createViaAddress(viaAddress);
     }
 
@@ -148,8 +146,8 @@ public class View {
         controller.addEventToSearchBar(searchBar);
     }
 
-    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route) {
-        mapView.redraw(wayMap, placeMap, pinList, routePinList, route);
+    public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route, Bound bound) {
+        mapView.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
     }
 
     public Address[] getSelectedAddresses() {
