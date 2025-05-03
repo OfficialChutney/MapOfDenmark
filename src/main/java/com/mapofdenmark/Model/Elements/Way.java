@@ -262,4 +262,8 @@ public class Way implements KDItem, Serializable {
                 ", isHighway=" + isHighway +
                 '}';
     }
+
+    public List<Node> getNodeListExplicit() {
+        return nodes;
+    }
 }

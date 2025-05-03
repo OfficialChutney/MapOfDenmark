@@ -111,7 +111,9 @@ public class GraphHandler {
 
                 startIdx = endIdx;
             }
-            lc.updateGraphOffset(highways.size());
+            if(lc != null) {
+                lc.updateGraphOffset(highways.size());
+            }
         }
 
         graph.setTree(roads);

@@ -22,6 +22,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     float closestLeft, closestRight;
     KDTree<T> leftRef, rightRef = null;
+    int treeDepth;
 
     /**
      * Constructs a KDNode from a list of items using a default leaf size.

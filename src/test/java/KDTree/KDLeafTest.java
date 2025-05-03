@@ -1,6 +1,7 @@
 package KDTree;
 
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.KDTree.KDLeaf;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Elements.Node;
@@ -8,6 +9,7 @@ import com.mapofdenmark.Model.Elements.Place;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,4 +66,6 @@ class KDLeafTest {
         assertEquals(20.0f, leafBound.getMinLat(), 0.001f);
         assertEquals(40.0f, leafBound.getMaxLat(), 0.001f);
     }
+
+
 }

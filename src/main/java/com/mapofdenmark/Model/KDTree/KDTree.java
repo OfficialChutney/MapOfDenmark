@@ -19,8 +19,6 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
     private static final long serialVersionUID = -1697068511182050702L;
 
     int currentDepth;
-    int treeDepth;
-
     /**
      * Constructs a KDTree node or leaf at the given depth.
      *
@@ -28,7 +26,6 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      */
     public KDTree(int currentDepth) {
         this.currentDepth = currentDepth;
-        this.treeDepth = 0;
     }
 
     /**
@@ -72,15 +69,6 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      */
     public T nearestNonDuplicate(Point2D.Float searchPoint, Set<T> ignoreDuplicate) {
         return nearest(searchPoint , Float.POSITIVE_INFINITY, null, ignoreDuplicate, true);
-    }
-
-    /**
-     * Returns the depth of the tree.
-     *
-     * @return the tree's depth
-     */
-    public int getTreeDepth() {
-        return treeDepth;
     }
 
     /**

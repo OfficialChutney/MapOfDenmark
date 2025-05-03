@@ -87,7 +87,7 @@ public class OSMParser extends OSMContentHandler {
      */
     @Override
     public void startDocument() throws SAXException {
-        lc.updateInfoText("Parsing started", true);
+        updateInfoText("Parsing started", true);
         timeStart = System.currentTimeMillis();
         nodeStorage = new NodeStorage();
         ways = new HashMap<>(6264000, 1);
@@ -118,11 +118,11 @@ public class OSMParser extends OSMContentHandler {
     @Override
     public void endDocument() throws SAXException {
         System.out.println("Parsing took: " + (timeStart - System.currentTimeMillis()));
-        lc.updateInfoText("Parsing ended", true);
+        updateInfoText("Parsing ended", true);
 
         clearValues();
 
-        lc.updateInfoText("Removing duplicate coastlines.", true);
+        updateInfoText("Removing duplicate coastlines.", true);
         for (ElementTypes type : ElementTypes.values()) {
             if (type.name().startsWith("BOUNDARY_")) {
                 for (Way way : enumMap.get(type)) {
@@ -132,7 +132,7 @@ public class OSMParser extends OSMContentHandler {
         }
 
 
-        lc.updateInfoText("Adding missing coastlines to map.", true);
+        updateInfoText("Adding missing coastlines to map.", true);
         for (Way way : coastlines) {
             if (way.getFirstNode() == way.getLastNode()) {
                 enumMap.get(ElementTypes.BOUNDARY_ISLET).add(way);
@@ -163,14 +163,14 @@ public class OSMParser extends OSMContentHandler {
                     List<Way> items = enumMap.get(values);
                     if (!items.isEmpty()) {
 
-                        lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                        updateInfoText("Generating KDTree value: " + values.name(), true);
                         KDTree<Way> kdtree = new KDNode<>(items);
                         KDtreemap.put(values, kdtree);
                     }
                 } else {
                     List<Place> items = placeMap.get(values);
                     if (!items.isEmpty()) {
-                        lc.updateInfoText("Generating KDTree value: " + values.name(), true);
+                        updateInfoText("Generating KDTree value: " + values.name(), true);
                         KDTree<Place> kdtree = new KDNode<>(items);
                         placeTreeMap.put(values, kdtree);
                     }
@@ -182,7 +182,9 @@ public class OSMParser extends OSMContentHandler {
         for (Future<?> future : kdTreeFutures) {
             try {
                 future.get();
-                lc.updateKDOffset();
+                if(lc != null) {
+                    lc.updateKDOffset();
+                }
             } catch (InterruptedException | ExecutionException e) {
                 e.printStackTrace();
             }
@@ -247,7 +249,7 @@ public class OSMParser extends OSMContentHandler {
             throw new RuntimeException("Unable to make object file", e);
         }
 
-        lc.updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec", true);
+        updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec", true);
 
         Platform.runLater(() -> {
             reader.parsingDone(contentWrapper);
@@ -308,7 +310,7 @@ public class OSMParser extends OSMContentHandler {
                 mapBound.setLon(maxLonBound * lonFactor);
                 mapBound.setLat(-minLatBound);
                 mapBound.setLat(-maxLatBound);
-                lc.updateInfoText(mapBound, true);
+                updateInfoText(mapBound, true);
 
             }
             case "node" -> {
@@ -316,18 +318,18 @@ public class OSMParser extends OSMContentHandler {
                 float lon = Float.parseFloat(atts.getValue("lon"));
                 float lat = Float.parseFloat(atts.getValue("lat"));
                 currentNode = new Node(id, lonFactor * lon, -lat);
-                lc.updateInfoText(currentNode, false);
+                updateInfoText(currentNode, false);
             }
             case "way" -> {
                 currentWay = new Way(Long.parseLong(atts.getValue("id")));
                 ways.put(currentWay.getID(), currentWay);
-                lc.updateInfoText(currentWay, false);
+                updateInfoText(currentWay, false);
 
             }
             case "relation" -> {
                 currentRelation = new Relation(Long.parseLong(atts.getValue("id")));
                 relations.put(currentRelation.getID(), currentRelation);
-                lc.updateInfoText(currentRelation, false);
+                updateInfoText(currentRelation, false);
             }
             case "nd" -> {
                 long idOfNode = Long.parseLong(atts.getValue("ref"));
@@ -477,7 +479,7 @@ public class OSMParser extends OSMContentHandler {
     private void sortRelationIfNecessary() {
         if (currentRelation != null && addRelation && containsMoreThanRelation) {
             if (boundary != null || multipolygon) {
-                lc.updateInfoText("Sorting boundary relation of ID " + currentRelation.getID(), true);
+                updateInfoText("Sorting boundary relation of ID " + currentRelation.getID(), true);
                 currentRelation.sort();
             }
         }
@@ -821,6 +823,18 @@ public class OSMParser extends OSMContentHandler {
             default -> {
                 return 80;
             }
+        }
+    }
+
+    public void updateInfoText(String text, boolean forceUpdate) {
+        if(lc != null) {
+            lc.updateInfoText(text, forceUpdate);
+        }
+    }
+
+    public void updateInfoText(Object o, boolean forceUpdate) {
+        if(lc != null) {
+            lc.updateInfoText(o, forceUpdate);
         }
     }
 }
