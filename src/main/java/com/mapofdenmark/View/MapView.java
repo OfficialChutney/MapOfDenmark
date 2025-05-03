@@ -12,9 +12,9 @@ import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import com.mapofdenmark.Utility.MapUtil;
-import javafx.animation.AnimationTimer;
-import javafx.animation.FadeTransition;
-import javafx.animation.PauseTransition;
+import javafx.animation.*;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
@@ -205,7 +205,7 @@ public class MapView {
         if (bound == null) {
             bound = getCurrentBound();
         } else {
-            zoomToBound(bound);
+            zoomToBoundAnimated(bound, new Duration(500));
             bound = getCurrentBound();
         }
 
@@ -491,11 +491,11 @@ public class MapView {
             } else if (diff > 0) {
                 curLength += r.getLength();
 
-                if(curLength < 1) {
+                if (curLength < 1) {
 
                     curLength = curLength * 1000;
 
-                    if(curLength != 0) {
+                    if (curLength != 0) {
                         sb.append(String.format("Turn left after %.0f m._", curLength));
                     }
                 } else {
@@ -504,11 +504,11 @@ public class MapView {
 
                 curLength = 0.0;
             } else {
-                if(curLength < 1) {
+                if (curLength < 1) {
 
                     curLength = curLength * 1000;
 
-                    if(curLength != 0) {
+                    if (curLength != 0) {
                         sb.append(String.format("Turn right after %.0f m._", curLength));
                     }
                 } else {
@@ -703,7 +703,7 @@ public class MapView {
 
         double zoomX = screenWidth / (boxWidth * pixelsPerGeoX);
         double zoomY = screenHeight / (boxHeight * pixelsPerGeoY);
-        double zoomFactor = Math.min(zoomX, zoomY) - 0.2;
+        double zoomFactor = Math.min(zoomX, zoomY) * 0.85;
 
         centerOnGeo(centerLon, centerLat, screenWidth, screenHeight);
 
@@ -731,6 +731,80 @@ public class MapView {
             pan(dx, dy);
         }
     }
+
+    /**
+     * Animates the map so that it zooms and pans smoothly to fit the given bound.
+     * @param bound   the geographic region you want to zoom to
+     * @param duration how long the animation should take
+     */
+    /**
+     * Smoothly pans+zooms to fit `bound` in `duration`, then snaps exactly into place.
+     */
+    public void zoomToBoundAnimated(Bound bound, Duration duration) {
+        if (mapCanvas == null || trans == null) return;
+
+        // 1) Capture the "start" state
+        Affine startAffine = new Affine(trans);
+        double startZoom = totalZoomFactor;
+
+        // 2) Call your normal (instant) zoomToBound to compute the target transform
+        zoomToBound(bound);
+        double endZoom = totalZoomFactor;
+        Affine endAffine = new Affine(trans);
+
+        // 3) Revert back to start
+        trans.setToTransform(startAffine);
+        totalZoomFactor = startZoom;
+
+        // 4) Pull out all six matrix entries from start/end
+        double mxx0 = startAffine.getMxx(), mxy0 = startAffine.getMxy(),
+                myx0 = startAffine.getMyx(), myy0 = startAffine.getMyy(),
+                tx0 = startAffine.getTx(),  ty0 = startAffine.getTy();
+
+        double mxx1 = endAffine.getMxx(),   mxy1 = endAffine.getMxy(),
+                myx1 = endAffine.getMyx(),   myy1 = endAffine.getMyy(),
+                tx1 = endAffine.getTx(),    ty1 = endAffine.getTy();
+
+        // 5) Build the Timeline
+        Timeline tl = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(trans.mxxProperty(), mxx0),
+                        new KeyValue(trans.mxyProperty(), mxy0),
+                        new KeyValue(trans.myxProperty(), myx0),
+                        new KeyValue(trans.myyProperty(), myy0),
+                        new KeyValue(trans.txProperty(),  tx0),
+                        new KeyValue(trans.tyProperty(),  ty0)
+                ),
+                new KeyFrame(duration,
+                        new KeyValue(trans.mxxProperty(), mxx1),
+                        new KeyValue(trans.mxyProperty(), mxy1),
+                        new KeyValue(trans.myxProperty(), myx1),
+                        new KeyValue(trans.myyProperty(), myy1),
+                        new KeyValue(trans.txProperty(),  tx1),
+                        new KeyValue(trans.tyProperty(),  ty1)
+                )
+        );
+
+        // During the animation, repaint under the in-flight transform,
+        // and also interpolate totalZoomFactor so getCurrentZoom stays in sync.
+        tl.currentTimeProperty().addListener((obs, oldT, nowT) -> {
+            double frac = nowT.toMillis() / duration.toMillis();
+            totalZoomFactor = (startZoom + frac * (endZoom - startZoom));
+            requestRedraw();
+        });
+
+        // 6) When finished, snap exactly to the end state
+        tl.setOnFinished(evt -> {
+            trans.setToTransform(endAffine);
+            totalZoomFactor = endZoom;
+            requestRedraw();
+        });
+
+        tl.play();
+    }
+
+
+
 
 
 }

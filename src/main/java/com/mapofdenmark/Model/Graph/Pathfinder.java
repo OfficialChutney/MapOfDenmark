@@ -219,7 +219,7 @@ public class Pathfinder {
 
             float[] c = r.coords();
             Point2D.Float wCoord = new Point2D.Float(c[0], c[1]);
-            double crowFlight = heuristics(wCoord, source,transportOption);
+            double crowFlight = heuristics(wCoord, source, transportOption);
 
             double priority = distFrom[w] + crowFlight;
 

@@ -44,7 +44,6 @@ public enum ElementTypes {
     NATURAL_COASTLINE(Color.web("FFF1BA"),0,1), 			// Kystlinje.
     NATURAL_SCRUB(Color.web("c8d7ab"),16,1),				// Krat.
     NATURAL_WOOD(Color.web("ADD19E"),15,1),				// Træer
-    NATURAL_WETLAND(Color.web("B3C6C9"),15,1),			// Vådområde.
     NATURAL_SAND(Color.web("FFF1BA"),16,1),				// Sand.
     NATURAL_HEATH(Color.web("d5d99f"),16,1),
     NATURAL_GRASSLAND(Color.web("cdebb0"), 16,1),
@@ -108,19 +107,6 @@ public enum ElementTypes {
     BUILDING_ROOF(Color.web("D8CFC8"),16,1),				// Tag
 
     ROUTE(Color.web("#1a73e8"), 1,5);
-
-
-    // Ikke i brug lige nu, af forskellige grunde
-    //ROUTE_FERRY,		// Færgeroute.
-    //HEDGE,				// Hæk.
-    //HIGHWAY_PATH,		// gangsti
-    //HIGHWAY_STEPS,		// Trappe.
-    //WATER_DITCH,		// Grøft.
-    //WATER_DITCH_TUNNEL, // Grøft-tunnel.
-    //PITCH,
-    //HIGHWAY_TRACK,
-    //HIGHWAY_PATH,
-    //UNDEFINED 			// Udefinerbar.
 
 
     public final Color color;

@@ -78,6 +78,7 @@ public class Model {
         String nameWithExtension = Paths.get(filename).getFileName().toString();
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
+
     public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
         if(!pinList.isEmpty() || !routePinList.isEmpty()) {
             double distanceToNearestPin = Double.POSITIVE_INFINITY;
@@ -144,8 +145,6 @@ public class Model {
 
         List<Address> results = addressMap.autoCompleteSearch(removeCommas(input), 5);
         bar.updateSearchResults(results);
-
-
     }
 
     /**
