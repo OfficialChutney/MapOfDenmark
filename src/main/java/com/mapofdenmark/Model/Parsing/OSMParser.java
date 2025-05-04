@@ -676,7 +676,6 @@ public class OSMParser extends OSMContentHandler {
                     case "coastline" -> elementType = ElementTypes.NATURAL_COASTLINE;
                     case "scrub" -> elementType = ElementTypes.NATURAL_SCRUB;
                     case "wood" -> elementType = ElementTypes.NATURAL_WOOD;
-                    case "wetland" -> elementType = ElementTypes.NATURAL_WETLAND;
                     case "sand" -> elementType = ElementTypes.NATURAL_SAND;
                     case "heath" -> elementType = ElementTypes.NATURAL_HEATH;
                     case "grassland" -> elementType = ElementTypes.NATURAL_GRASSLAND;
