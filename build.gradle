@@ -70,8 +70,12 @@ jar {
     zip64 = true
 }
 
+
 processResources {
-    exclude '**/*.obj'
-    exclude '**/*.osm'
-    exclude '**/*.zip'
+    exclude { details ->
+        def name = details.file.name
+        return (name.endsWith('.obj') && name != 'bornholm.obj') ||
+                name.endsWith('.osm') ||
+                name.endsWith('.zip')
+    }
 }

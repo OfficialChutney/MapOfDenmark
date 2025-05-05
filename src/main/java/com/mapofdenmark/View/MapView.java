@@ -175,7 +175,7 @@ public class MapView {
     }
 
     /**
-     * re
+     * redraws
      * Displays the view by initializing zoom level and showing the stage.
      */
     public void start(String name) {
@@ -322,9 +322,9 @@ public class MapView {
         }
 
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
+
         drawFps();
-
-
+        if(debugPadding) drawViewBound();
     }
 
     private Color chooseColorEffect(Color color) {
@@ -455,6 +455,23 @@ public class MapView {
 
     public void setShowFPS(boolean value) {
         showFPS = value;
+    }
+
+    private void drawViewBound(){
+        if (!debugPadding) return;
+
+        double screenWidth = mapCanvas.getWidth();
+        double screenHeight = mapCanvas.getHeight();
+        double innerWidth = screenWidth - 2 * padding;
+        double innerHeight = screenHeight - 2 * padding;
+
+        gc.save();
+        gc.setTransform(new Affine());
+        gc.setStroke(Color.web("#e03641",0.5));
+        gc.setLineWidth(2.0);
+        gc.setLineDashes(5);
+        gc.strokeRect(padding, padding, innerWidth, innerHeight);
+        gc.restore();
     }
 
     /**
@@ -592,7 +609,6 @@ public class MapView {
             fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
             fpsLabel.setLayoutX(10);
             fpsLabel.setLayoutY(10);
-            fpsLabel.setMouseTransparent(true);
         }
 
         fpsLabel.setText("FPS: " + realFps);
