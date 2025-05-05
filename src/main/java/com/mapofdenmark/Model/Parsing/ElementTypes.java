@@ -109,14 +109,14 @@ public enum ElementTypes {
     ROUTE(Color.web("#1a73e8"), 1,5);
 
 
-    public final Color color;
-    public final int layer;
-    public final int width;
+    public final Color COLOR;
+    public final int LAYER;
+    public final int WIDTH;
 
-    ElementTypes(Color color, int layer, int width) {
-        this.color = color;
-        this.layer = layer;
-        this.width = width;
+    ElementTypes(Color COLOR, int LAYER, int WIDTH) {
+        this.COLOR = COLOR;
+        this.LAYER = LAYER;
+        this.WIDTH = WIDTH;
     }
 
 }

@@ -27,9 +27,11 @@ public class Pathfinder {
     private Point2D.Float source;
     private int maxSpeed;
     private volatile Map<Integer, Integer> visited, visitedBack;
+    private volatile List<Road> visitedQueue, visitedBackQueue;
     private volatile int meetingPoint = -1;
     private ExecutorService executor;
     private Address from, to;
+    private boolean isDebugMode;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -40,7 +42,7 @@ public class Pathfinder {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption) {
+    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
         maxSpeed = 0;
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
@@ -54,6 +56,16 @@ public class Pathfinder {
 
         visited = new ConcurrentHashMap<>();
         visitedBack = new ConcurrentHashMap<>();
+
+        this.isDebugMode = isDebugMode;
+
+        if(isDebugMode) {
+            visitedBackQueue = new LinkedList<>();
+            visitedQueue = new LinkedList<>();
+        } else {
+            visitedBackQueue = null;
+            visitedQueue = null;
+        }
 
 
         System.out.println(addressFromTo[0]);
@@ -115,6 +127,11 @@ public class Pathfinder {
                 break;
             }
             visited.put(v, 0);
+
+            if(isDebugMode && roadsTo[v] != null) {
+                visitedQueue.add(roadsTo[v]);
+            }
+
             for (Road e : G.adj(v)) {
                 relax(e, transportOption);
             }
@@ -128,7 +145,13 @@ public class Pathfinder {
                 meetingPoint = u;
                 break;
             }
+
             visitedBack.put(u, 0);
+
+            if(isDebugMode && roadsFrom[u] != null) {
+                visitedBackQueue.add(roadsFrom[u]);
+            }
+
             for (Road r : G.adjBack(u)) {
                 relaxBack(r, transportOption);
             }
@@ -412,6 +435,14 @@ public class Pathfinder {
         int V = distTo.length;
         if (v < 0 || v >= V)
             throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+    }
+
+    public List<Road> getVisitedList() {
+        return visitedQueue;
+    }
+
+    public List<Road> getVisitedBackList() {
+        return visitedBackQueue;
     }
 }
 
