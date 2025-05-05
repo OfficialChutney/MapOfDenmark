@@ -124,6 +124,7 @@ public class Pathfinder {
             int v = pq.delMin();
             if (visitedBack.containsKey(v)) {
                 meetingPoint = v;
+                visitedQueue.add(roadsTo[v]);
                 break;
             }
             visited.put(v, 0);
@@ -143,6 +144,7 @@ public class Pathfinder {
             int u = qp.delMin();
             if (visited.containsKey(u)) {
                 meetingPoint = u;
+                visitedBackQueue.add(roadsFrom[u]);
                 break;
             }
 

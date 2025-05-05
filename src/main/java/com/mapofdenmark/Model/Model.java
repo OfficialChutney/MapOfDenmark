@@ -175,9 +175,17 @@ public class Model {
         requestRedraw(null);
     }
 
-
     public void requestRedraw(Bound bound) {
-        view.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
+        requestRedraw(bound, false);
+    }
+
+
+    public void requestRedraw(Bound bound, boolean djikstraRun) {
+        if(djikstraRun) {
+            view.redraw(wayMap, placeMap, pinList, routePinList, null, bound);
+        } else {
+            view.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
+        }
     }
 
     public void requestNearestRoadDraw(double x, double y, Canvas mapCanvas, Affine transform) {
@@ -208,8 +216,8 @@ public class Model {
             Address[][] newAdd = subAdd(addressFromTo);
             List<Road> path = new LinkedList<>();
 
-            List<Road> visited = null;
-            List<Road> visitedBack = null;
+            List<List<Road>> visited = new LinkedList<>();
+            List<List<Road>> visitedBack = new LinkedList<>();
 
             for (int i = 0; i < newAdd.length; i++) {
                 pathfinder = pathfind(newAdd[i], transportOption);
@@ -217,17 +225,8 @@ public class Model {
                 newPathBound.updateBound(pathTo.getLeft());
 
                 if(visualizeDjikstra) {
-                    if(visited == null) {
-                        visited = pathfinder.getVisitedList();
-                    } else {
-                        visited.addAll(pathfinder.getVisitedBackList());
-                    }
-
-                    if(visitedBack == null) {
-                        visitedBack = pathfinder.getVisitedBackList();
-                    } else {
-                        visitedBack.addAll(pathfinder.getVisitedBackList());
-                    }
+                    visited.add(pathfinder.getVisitedList());
+                    visitedBack.add(pathfinder.getVisitedBackList());
                 }
 
 
@@ -239,14 +238,17 @@ public class Model {
 
             if(visualizeDjikstra) {
                 System.out.println("Called in model");
-                view.performDijkstraDebug(visited, visitedBack, newPathBound, wayMap, routePinList);
+                view.redraw(wayMap, placeMap, pinList, routePinList, null, newPathBound);
+                view.performDijkstraDebug(visited, visitedBack, newPathBound, routePinList);
+                requestRedraw(newPathBound, true);
+            } else {
+                requestRedraw(newPathBound);
             }
-
 
             view.setDirectionsPane(route);
 
 
-            requestRedraw(newPathBound);
+
         } else {
 
             pathfinder = pathfind(addressFromTo, transportOption);
@@ -255,11 +257,15 @@ public class Model {
 
             if(visualizeDjikstra) {
                 System.out.println("Called in model");
-                view.performDijkstraDebug(pathfinder.getVisitedList(), pathfinder.getVisitedBackList(), pathTo.getLeft(), wayMap, routePinList);
-            }
+                view.redraw(wayMap, placeMap, pinList, routePinList, null, pathTo.getLeft());
+                view.performDijkstraDebug(new LinkedList<>(List.of(pathfinder.getVisitedList())), new LinkedList<>(List.of(pathfinder.getVisitedBackList())), pathTo.getLeft(), routePinList);
+                requestRedraw(pathTo.getLeft(), true);
+            } else {
+                requestRedraw(pathTo.getLeft());
 
+            }
             view.setDirectionsPane(route);
-            requestRedraw(pathTo.getLeft());
+
         }
     }
 

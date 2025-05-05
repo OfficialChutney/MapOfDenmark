@@ -164,8 +164,12 @@ public class View {
         controller.requestRedraw();
     }
 
-    public void performDijkstraDebug(List<Road> visited, List<Road> visitedBack, Bound bound, EnumMap<ElementTypes, KDTree<Way>> wayMap, List<Pin> routePinList) {
-        mapView.performDijkstraDebug(visited, visitedBack, bound, wayMap, routePinList);
+    public void requestRedraw(boolean djikstraRun) {
+        controller.requestRedraw(null, djikstraRun);
+    }
+
+    public void performDijkstraDebug(List<List<Road>> visited, List<List<Road>> visitedBack, Bound bound, List<Pin> routePinList) {
+        mapView.performDijkstraDebug(visited, visitedBack, bound, routePinList);
     }
 
     public void drawRoadDebug(Road road) {

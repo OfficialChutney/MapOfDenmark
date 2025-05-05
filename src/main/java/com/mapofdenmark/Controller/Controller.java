@@ -364,6 +364,10 @@ public class Controller {
         model.requestHoverRoadName(queryPoint, screenX, screenY, mapViewController.getMapCanvas(), currentBound);
     }
 
+    public void requestRedraw(Bound bound, boolean djikstraRun) {
+        model.requestRedraw(bound, djikstraRun);
+    }
+
     public void requestRedraw(Bound bound) {
         model.requestRedraw(bound);
     }
