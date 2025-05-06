@@ -580,6 +580,7 @@ public class MapView {
     private void drawFps() {
         if (fpsLabel == null) {
             fpsLabel = new Label();
+            fpsLabel.setMouseTransparent(true);
             fpsLabel.setTextFill(Color.BLACK);
             fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
             fpsLabel.setLayoutX(10);

@@ -52,7 +52,7 @@ public class UI {
 
         double[] niceScales = {0.01, // 10 meters
                 0.001,// 1 meter
-                0.05,
+                0.05, // 5 meters
                 0.01, // 10 meters
                 0.02, // 20 meters
                 0.05, // 50 meters
