@@ -13,8 +13,7 @@ import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import com.mapofdenmark.Utility.MapUtil;
 import javafx.animation.*;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.SimpleDoubleProperty;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.canvas.Canvas;
@@ -36,6 +35,7 @@ import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.mapofdenmark.Utility.MapUtil.canvasToLatLon;
 import static com.mapofdenmark.Utility.MapUtil.geoLocationToCanvas;
@@ -65,8 +65,6 @@ public class MapView {
     // Color management
     private Color waterColor = Color.TRANSPARENT;
 
-    // Pins
-
     private boolean showPins = true;
 
     // Hover information transitions
@@ -78,6 +76,7 @@ public class MapView {
     public boolean debugDecimation = false;
     public boolean debugPadding = false;
     private double padding = 0;
+    private boolean djikstraDrawing = false;
     public boolean showFPS = false;
 
     // FPS tracking
@@ -174,6 +173,7 @@ public class MapView {
     }
 
     /**
+     * redraws
      * Displays the view by initializing zoom level and showing the stage.
      */
     public void start(String name) {
@@ -201,7 +201,7 @@ public class MapView {
      * Redraws the map, including all map layers, route, and pins.
      */
     public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route, Bound bound) {
-        if (mapCanvas.getWidth() <= 0 || mapCanvas.getHeight() <= 0) return;
+        if (mapCanvas.getWidth() <= 0 || mapCanvas.getHeight() <= 0 || djikstraDrawing) return;
         if (bound == null) {
             bound = getCurrentBound();
         } else {
@@ -220,14 +220,14 @@ public class MapView {
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
-            if (elementType.layer > currentZoom || wayMap.get(elementType) == null)
+            if (elementType.LAYER > currentZoom || wayMap.get(elementType) == null)
                 continue;
 
             KDTree<Way> kdTree = wayMap.get(elementType);
 
             gc.setLineWidth(getElementLineWidth(elementType, bound));
-            gc.setFill(chooseColorEffect(elementType.color));
-            gc.setStroke(chooseColorEffect(elementType.color));
+            gc.setFill(chooseColorEffect(elementType.COLOR));
+            gc.setStroke(chooseColorEffect(elementType.COLOR));
 
             List<Way> visibleWays = kdTree.rangeSearch(bound);
             for (Way way : visibleWays) {
@@ -236,7 +236,9 @@ public class MapView {
 
         }
 
-        if (route != null) {
+
+        if (route != null && !djikstraDrawing) {
+
             List<Road> roadList = new ArrayList<>(route); // To get size and index
             int total = roadList.size();
 
@@ -250,8 +252,9 @@ public class MapView {
                 gc.setStroke(color);
                 double scaleFactor = 1 / Math.sqrt(trans.determinant());
 
-                double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * ElementTypes.ROUTE.width;
-                gc.setLineWidth(Math.max(ElementTypes.ROUTE.width * scaleFactor * 0.7, minPixelWidth));
+                double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * ElementTypes.ROUTE.WIDTH;
+
+                gc.setLineWidth(Math.max(ElementTypes.ROUTE.WIDTH * scaleFactor * 0.7, minPixelWidth));
                 road.draw(gc, mapBound, ElementTypes.ROUTE);
             }
         }
@@ -274,7 +277,7 @@ public class MapView {
                 continue;
             }
 
-            if (type.layer > currentZoom || placeMap.get(type) == null)
+            if (type.LAYER > currentZoom || placeMap.get(type) == null)
                 continue;
 
 
@@ -318,6 +321,7 @@ public class MapView {
      * @param dy vertical shift in pixels
      */
     public void pan(double dx, double dy) {
+        if(djikstraDrawing) return;
         trans.prependTranslation(dx, dy);
     }
 
@@ -329,6 +333,7 @@ public class MapView {
      * @param mouseY     pivot y-coordinate on the canvas
      */
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
+        if(djikstraDrawing) return;
         try {
             double tempTotal = totalZoomFactor * zoomFactor;
             int level = getZoomLevel(getCurrentZoom(tempTotal));
@@ -598,9 +603,9 @@ public class MapView {
 
     private double getElementLineWidth(ElementTypes elementType, Bound bound) {
         double scaleFactor = 1 / Math.sqrt(trans.determinant());
-        double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * elementType.width;
+        double minPixelWidth = (MapUtil.getPixelsPerMeter(bound, mapCanvas) * scaleFactor) * elementType.WIDTH;
 
-        return (Math.max(elementType.width * scaleFactor * 0.7, minPixelWidth));
+        return (Math.max(elementType.WIDTH * scaleFactor * 0.7, minPixelWidth));
     }
 
     public void createViaAddress(Pair<Integer, VBox> viaAddress) {
@@ -623,10 +628,6 @@ public class MapView {
         this.color_epilepsy = color_epilepsy;
     }
 
-    public Color getWaterColor() {
-        return waterColor;
-    }
-
     public void setWaterColor(Color color) {
         waterColor = color;
     }
@@ -642,7 +643,7 @@ public class MapView {
         hoverTimer.stop();
         lbl.setVisible(false);
         hoverTimer.setOnFinished(ev -> {
-            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans), x, y, getCurrentBound(), mapCanvas, getCurrentZoom(totalZoomFactor));
+            view.requestHoverRoadName(canvasToLatLon(x, y, mapBound, mapCanvas, trans), x, y, getCurrentBound());
             if (hoverElementName != null) {
                 lbl.setText(hoverElementName);
                 double lx = x + 15;
@@ -749,15 +750,19 @@ public class MapView {
         }
     }
 
-    /**
-     * Animates the map so that it zooms and pans smoothly to fit the given bound.
-     * @param bound   the geographic region you want to zoom to
-     * @param duration how long the animation should take
-     */
+    public void zoomToBoundAnimated(Bound bound, Duration duration) {
+        zoomToBoundAnimated(bound, duration, null);
+    }
+
+        /**
+         * Animates the map so that it zooms and pans smoothly to fit the given bound.
+         * @param bound   the geographic region you want to zoom to
+         * @param duration how long the animation should take
+         */
     /**
      * Smoothly pans+zooms to fit `bound` in `duration`, then snaps exactly into place.
      */
-    public void zoomToBoundAnimated(Bound bound, Duration duration) {
+    public void zoomToBoundAnimated(Bound bound, Duration duration, Runnable onFinished) {
         if (mapCanvas == null || trans == null) return;
 
         // 1) Capture the "start" state
@@ -776,11 +781,11 @@ public class MapView {
         // 4) Pull out all six matrix entries from start/end
         double mxx0 = startAffine.getMxx(), mxy0 = startAffine.getMxy(),
                 myx0 = startAffine.getMyx(), myy0 = startAffine.getMyy(),
-                tx0 = startAffine.getTx(),  ty0 = startAffine.getTy();
+                tx0 = startAffine.getTx(), ty0 = startAffine.getTy();
 
-        double mxx1 = endAffine.getMxx(),   mxy1 = endAffine.getMxy(),
-                myx1 = endAffine.getMyx(),   myy1 = endAffine.getMyy(),
-                tx1 = endAffine.getTx(),    ty1 = endAffine.getTy();
+        double mxx1 = endAffine.getMxx(), mxy1 = endAffine.getMxy(),
+                myx1 = endAffine.getMyx(), myy1 = endAffine.getMyy(),
+                tx1 = endAffine.getTx(), ty1 = endAffine.getTy();
 
         // 5) Build the Timeline
         Timeline tl = new Timeline(
@@ -789,16 +794,16 @@ public class MapView {
                         new KeyValue(trans.mxyProperty(), mxy0),
                         new KeyValue(trans.myxProperty(), myx0),
                         new KeyValue(trans.myyProperty(), myy0),
-                        new KeyValue(trans.txProperty(),  tx0),
-                        new KeyValue(trans.tyProperty(),  ty0)
+                        new KeyValue(trans.txProperty(), tx0),
+                        new KeyValue(trans.tyProperty(), ty0)
                 ),
                 new KeyFrame(duration,
                         new KeyValue(trans.mxxProperty(), mxx1),
                         new KeyValue(trans.mxyProperty(), mxy1),
                         new KeyValue(trans.myxProperty(), myx1),
                         new KeyValue(trans.myyProperty(), myy1),
-                        new KeyValue(trans.txProperty(),  tx1),
-                        new KeyValue(trans.tyProperty(),  ty1)
+                        new KeyValue(trans.txProperty(), tx1),
+                        new KeyValue(trans.tyProperty(), ty1)
                 )
         );
 
@@ -807,21 +812,102 @@ public class MapView {
         tl.currentTimeProperty().addListener((obs, oldT, nowT) -> {
             double frac = nowT.toMillis() / duration.toMillis();
             totalZoomFactor = (startZoom + frac * (endZoom - startZoom));
-            requestRedraw();
+            if(onFinished != null) {
+                view.requestRedraw(true);
+            } else {
+                requestRedraw();
+            }
         });
 
         // 6) When finished, snap exactly to the end state
         tl.setOnFinished(evt -> {
             trans.setToTransform(endAffine);
             totalZoomFactor = endZoom;
-            requestRedraw();
+            if(onFinished != null) {
+                view.requestRedraw(true);
+            } else {
+                requestRedraw();
+            }
+            if(onFinished != null) {
+                onFinished.run();
+            }
         });
 
         tl.play();
     }
 
+    public void drawRoadDebug(Road road) {
+        gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
+        gc.setFill(chooseColorEffect(Color.RED));
+        gc.setStroke(chooseColorEffect(Color.RED));
+        road.draw(gc, mapBound, ElementTypes.HIGHWAY_MOTORWAY);
+    }
+
+    public void performDijkstraDebug(List<List<Road>> visited, List<List<Road>> visitedBack, Bound bound, List<Pin> routePinList) {
+        zoomToBoundAnimated(bound, new Duration(500), () -> {
+
+            djikstraDrawing = true;
+            stage.setResizable(false);
+            AtomicInteger frontIdx = new AtomicInteger(0);
+        AtomicInteger backIdx = new AtomicInteger(0);
+
+        AtomicInteger listIdx = new AtomicInteger(0);
 
 
+        gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
+        gc.setFill(Color.RED);
+        gc.setStroke(Color.RED);
+        final boolean[] drawVisit = {true};
+
+        Timeline timeline = new Timeline();
+        timeline.setCycleCount(Timeline.INDEFINITE);
+
+        KeyFrame frame = new KeyFrame(new Duration(1), (ActionEvent evt) -> {
+
+            int backListSize = visitedBack.get(listIdx.get()).size();
+            int frontListSize = visited.get(listIdx.get()).size();
+
+            if (frontIdx.get() != frontListSize && backIdx.get() != backListSize) {
+
+                if(frontIdx.get() != frontListSize && drawVisit[0]) {
+
+                    drawVisit[0] = false;
+                    visited.get(listIdx.get()).get(frontIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
+                    frontIdx.getAndIncrement();
+
+                } else if(backIdx.get() != backListSize && !drawVisit[0]) {
+
+                    drawVisit[0] = true;
+                    visitedBack.get(listIdx.get()).get(backIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
+
+                    backIdx.getAndIncrement();
+
+                }
+
+
+
+            } else {
+
+                if(listIdx.get() != visited.size() - 1) {
+                    frontIdx.set(0);
+                    backIdx.set(0);
+                    listIdx.getAndIncrement();
+                } else {
+                    System.out.println("Stopped");
+                    djikstraDrawing = false;
+                    stage.setResizable(true);
+                    requestRedraw();
+                    timeline.stop();
+                }
+
+            }
+        });
+
+        timeline.getKeyFrames().add(frame);
+
+        timeline.play();
+        });
+    }
 
 
 }

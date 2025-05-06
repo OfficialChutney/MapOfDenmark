@@ -3,14 +3,14 @@ package com.mapofdenmark.Model.ADT;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-public class OurMinPQ<Key extends Comparable<Key>> implements Iterable<Integer>{
+public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer>{
     private int maxN;
     private int n;
     private int[] pq;
     private int[] qp;
     private Key[] keys;
 
-    public OurMinPQ(int maxN) {
+    public IndexMinPQ(int maxN) {
         if (maxN < 0) throw new IllegalArgumentException();
         this.maxN = maxN;
         n = 0;
@@ -149,10 +149,10 @@ public class OurMinPQ<Key extends Comparable<Key>> implements Iterable<Integer>{
     }
 
     private class HeapIterator implements Iterator<Integer> {
-        private OurMinPQ<Key> copy;
+        private IndexMinPQ<Key> copy;
 
         public HeapIterator() {
-            copy = new OurMinPQ<Key>(pq.length - 1);
+            copy = new IndexMinPQ<Key>(pq.length - 1);
             for (int i = 1; i <= n; ++i) {
                 copy.insert(pq[i], keys[pq[i]]);
             }

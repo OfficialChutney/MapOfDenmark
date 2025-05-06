@@ -140,6 +140,12 @@ public class MapViewController {
     @FXML
     private Menu pinMenu;
 
+    @FXML
+    private CheckMenuItem debugKDNearest;
+
+    @FXML
+    private CheckMenuItem debugDjikstraST;
+
     private Affine trans;
 
 //LeftPane UI
@@ -206,6 +212,14 @@ public class MapViewController {
 
     public CheckMenuItem getTransportModeCar() {
         return transportModeCar;
+    }
+
+    public CheckMenuItem getDebugKDNearest() {
+        return debugKDNearest;
+    }
+
+    public CheckMenuItem getDebugDjikstraST() {
+        return debugDjikstraST;
     }
 
     public CheckMenuItem getDarkMode() { return darkMode; }

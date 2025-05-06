@@ -14,10 +14,12 @@ import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
 import java.awt.geom.Point2D;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Queue;
 
 public class View {
 
@@ -98,19 +100,19 @@ public class View {
         mapView.setShowFPS(showFPS);
     }
 
-    public MapViewController getUiController(){
+    public MapViewController getUiController() {
         return controller.getUiController();
     }
 
-    public String getFileName(){
+    public String getFileName() {
         return fileName;
     }
 
-    public void setMapBound(Bound mapBound){
+    public void setMapBound(Bound mapBound) {
         this.mapBound = mapBound;
     }
 
-    public Bound getMapBound(){
+    public Bound getMapBound() {
         return mapBound;
     }
 
@@ -118,15 +120,15 @@ public class View {
         mapView.handleHover(x, y, lbl);
     }
 
-    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
-        controller.requestHoverRoadName(queryPoint, screenX, screenY, mapBound, mapCanvas, zoomFactor);
+    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound currentBound) {
+        controller.requestHoverRoadName(queryPoint, screenX, screenY, currentBound);
     }
 
     public void setHoverElementName(String elementName) {
         mapView.setHoverElementName(elementName);
     }
 
-    public MapViewController getUIController(){
+    public MapViewController getUIController() {
         return controller.getUiController();
     }
 
@@ -162,5 +164,17 @@ public class View {
         controller.requestRedraw();
     }
 
-
+    public void requestRedraw(boolean djikstraRun) {
+        controller.requestRedraw(null, djikstraRun);
     }
+
+    public void performDijkstraDebug(List<List<Road>> visited, List<List<Road>> visitedBack, Bound bound, List<Pin> routePinList) {
+        mapView.performDijkstraDebug(visited, visitedBack, bound, routePinList);
+    }
+
+    public void drawRoadDebug(Road road) {
+        mapView.drawRoadDebug(road);
+    }
+
+
+}

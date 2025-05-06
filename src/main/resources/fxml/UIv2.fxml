@@ -112,6 +112,8 @@
                                                 <CheckMenuItem fx:id="debugFPS" mnemonicParsing="false" text="Show FPS" />
                                                 <CheckMenuItem fx:id="debugFullGeometry" mnemonicParsing="false" text="Force Full Geometry Rendering" />
                                                 <CheckMenuItem fx:id="debugViewMargin" mnemonicParsing="false" text="Visible Map View Margin" />
+                                    <CheckMenuItem fx:id="debugKDNearest" mnemonicParsing="false" text="Nearest Search Tree Visual" />
+                                    <CheckMenuItem fx:id="debugDjikstraST" mnemonicParsing="false" text="Djikstra Shortest path visual" />
                                             </items>
                                         </Menu>
                                         <Menu mnemonicParsing="false" text="Colors">

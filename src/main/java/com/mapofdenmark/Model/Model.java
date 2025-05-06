@@ -22,13 +22,11 @@ import com.mapofdenmark.View.View;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.paint.Color;
+import javafx.scene.transform.Affine;
 
 import java.awt.geom.Point2D;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 
 public class Model {
@@ -44,6 +42,8 @@ public class Model {
     private final List<Pin> pinList = new ArrayList<>();
     private final List<Pin> routePinList = new ArrayList<>();
     private List<Road> route = null;
+    private boolean visualizeNearestSearch;
+    private boolean visualizeDjikstra;
 
     public Model(View view) {
         this.view = view;
@@ -54,6 +54,8 @@ public class Model {
         reader = new OSMReader(lc, file, this);
         reader.start();
         filename = file;
+        visualizeNearestSearch = false;
+        visualizeDjikstra = false;
     }
 
     public void parsingDone(ContentWrapper contentWrapper) {
@@ -70,8 +72,20 @@ public class Model {
         });
     }
 
+    public void setVisualizeNearestSearch(boolean visualizeNearestSearch) {
+        this.visualizeNearestSearch = visualizeNearestSearch;
+        if(!visualizeNearestSearch) {
+            requestRedraw();
+        }
+    }
+
+    public void setVisualizeDjikstra(boolean visualizeDjikstra) {
+        this.visualizeDjikstra = visualizeDjikstra;
+    }
+
     public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
-        return new Pathfinder(graph, addressFromTo, transportOption);
+        Pathfinder pathfinder = new Pathfinder(graph, addressFromTo, transportOption, visualizeDjikstra);
+        return pathfinder;
     }
 
     public String getFilename() {
@@ -79,8 +93,8 @@ public class Model {
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
 
-    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
-        if(!pinList.isEmpty() || !routePinList.isEmpty()) {
+    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Canvas mapCanvas, Bound currentBound) {
+        if (!pinList.isEmpty() || !routePinList.isEmpty()) {
             double distanceToNearestPin = Double.POSITIVE_INFINITY;
 
             Pair<Double, Pin> closestPinPair = nearestPin(pinList, distanceToNearestPin, queryPoint);
@@ -96,7 +110,7 @@ public class Model {
 
             Point2D mouseCoordPoint = new Point2D.Double(screenX, screenY);
 
-            Point2D.Float pinAsCoords = MapUtil.geoLocationToCanvas(closestPin, mapBound, mapCanvas);
+            Point2D.Float pinAsCoords = MapUtil.geoLocationToCanvas(closestPin, currentBound, mapCanvas);
 
             Bound pinBound = new Bound(pinAsCoords.x - 10, pinAsCoords.y - 40, pinAsCoords.x + 10, pinAsCoords.y + 5);
 
@@ -113,7 +127,7 @@ public class Model {
         Pin nearestPin = null;
         for (Pin pin : pins) {
             double distance = DistanceUtil.distance(queryPoint, pin);
-            if(distanceToNearestPin > distance) {
+            if (distanceToNearestPin > distance) {
                 distanceToNearestPin = distance;
                 nearestPin = pin;
             }
@@ -161,9 +175,24 @@ public class Model {
         requestRedraw(null);
     }
 
-
     public void requestRedraw(Bound bound) {
-        view.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
+        requestRedraw(bound, false);
+    }
+
+
+    public void requestRedraw(Bound bound, boolean djikstraRun) {
+        if(djikstraRun) {
+            view.redraw(wayMap, placeMap, pinList, routePinList, null, bound);
+        } else {
+            view.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
+        }
+    }
+
+    public void requestNearestRoadDraw(double x, double y, Canvas mapCanvas, Affine transform) {
+        if (visualizeNearestSearch) {
+            requestRedraw();
+            view.drawRoadDebug(graph.getNearestRoad(MapUtil.canvasToLatLon(x, y, mapBound, mapCanvas, transform)));
+        }
     }
 
     /**
@@ -187,23 +216,56 @@ public class Model {
             Address[][] newAdd = subAdd(addressFromTo);
             List<Road> path = new LinkedList<>();
 
+            List<List<Road>> visited = new LinkedList<>();
+            List<List<Road>> visitedBack = new LinkedList<>();
+
             for (int i = 0; i < newAdd.length; i++) {
                 pathfinder = pathfind(newAdd[i], transportOption);
                 Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
                 newPathBound.updateBound(pathTo.getLeft());
+
+                if(visualizeDjikstra) {
+                    visited.add(pathfinder.getVisitedList());
+                    visitedBack.add(pathfinder.getVisitedBackList());
+                }
+
+
                 for (int j = pathTo.getRight().size(); j > 0; j--) {
                     path.add(pathTo.getRight().get(j - 1));
                 }
             }
             route = flip(path);
+
+            if(visualizeDjikstra) {
+                System.out.println("Called in model");
+                view.redraw(wayMap, placeMap, pinList, routePinList, null, newPathBound);
+                view.performDijkstraDebug(visited, visitedBack, newPathBound, routePinList);
+                requestRedraw(newPathBound, true);
+            } else {
+                requestRedraw(newPathBound);
+            }
+
             view.setDirectionsPane(route);
-            requestRedraw(newPathBound);
+
+
+
         } else {
+
             pathfinder = pathfind(addressFromTo, transportOption);
             Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
             route = pathTo.getRight();
+
+            if(visualizeDjikstra) {
+                System.out.println("Called in model");
+                view.redraw(wayMap, placeMap, pinList, routePinList, null, pathTo.getLeft());
+                view.performDijkstraDebug(new LinkedList<>(List.of(pathfinder.getVisitedList())), new LinkedList<>(List.of(pathfinder.getVisitedBackList())), pathTo.getLeft(), routePinList);
+                requestRedraw(pathTo.getLeft(), true);
+            } else {
+                requestRedraw(pathTo.getLeft());
+
+            }
             view.setDirectionsPane(route);
-            requestRedraw(pathTo.getLeft());
+
         }
     }
 
@@ -212,7 +274,7 @@ public class Model {
     }
 
     private void placeRoutePins(Address[] addresses) {
-        for(Address address : addresses){
+        for (Address address : addresses) {
             Point2D.Float startPoint = new Point2D.Float((float) address.getX(), (float) address.getY());
             routePinList.add(new Pin(startPoint, Color.hsb(240, 0.5, 1), address.toString()));
         }
@@ -229,12 +291,9 @@ public class Model {
         return newAdd;
     }
 
-    private List<Road> flip (List<Road> roads) {
+    private List<Road> flip(List<Road> roads) {
         LinkedList<Road> flipped = new LinkedList<>();
         for (Road r : roads) flipped.addFirst(r);
         return flipped;
     }
-
-
-
 }

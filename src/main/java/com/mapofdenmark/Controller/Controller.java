@@ -100,6 +100,14 @@ public class Controller {
             view.setShowFPS(isNow);
             model.requestRedraw();
         });
+
+        mapViewController.getDebugDjikstraST().selectedProperty().addListener((obs, was, isNow) -> {
+            model.setVisualizeDjikstra(isNow);
+        });
+
+        mapViewController.getDebugKDNearest().selectedProperty().addListener((obs, was, isNow) -> {
+            model.setVisualizeNearestSearch(isNow);
+        });
     }
 
     public void initializePathChoiceButtons() {
@@ -247,6 +255,7 @@ public class Controller {
     private void initializeHover() {
         mapViewController.getMapCanvas().setOnMouseMoved(e -> {
             view.handleHover(e.getX(), e.getY(), mapViewController.getHoverInfoLabel());
+            model.requestNearestRoadDraw(e.getX(), e.getY(), mapViewController.getMapCanvas(), mapViewController.getTrans());
         });
     }
 
@@ -351,8 +360,12 @@ public class Controller {
         return mapViewController;
     }
 
-    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound mapBound, Canvas mapCanvas, double zoomFactor) {
-        model.requestHoverRoadName(queryPoint, screenX, screenY, mapBound, mapCanvas, zoomFactor);
+    public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Bound currentBound) {
+        model.requestHoverRoadName(queryPoint, screenX, screenY, mapViewController.getMapCanvas(), currentBound);
+    }
+
+    public void requestRedraw(Bound bound, boolean djikstraRun) {
+        model.requestRedraw(bound, djikstraRun);
     }
 
     public void requestRedraw(Bound bound) {
