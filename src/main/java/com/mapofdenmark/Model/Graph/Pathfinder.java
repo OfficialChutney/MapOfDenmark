@@ -440,10 +440,12 @@ public class Pathfinder {
     }
 
     public List<Road> getVisitedList() {
+        System.out.println("Pathfinder visited: " + visited.size());
         return visitedQueue;
     }
 
     public List<Road> getVisitedBackList() {
+        System.out.println("Pathfinder visited Back: " + visitedBack.size());
         return visitedBackQueue;
     }
 }

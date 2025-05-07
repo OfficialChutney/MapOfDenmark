@@ -853,8 +853,12 @@ public class MapView {
 
         AtomicInteger listIdx = new AtomicInteger(0);
 
+            System.out.println("Size of first: " + visited.get(0).size());
+            System.out.println("Size of back: " + visitedBack.get(0).size());
 
-        gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
+
+
+            gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
         gc.setFill(Color.RED);
         gc.setStroke(Color.RED);
         final boolean[] drawVisit = {true};
@@ -864,23 +868,29 @@ public class MapView {
 
         KeyFrame frame = new KeyFrame(new Duration(1), (ActionEvent evt) -> {
 
-            int backListSize = visitedBack.get(listIdx.get()).size();
-            int frontListSize = visited.get(listIdx.get()).size();
+            int backListSize = visitedBack.get(listIdx.get()).size() - 1;
+            int frontListSize = visited.get(listIdx.get()).size() - 1;
 
-            if (frontIdx.get() != frontListSize && backIdx.get() != backListSize) {
+            if (frontIdx.get() != frontListSize || backIdx.get() != backListSize) {
 
                 if(frontIdx.get() != frontListSize && drawVisit[0]) {
 
-                    drawVisit[0] = false;
                     visited.get(listIdx.get()).get(frontIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
                     frontIdx.getAndIncrement();
 
+                    if(backIdx.get() != backListSize) {
+                        drawVisit[0] = false;
+                    }
+
                 } else if(backIdx.get() != backListSize && !drawVisit[0]) {
 
-                    drawVisit[0] = true;
-                    visitedBack.get(listIdx.get()).get(backIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
 
+                    visitedBack.get(listIdx.get()).get(backIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
                     backIdx.getAndIncrement();
+
+                    if(frontIdx.get() != frontListSize) {
+                        drawVisit[0] = true;
+                    }
 
                 }
 
