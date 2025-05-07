@@ -536,6 +536,7 @@ public class MapView {
                 } else {
                     sb.append(String.format("Turn right after %.1f km._", curLength));
                 }
+                curLength = 0.0;
             }
 
             if (first) first = false;
