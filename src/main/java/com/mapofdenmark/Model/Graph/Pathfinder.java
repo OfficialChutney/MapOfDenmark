@@ -94,6 +94,9 @@ public class Pathfinder {
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
         int s = roadFrom.from();
+        int u = roadTo.to();
+
+        if(!G.connected(s,u,transportOption)) throw new IllegalArgumentException("No path found");
 
         distTo = new double[G.V()];
         distFrom = new double[G.V()];
@@ -101,12 +104,13 @@ public class Pathfinder {
         roadsFrom = new Road[G.V()];
 
         validateVertex(s);
+        validateVertex(u);
 
         for (int v = 0; v < G.V(); v++) {
             distTo[v] = Double.POSITIVE_INFINITY;
             distFrom[v] = Double.POSITIVE_INFINITY;
         }
-        distFrom[roadTo.to()] = 0.0;
+        distFrom[u] = 0.0;
         distTo[s] = 0.0;
 
         long time1 = System.currentTimeMillis();
@@ -274,7 +278,7 @@ public class Pathfinder {
     /**
      * Returns true if there is a path from the target vertex {@code s} to vertex {@code v}.
      *
-     * @param v the destination vertex
+     * @param u the destination vertex
      * @return {@code true} if there is a path from the source vertex
      * {@code s} to vertex {@code v}; {@code false} otherwise
      * @throws IllegalArgumentException unless {@code 0 <= v < V}

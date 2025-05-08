@@ -118,6 +118,7 @@ public class GraphHandler {
 
         graph.setTree(roads);
         clean();
+        graph.createComponents();
         return graph;
     }
 

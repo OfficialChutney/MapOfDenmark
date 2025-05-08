@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
+import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 
@@ -27,6 +28,9 @@ public class Graph implements Serializable {
     private int E; // Number of edges
     private List<Bag<Road>> adj, adjBack;
     private KDTree<Road> highways;
+    private TransportComponents bikeComponent;
+    private TransportComponents carComponent;
+    private TransportComponents walkComponent;
 
     /**
      * Initializes an empty graph with no vertices or edges.
@@ -171,5 +175,25 @@ public class Graph implements Serializable {
      */
     public void nodesToCoords() {
         highways.nodesToCoords(true);
+    }
+
+    public void createComponents() {
+        bikeComponent = new TransportComponents(this, TransportOption.BIKE);
+        carComponent = new TransportComponents(this, TransportOption.CAR);
+        walkComponent = new TransportComponents(this, TransportOption.WALK);
+    }
+
+    public boolean connected(int v, int u, TransportOption option) {
+        switch (option) {
+            case WALK -> {
+                return walkComponent.connected(v, u);
+            }
+            case BIKE -> {
+                return bikeComponent.connected(v, u);
+            }
+            default -> {
+                return carComponent.connected(v,u);
+            }
+        }
     }
 }
