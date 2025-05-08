@@ -100,10 +100,6 @@ public class View {
         mapView.setShowFPS(showFPS);
     }
 
-    public MapViewController getUiController() {
-        return controller.getUiController();
-    }
-
     public String getFileName() {
         return fileName;
     }
@@ -174,6 +170,10 @@ public class View {
 
     public void drawRoadDebug(Road road) {
         mapView.drawRoadDebug(road);
+    }
+
+    public void noPathFound() {
+        mapView.noPathFound();
     }
 
 

@@ -133,7 +133,7 @@ public class GraphHandler {
      * @param backwardsDirection true if backward travel permitted
      */
     public void addToRoadMap(Way way, int maxSpeed, boolean isBikeable, boolean isDriveable, boolean isWalkable, boolean forwardDirection, boolean backwardsDirection) {
-        RoadTagInfo rti = new RoadTagInfo(isBikeable, isDriveable, isWalkable, forwardDirection, backwardsDirection, maxSpeed);
+        RoadTagInfo rti = new RoadTagInfo(isDriveable, isBikeable, isWalkable, forwardDirection, backwardsDirection, maxSpeed);
         roadInfo.put(way.getID(), rti);
     }
 

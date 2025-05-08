@@ -226,10 +226,6 @@ public class Controller {
         // Route button click to trigger pathfinding
         mapViewController.getFindRoute().setOnAction(e -> {
             model.findRoute(transportOption, view.getSelectedAddresses());
-
-            if (!mapViewController.getDirectionsPane().visibleProperty().get()) {
-                mapViewController.getShowDirectionsPane().fire();
-            }
         });
 
         mapViewController.getAddViaRoute().setOnAction(e -> {

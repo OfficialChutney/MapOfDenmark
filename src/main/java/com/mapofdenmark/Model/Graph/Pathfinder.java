@@ -32,6 +32,7 @@ public class Pathfinder {
     private ExecutorService executor;
     private Address from, to;
     private boolean isDebugMode;
+    private final TransportOption TRO;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -54,6 +55,8 @@ public class Pathfinder {
         from = addressFromTo[0];
         to = addressFromTo[addressFromTo.length - 1];
 
+        TRO = transportOption;
+
         visited = new ConcurrentHashMap<>();
         visitedBack = new ConcurrentHashMap<>();
 
@@ -66,13 +69,26 @@ public class Pathfinder {
             visitedBackQueue = null;
             visitedQueue = null;
         }
-
-
-        System.out.println(addressFromTo[0]);
-        System.out.println(addressFromTo[1]);
-
         roadFrom = G.getRoad(addressFromTo[0]);
         roadTo = G.getRoad(addressFromTo[1]);
+
+        switch (TRO) {
+            case WALK -> {
+                if (!roadFrom.isWalk() || !roadTo.isWalk()) {
+                    throw new IllegalArgumentException("Start or end road is not walkable.");
+                }
+            }
+            case BIKE -> {
+                if (!roadFrom.isBike() || !roadTo.isBike()) {
+                    throw new IllegalArgumentException("Start or end road is not bikeable.");
+                }
+            }
+            case CAR -> {
+                if (!roadFrom.isCar() || !roadTo.isCar()) {
+                    throw new IllegalArgumentException("Start or end road is not drivable.");
+                }
+            }
+        }
 
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
@@ -99,12 +115,12 @@ public class Pathfinder {
         pq = new IndexMinPQ<>(G.V());
         qp = new IndexMinPQ<>(G.V());
 
-        pq.insert(s, distTo[s] + heuristics(source, target,transportOption));
-        qp.insert(roadTo.to(), heuristics(target, source, transportOption));
+        pq.insert(s, distTo[s] + heuristics(source, target));
+        qp.insert(roadTo.to(), heuristics(target, source));
 
         executor = Executors.newFixedThreadPool(2);
-        executor.submit(() -> performForwardSearch(G, transportOption, pq));
-        executor.submit(() -> performReverseSearch(G, transportOption, qp));
+        executor.submit(() -> performForwardSearch(G, pq));
+        executor.submit(() -> performReverseSearch(G, qp));
 
         try {
             executor.shutdown();
@@ -119,7 +135,7 @@ public class Pathfinder {
         assert check(G, s);
     }
 
-    private void performForwardSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> pq) {
+    private void performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
         while (!pq.isEmpty() && meetingPoint == -1) {
             int v = pq.delMin();
             if (visitedBack.containsKey(v)) {
@@ -134,12 +150,12 @@ public class Pathfinder {
             }
 
             for (Road e : G.adj(v)) {
-                relax(e, transportOption);
+                relax(e);
             }
         }
     }
 
-    private void performReverseSearch(Graph G, TransportOption transportOption, IndexMinPQ<Double> qp) {
+    private void performReverseSearch(Graph G, IndexMinPQ<Double> qp) {
         while (!qp.isEmpty() && meetingPoint == -1) {
             int u = qp.delMin();
             if (visited.containsKey(u)) {
@@ -155,38 +171,20 @@ public class Pathfinder {
             }
 
             for (Road r : G.adjBack(u)) {
-                relaxBack(r, transportOption);
+                relaxBack(r);
             }
         }
     }
 
     // relax edge e and update pq if changed
-    private void relax(Road r, TransportOption transportOption) {
+    private void relax(Road r) {
         int v = r.from(), w = r.to();
         double tentativeG;
 
-        switch (transportOption) {
-            case BIKE -> {
-                if(r.isBike()) {
-                    tentativeG = distTo[v] + r.getLength();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
-            case WALK -> {
-                if(r.isWalk()) {
-                    tentativeG = distTo[v] + r.getLength();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
-            default -> {
-                if(r.isCar()) {
-                    tentativeG = distTo[v] + r.weight();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
+        if(isLegalRoad(r)) {
+            tentativeG = distFrom[v] + r.weight();
+        } else {
+            tentativeG = Double.POSITIVE_INFINITY;
         }
 
         if (tentativeG < distTo[w]) {
@@ -195,7 +193,7 @@ public class Pathfinder {
 
             float[] c = r.coords();
             Point2D.Float wCoord = new Point2D.Float(c[c.length - 2], c[c.length - 1]);
-            double crowFlight = heuristics(wCoord, target, transportOption);
+            double crowFlight = heuristics(wCoord, target);
 
             double priority = distTo[w] + crowFlight;
 
@@ -210,32 +208,14 @@ public class Pathfinder {
         }
     }
 
-    private void relaxBack(Road r, TransportOption transportOption) {
+    private void relaxBack(Road r) {
         int v = r.to(), w = r.from();
         double tentativeG;
 
-        switch (transportOption) {
-            case BIKE -> {
-                if(r.isBike()) {
-                    tentativeG = distFrom[v] + r.getLength();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
-            case WALK -> {
-                if(r.isWalk()) {
-                    tentativeG = distFrom[v] + r.getLength();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
-            default -> {
-                if(r.isCar()) {
-                    tentativeG = distFrom[v] + r.weight();
-                } else {
-                    tentativeG = Double.POSITIVE_INFINITY;
-                }
-            }
+        if(isLegalRoad(r)) {
+            tentativeG = distFrom[v] + r.weight();
+        } else {
+            tentativeG = Double.POSITIVE_INFINITY;
         }
 
         if (tentativeG < distFrom[w]) {
@@ -244,7 +224,7 @@ public class Pathfinder {
 
             float[] c = r.coords();
             Point2D.Float wCoord = new Point2D.Float(c[0], c[1]);
-            double crowFlight = heuristics(wCoord, source, transportOption);
+            double crowFlight = heuristics(wCoord, source);
 
             double priority = distFrom[w] + crowFlight;
 
@@ -257,9 +237,9 @@ public class Pathfinder {
         }
     }
 
-    private double heuristics(Point2D.Float source, Point2D.Float target, TransportOption transportOption){
+    private double heuristics(Point2D.Float source, Point2D.Float target){
         double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
-        if(!(transportOption == TransportOption.CAR)) {
+        if(!(TRO == TransportOption.CAR)) {
             return distance;
         } else {
             return distance / maxSpeed;
@@ -287,9 +267,21 @@ public class Pathfinder {
      * {@code s} to vertex {@code v}; {@code false} otherwise
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
-    public boolean hasPathTo(int v) {
+    public boolean hasPathToForward(int v) {
         validateVertex(v);
-        return distTo[v] < Double.POSITIVE_INFINITY;
+        return distTo[v] < Double.POSITIVE_INFINITY || roadsTo[v] != null;
+    }
+    /**
+     * Returns true if there is a path from the target vertex {@code s} to vertex {@code v}.
+     *
+     * @param v the destination vertex
+     * @return {@code true} if there is a path from the source vertex
+     * {@code s} to vertex {@code v}; {@code false} otherwise
+     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     */
+    public boolean hasPathToBackward(int u) {
+        validateVertex(u);
+        return distFrom[u] < Double.POSITIVE_INFINITY || roadsFrom[u] != null;
     }
 
     /**
@@ -300,17 +292,19 @@ public class Pathfinder {
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
     public Pair<Bound, List<Road>> pathTo() {
-        if (meetingPoint == -1) return null;
+        if (meetingPoint == -1 || !hasPathToBackward(meetingPoint) || !hasPathToForward(meetingPoint)) throw new IllegalArgumentException("No path found");
         Bound pathBound = new Bound();
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
 
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
+
             pathBound.updateBound(e.getBound());
             path.add(e);
         }
 
         for (Road e = roadsFrom[meetingPoint]; e != null; e = roadsFrom[e.to()]) {
+
             pathBound.updateBound(e.getBound());
             reversePath.addFirst(e);
         }
@@ -380,6 +374,21 @@ public class Pathfinder {
         path.add(newLast);
 
         return new Pair<>(pathBound, path);
+    }
+
+
+    public boolean isLegalRoad(Road r) {
+        switch (TRO) {
+            case BIKE -> {
+                return r.isBike();
+            }
+            case WALK -> {
+                return r.isWalk();
+            }
+            default -> {
+                return r.isCar();
+            }
+        }
     }
 
     // check optimality conditions:

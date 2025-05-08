@@ -548,6 +548,10 @@ public class MapView {
     }
 
     public void setDirectionsPane(List<Road> route) {
+        if (!view.getUIController().getDirectionsPane().visibleProperty().get()) {
+            view.getUIController().getShowDirectionsPane().fire();
+        }
+
         ListView<String> directions = view.getUIController().getStringListView();
         String[] cutDirections = stringCutter(routeInfo(route));
         for (String cut : cutDirections) {
@@ -918,6 +922,17 @@ public class MapView {
 
         timeline.play();
         });
+    }
+
+    public void noPathFound() {
+        if (view.getUIController().getDirectionsPane().visibleProperty().get()) {
+            view.getUIController().getShowDirectionsPane().fire();
+        }
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("No Path Found");
+        alert.setHeaderText(null);
+        alert.setContentText("No path was found.");
+        alert.showAndWait();
     }
 
 
