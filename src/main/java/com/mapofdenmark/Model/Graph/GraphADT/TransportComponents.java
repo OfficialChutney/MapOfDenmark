@@ -12,9 +12,9 @@ public class TransportComponents implements Serializable {
     private final int[] compId;
 
     public TransportComponents(Graph G, TransportOption mode) {
-        UF uf = new UF(G.V());
+        UnionFind uf = new UnionFind(G.V());
         for (Road r : G.edges()) {
-            if (mode == TransportOption.BIKE ? r.isBike() : mode == TransportOption.WALK? r.isWalk() : r.isCar()) {
+            if (mode == TransportOption.BIKE ? r.isBike() : mode == TransportOption.WALK ? r.isWalk() : r.isCar()) {
                 uf.union(r.from(), r.to());
             }
         }

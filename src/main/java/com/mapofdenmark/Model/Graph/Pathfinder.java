@@ -2,6 +2,9 @@ package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.Restriction;
+import com.mapofdenmark.Model.Parsing.Turn;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
@@ -38,7 +41,7 @@ public class Pathfinder {
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
      * vertex in the edge-weighted digraph {@code G}.
      *
-     * @param G           the edge-weighted digraph
+     * @param G             the edge-weighted digraph
      * @param addressFromTo the source vertex
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
@@ -47,6 +50,7 @@ public class Pathfinder {
         maxSpeed = 0;
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
+                System.out.println("Negative weight");
                 throw new IllegalArgumentException("edge " + r + " has negative weight");
             }
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
@@ -62,33 +66,15 @@ public class Pathfinder {
 
         this.isDebugMode = isDebugMode;
 
-        if(isDebugMode) {
+        if (isDebugMode) {
             visitedBackQueue = new LinkedList<>();
             visitedQueue = new LinkedList<>();
         } else {
             visitedBackQueue = null;
             visitedQueue = null;
         }
-        roadFrom = G.getRoad(addressFromTo[0]);
-        roadTo = G.getRoad(addressFromTo[1]);
-
-        switch (TRO) {
-            case WALK -> {
-                if (!roadFrom.isWalk() || !roadTo.isWalk()) {
-                    throw new IllegalArgumentException("Start or end road is not walkable.");
-                }
-            }
-            case BIKE -> {
-                if (!roadFrom.isBike() || !roadTo.isBike()) {
-                    throw new IllegalArgumentException("Start or end road is not bikeable.");
-                }
-            }
-            case CAR -> {
-                if (!roadFrom.isCar() || !roadTo.isCar()) {
-                    throw new IllegalArgumentException("Start or end road is not drivable.");
-                }
-            }
-        }
+        roadFrom = G.getRoad(addressFromTo[0], TRO);
+        roadTo = G.getRoad(addressFromTo[1], TRO);
 
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
@@ -96,7 +82,10 @@ public class Pathfinder {
         int s = roadFrom.from();
         int u = roadTo.to();
 
-        if(!G.connected(s,u,transportOption)) throw new IllegalArgumentException("No path found");
+        if (!G.connected(s, u, transportOption)) {
+            System.out.println("Not connected in UF");
+            throw new IllegalArgumentException("No path found");
+        }
 
         distTo = new double[G.V()];
         distFrom = new double[G.V()];
@@ -131,6 +120,7 @@ public class Pathfinder {
             executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
 
         } catch (InterruptedException e) {
+            System.out.println("InterrupetException");
             e.printStackTrace();
         }
 
@@ -149,7 +139,7 @@ public class Pathfinder {
             }
             visited.put(v, 0);
 
-            if(isDebugMode && roadsTo[v] != null) {
+            if (isDebugMode && roadsTo[v] != null) {
                 visitedQueue.add(roadsTo[v]);
             }
 
@@ -170,7 +160,7 @@ public class Pathfinder {
 
             visitedBack.put(u, 0);
 
-            if(isDebugMode && roadsFrom[u] != null) {
+            if (isDebugMode && roadsFrom[u] != null) {
                 visitedBackQueue.add(roadsFrom[u]);
             }
 
@@ -183,13 +173,20 @@ public class Pathfinder {
     // relax edge e and update pq if changed
     private void relax(Road r) {
         int v = r.from(), w = r.to();
-        double tentativeG;
+        Road prev = roadsTo[v];
 
-        if(isLegalRoad(r)) {
-            tentativeG = distFrom[v] + r.weight();
-        } else {
-            tentativeG = Double.POSITIVE_INFINITY;
+
+        if (!isLegalRoad(r) || !turnAllowed(prev, r, false)) {
+            if(!(turnAllowed(prev, r, false))) {
+                System.out.println(false);
+            }
+            return;
         }
+
+
+        double tentativeG = distTo[v] + r.weight();
+
+
 
         if (tentativeG < distTo[w]) {
             distTo[w] = tentativeG;
@@ -214,13 +211,18 @@ public class Pathfinder {
 
     private void relaxBack(Road r) {
         int v = r.to(), w = r.from();
-        double tentativeG;
 
-        if(isLegalRoad(r)) {
-            tentativeG = distFrom[v] + r.weight();
-        } else {
-            tentativeG = Double.POSITIVE_INFINITY;
+        Road prev = roadsFrom[v];
+        if (!isLegalRoad(r) || !turnAllowed(prev, r, true)) {
+            if(!(turnAllowed(prev, r, true))) {
+                System.out.println(false);
+            }
+            return;
         }
+
+
+
+        double tentativeG = distFrom[v] + r.weight();
 
         if (tentativeG < distFrom[w]) {
             distFrom[w] = tentativeG;
@@ -241,9 +243,9 @@ public class Pathfinder {
         }
     }
 
-    private double heuristics(Point2D.Float source, Point2D.Float target){
-        double distance = DistanceUtil.distance(source.getY(), source.getX() ,target.getY(), target.getX());
-        if(!(TRO == TransportOption.CAR)) {
+    private double heuristics(Point2D.Float source, Point2D.Float target) {
+        double distance = DistanceUtil.distance(source.getY(), source.getX(), target.getY(), target.getX());
+        if (!(TRO == TransportOption.CAR)) {
             return distance;
         } else {
             return distance / maxSpeed;
@@ -275,6 +277,7 @@ public class Pathfinder {
         validateVertex(v);
         return distTo[v] < Double.POSITIVE_INFINITY || roadsTo[v] != null;
     }
+
     /**
      * Returns true if there is a path from the target vertex {@code s} to vertex {@code v}.
      *
@@ -296,7 +299,10 @@ public class Pathfinder {
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
     public Pair<Bound, List<Road>> pathTo() {
-        if (meetingPoint == -1 || !hasPathToBackward(meetingPoint) || !hasPathToForward(meetingPoint)) throw new IllegalArgumentException("No path found");
+        if (meetingPoint == -1 || !hasPathToBackward(meetingPoint) || !hasPathToForward(meetingPoint)) {
+            System.out.println("No path in pathTo");
+            throw new IllegalArgumentException("No path found");
+        }
         Bound pathBound = new Bound();
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
@@ -345,7 +351,10 @@ public class Pathfinder {
             }
         }
 
-        if (bestFirstNode == null || bestLastNode == null) throw new IllegalStateException();
+        if (bestFirstNode == null || bestLastNode == null) {
+            System.out.println("BestFirst != bestLast");
+            throw new IllegalStateException();
+        }
 
         int firstIndex = 0;
         int lastIndex = last.coords().length / 2;
@@ -448,8 +457,10 @@ public class Pathfinder {
     // throw an IllegalArgumentException unless {@code 0 <= v < V}
     private void validateVertex(int v) {
         int V = distTo.length;
-        if (v < 0 || v >= V)
+        if (v < 0 || v >= V) {
+            System.out.println("vertex " + v + " is not between 0 and " + (V - 1));
             throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
+        }
     }
 
     public List<Road> getVisitedList() {
@@ -460,6 +471,80 @@ public class Pathfinder {
     public List<Road> getVisitedBackList() {
         System.out.println("Pathfinder visited Back: " + visitedBack.size());
         return visitedBackQueue;
+    }
+
+    private boolean turnAllowed(Road prev, Road next, boolean isReverse) {
+        // if there was no prev (we’re at the start), allow any turn
+        if (prev == null) return true;
+
+        if (TRO == TransportOption.WALK) {
+            return true;
+        }
+        Turn t;
+        if(isReverse) {
+            t = classifyTurn(computeAngle(next, prev));
+        } else {
+            t = classifyTurn(computeAngle(prev, next));
+        }
+
+
+        // now check against any restrictions on the *next* road whose via-vertex is bx,by
+        for (Restriction res : next.getRestrictions()) {
+            if (res.getViaVertex() != prev.to() || res.getExcepted().contains(TRO)) continue;
+            switch (res.getType()) {
+                case NO_LEFT_TURN -> {
+                    if (t == Turn.LEFT) return false;
+                }
+                case NO_RIGHT_TURN -> {
+                    if (t == Turn.RIGHT) return false;
+                }
+                case NO_STRAIGHT_ON -> {
+                    if (t == Turn.STRAIGHT) return false;
+                }
+                case NO_U_TURN -> {
+                    if (t == Turn.UTURN) return false;
+                }
+                case ONLY_LEFT_TURN -> {
+                    if (t != Turn.LEFT) return false;
+                }
+                case ONLY_RIGHT_TURN -> {
+                    if (t != Turn.RIGHT) return false;
+                }
+                case ONLY_STRAIGHT_ON -> {
+                    if (t != Turn.STRAIGHT) return false;
+                }
+                case ONLY_U_TURN -> {
+                    if (t != Turn.UTURN) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private double computeAngle(Road prev, Road next) {
+        float[] p = prev.coords();
+        // A = second‐to‐last point of prev
+        double ax = p[p.length - 4], ay = p[p.length - 3];
+        // B = last point of prev
+        double bx = p[p.length - 2], by = p[p.length - 1];
+
+        float[] n = next.coords();
+        // C = first point of next
+        double cx = n[0], cy = n[1];
+
+        double vx1 = bx - ax, vy1 = by - ay;
+        double vx2 = cx - bx, vy2 = cy - by;
+
+        double angleRad = Math.atan2(vx1 * vy2 - vy1 * vx2, vx1 * vx2 + vy1 * vy2);
+        double angleDeg = Math.toDegrees(angleRad);
+        return (angleDeg + 360) % 360;
+    }
+
+    private Turn classifyTurn(double angDeg) {
+        if      (angDeg > 135 && angDeg < 225) return Turn.UTURN;
+        else if (angDeg > 45  && angDeg <= 135) return Turn.LEFT;
+        else if (angDeg >= 225 && angDeg < 315) return Turn.RIGHT;
+        else                                     return Turn.STRAIGHT;
     }
 }
 

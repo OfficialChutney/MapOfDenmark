@@ -20,12 +20,12 @@ public class RoadTagInfo implements Serializable {
     /**
      * Constructs tag information for a road segment.
      *
-     * @param car       true if motor vehicles are permitted
-     * @param bike      true if bicycles are permitted
-     * @param walk      true if pedestrians are permitted
-     * @param forward   true if travel in the forward direction is allowed
-     * @param backward  true if travel in the backward direction is allowed
-     * @param maxSpeed  the maximum allowed speed on this segment (in units consistent with weight calculation)
+     * @param car      true if motor vehicles are permitted
+     * @param bike     true if bicycles are permitted
+     * @param walk     true if pedestrians are permitted
+     * @param forward  true if travel in the forward direction is allowed
+     * @param backward true if travel in the backward direction is allowed
+     * @param maxSpeed the maximum allowed speed on this segment (in units consistent with weight calculation)
      */
     public RoadTagInfo(boolean car, boolean bike, boolean walk, boolean forward, boolean backward, int maxSpeed) {
         this.car = car;
@@ -77,4 +77,6 @@ public class RoadTagInfo implements Serializable {
     public int getMaxSpeed() {
         return maxSpeed;
     }
+
+
 }

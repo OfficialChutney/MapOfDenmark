@@ -5,6 +5,7 @@ import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Model.Elements.*;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphHandler;
+import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
@@ -65,6 +66,7 @@ public class OSMParser extends OSMContentHandler {
     private LoadingController lc;
     private GraphHandler graphHandler;
     private List<Way> highways;
+    private String[] except;
 
     /**
      * Creates a new parser that processes OSM data and reports progress.
@@ -151,7 +153,6 @@ public class OSMParser extends OSMContentHandler {
         EnumMap<ElementTypes, KDTree<Place>> placeTreeMap = new EnumMap<>(ElementTypes.class);
 
 
-
         ExecutorService kdTreeExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
         List<Future<?>> kdTreeFutures = new ArrayList<>();
 
@@ -182,7 +183,7 @@ public class OSMParser extends OSMContentHandler {
         for (Future<?> future : kdTreeFutures) {
             try {
                 future.get();
-                if(lc != null) {
+                if (lc != null) {
                     lc.updateKDOffset();
                 }
             } catch (InterruptedException | ExecutionException e) {
@@ -350,6 +351,7 @@ public class OSMParser extends OSMContentHandler {
                             updateBound(node);
                             containsMoreThanRelation = true;
                         } else {
+                            System.out.println();
                             addRelation = false;
                         }
                     }
@@ -403,6 +405,7 @@ public class OSMParser extends OSMContentHandler {
     public void clearValues() {
         elementType = null;
         boundary = null;
+        except = null;
 
         currentNode = null;
         currentRelation = null;
@@ -424,6 +427,7 @@ public class OSMParser extends OSMContentHandler {
         containsMoreThanRelation = false;
 
     }
+
     /**
      * Applies collected nodes and tags to the current element and resets state.
      */
@@ -445,8 +449,8 @@ public class OSMParser extends OSMContentHandler {
                         Place place = new Place(currentNode, name, elementType);
                         currentNode = place;
                         placeMap.get(elementType).add(place);
-                    } catch(NullPointerException e) {
-                        throw new RuntimeException("No name for place : " + elementType.name() + ", ID: "+ currentNode.getID() +"\n" +e);
+                    } catch (NullPointerException e) {
+                        throw new RuntimeException("No name for place : " + elementType.name() + ", ID: " + currentNode.getID() + "\n" + e);
                     }
                 }
             }
@@ -636,12 +640,20 @@ public class OSMParser extends OSMContentHandler {
 
                     case "unclassified" -> elementType = ElementTypes.HIGHWAY_UNCLASSIFIED;
                     case "service" -> elementType = ElementTypes.HIGHWAY_SERVICE;
-                    case "cycleway" -> elementType = ElementTypes.HIGHWAY_CYCLEWAY;
-                    case "traffic_signal","proposed"-> {
+                    case "cycleway" -> {
+                        elementType = ElementTypes.HIGHWAY_CYCLEWAY;
+                        isDriveable  = false;
+                        isWalkable = false;
+                    }
+                    case "traffic_signal", "proposed" -> {
                         //Ignore. Not relevant to save.
                     }
                     case "track" -> elementType = ElementTypes.HIGHWAY_TRACK;
-                    case "steps", "path", "footway", "bridleway" -> elementType = ElementTypes.HIGHWAY_FOOTWAY;
+                    case "steps", "path", "footway", "bridleway" -> {
+                        elementType = ElementTypes.HIGHWAY_FOOTWAY;
+                        isDriveable = false;
+                        isBikeable = false;
+                    }
                     default -> elementType = ElementTypes.HIGHWAY_UNDEFINED;
                 }
             }
@@ -763,6 +775,85 @@ public class OSMParser extends OSMContentHandler {
 
                 }
             }
+
+            case "except" -> {
+                if (currentRelation != null) {
+                    except = value.split(";");
+                }
+            }
+
+            case "restriction" -> {
+
+                if (currentRelation != null) {
+
+                    try {
+                        RestrictionType type = null;
+                        switch (value) {
+                            case "no_right_turn" -> {
+                                type = RestrictionType.NO_RIGHT_TURN;
+                            }
+                            case "no_left_turn" -> {
+                                type = RestrictionType.NO_LEFT_TURN;
+
+                            }
+                            case "no_u_turn" -> {
+                                type = RestrictionType.NO_U_TURN;
+                            }
+                            case "no_straight_on" -> {
+                                type = RestrictionType.NO_STRAIGHT_ON;
+
+                            }
+                            case "only_right_turn" -> {
+                                type = RestrictionType.ONLY_RIGHT_TURN;
+
+                            }
+                            case "only_left_turn" -> {
+                                type = RestrictionType.ONLY_LEFT_TURN;
+
+                            }
+                            case "only_u_turn" -> {
+                                type = RestrictionType.ONLY_U_TURN;
+
+                            }
+                            case "only_straight_on" -> {
+                                type = RestrictionType.ONLY_STRAIGHT_ON;
+                            }
+                        }
+
+                        long from = currentRelation.getOther().getFirst().getID();
+                        long to = currentRelation.getOther().getLast().getID();
+                        long via = currentNodes.getFirst().getID();
+
+                        if (except != null) {
+
+                            Set<TransportOption> excemption = new HashSet<>();
+                            for (String s : except) {
+                                switch (s) {
+                                    case "motorcar" -> {
+                                        excemption.add(TransportOption.CAR);
+                                    }
+                                    case "bicycle" -> {
+                                        excemption.add(TransportOption.BIKE);
+                                    }
+                                }
+                            }
+
+                            if (!excemption.isEmpty() && type != null) {
+                                graphHandler.addRestriction(from, via, to, type, excemption);
+                                return;
+                            }
+                        }
+
+                        if (type != null) {
+                            graphHandler.addRestriction(from, via, to, type);
+                        }
+
+                    } catch(NoSuchElementException e) {
+                        return;
+                    }
+                }
+            }
+
             case "oneway" -> {
                 switch (value) {
                     case "yes" -> backwardDirection = false;
@@ -789,6 +880,7 @@ public class OSMParser extends OSMContentHandler {
             case "bicycle" -> {
                 switch (value) {
                     case "no" -> isBikeable = false;
+                    case "yes" -> isBikeable = true;
                 }
             }
             case "area" -> {
@@ -797,6 +889,7 @@ public class OSMParser extends OSMContentHandler {
             case "foot" -> {
                 switch (value) {
                     case "no" -> isWalkable = false;
+                    case "yes" -> isWalkable = true;
 
                 }
             }
@@ -838,13 +931,13 @@ public class OSMParser extends OSMContentHandler {
     }
 
     public void updateInfoText(String text, boolean forceUpdate) {
-        if(lc != null) {
+        if (lc != null) {
             lc.updateInfoText(text, forceUpdate);
         }
     }
 
     public void updateInfoText(Object o, boolean forceUpdate) {
-        if(lc != null) {
+        if (lc != null) {
             lc.updateInfoText(o, forceUpdate);
         }
     }

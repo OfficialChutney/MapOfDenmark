@@ -1,5 +1,7 @@
 package com.mapofdenmark.Model.KDTree;
 
+import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 
@@ -66,7 +68,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
      * @return the closest KDItem or the current candidate if no closer item is found
      */
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull) {
+    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option) {
         T candidate = null;
         float currentShorts = Float.POSITIVE_INFINITY;
         for (T item : array) {
@@ -74,6 +76,22 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
             if (skipThisItem) {
                 skipThisItem = ignoreDuplicate.contains(item);
             }
+
+            if(option != null && item instanceof Road r) {
+
+                switch (option) {
+                    case BIKE -> {
+                        skipThisItem = !(r.isBike());
+                    }
+                    case WALK -> {
+                        skipThisItem = !(r.isWalk());
+                    }
+                    default -> {
+                        skipThisItem = !(r.isCar());
+                    }
+                }
+            }
+
             if(!nameCanNull) {
                 skipThisItem = (item.getName() == null);
             }

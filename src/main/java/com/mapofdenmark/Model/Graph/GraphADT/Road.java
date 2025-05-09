@@ -1,12 +1,14 @@
 package com.mapofdenmark.Model.Graph.GraphADT;
 
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Parsing.Restriction;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,6 +29,7 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     private RoadTagInfo roadTagInfo;
     private double length;
     private double weight;
+    private List<Restriction> restrictions;
 
     /**
      * Constructs a Road with a unique identifier, tagging info, and a list of geographic nodes.
@@ -51,7 +54,7 @@ public class Road extends Way implements Comparable<Road>, Serializable {
         length = DistanceUtil.distance(nodes);
         weight = length / getMaxSpeed();
         this.bound = bound;
-
+        restrictions = new ArrayList<>();
         this.roadTagInfo = roadTagInfo;
     }
 
@@ -160,15 +163,6 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     }
 
     /**
-     * Returns the associated RoadTagInfo containing metadata.
-     *
-     * @return the RoadTagInfo instance
-     */
-    public RoadTagInfo getRoadTagInfo() {
-        return roadTagInfo;
-    }
-
-    /**
      * Compares this road to another by their weight for ordering in priority queues.
      *
      * @param o the other Road to compare against
@@ -187,5 +181,13 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     @Override
     public String toString() {
         return super.toString();
+    }
+
+    public void addRestriction(Restriction r) {
+        restrictions.add(r);
+    }
+
+    public List<Restriction> getRestrictions() {
+        return restrictions;
     }
 }

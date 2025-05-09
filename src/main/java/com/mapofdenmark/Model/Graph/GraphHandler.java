@@ -7,6 +7,8 @@ import com.mapofdenmark.Model.Graph.GraphADT.RoadTagInfo;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
+import com.mapofdenmark.Model.Parsing.Restriction;
+import com.mapofdenmark.Model.Parsing.RestrictionType;
 
 import java.util.*;
 
@@ -28,11 +30,14 @@ public class GraphHandler {
      */
     private Map<Long, RoadTagInfo> roadInfo;
 
+    private Map<Long, Restriction> restrictionMap;
+
     /**
      * Constructs a new GraphHandler with empty road metadata.
      */
     public GraphHandler() {
         roadInfo = new HashMap<>();
+        restrictionMap = new HashMap<>();
     }
 
     /**
@@ -90,11 +95,24 @@ public class GraphHandler {
                 // Assign intersection IDs
                 intersections.putIfAbsent(firstNode.getID(), intersections.size());
                 intersections.putIfAbsent(lastNode.getID(), intersections.size());
+                Restriction restriction = restrictionMap.get(way.getID());
+
 
                 if (rti.isForward()) {
+
                     Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(segmentNodes), way.getNameBytes(), roadBound);
                     forwardRoad.setFrom(intersections.get(firstNode.getID()));
                     forwardRoad.setTo(intersections.get(lastNode.getID()));
+
+                    if(restriction != null) {
+                        if(restriction.getViaNode() == lastNode.getID()) {
+
+                            restriction.setViaVertex(intersections.get(lastNode.getID()));
+
+                            forwardRoad.addRestriction(restriction);
+                        }
+                    }
+
                     graph.addEdge(forwardRoad);
                     roads.add(forwardRoad);
                 }
@@ -105,6 +123,15 @@ public class GraphHandler {
                     Road backwardRoad = new Road(way.getID(), rti, reversedNodes, way.getNameBytes(), roadBound);
                     backwardRoad.setFrom(intersections.get(lastNode.getID()));
                     backwardRoad.setTo(intersections.get(firstNode.getID()));
+
+                    if(restriction != null) {
+                        if(restriction.getViaNode() == firstNode.getID()) {
+                            restriction.setViaVertex(intersections.get(firstNode.getID()));
+                            backwardRoad.addRestriction(restriction);
+                        }
+                    }
+
+
                     graph.addEdge(backwardRoad);
                     roads.add(backwardRoad);
                 }
@@ -136,6 +163,14 @@ public class GraphHandler {
     public void addToRoadMap(Way way, int maxSpeed, boolean isBikeable, boolean isDriveable, boolean isWalkable, boolean forwardDirection, boolean backwardsDirection) {
         RoadTagInfo rti = new RoadTagInfo(isDriveable, isBikeable, isWalkable, forwardDirection, backwardsDirection, maxSpeed);
         roadInfo.put(way.getID(), rti);
+    }
+
+    public void addRestriction(long from, long via, long to, RestrictionType type) {
+        restrictionMap.put(from, new Restriction(from, via, to, type));
+    }
+
+    public void addRestriction(long from, long via, long to, RestrictionType type ,Set<TransportOption> exception) {
+        restrictionMap.put(from, new Restriction(from, via, to, type ,exception));
     }
 
     /**

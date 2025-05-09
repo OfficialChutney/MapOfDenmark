@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Graph.TransportOption;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
@@ -44,7 +45,7 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @param ignoreDuplicate a set of items to skip from consideration
      * @return the nearest item found that meets the search criteria
      */
-    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull);
+    public abstract T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option);
 
     /**
      * Finds the nearest item to the specified search point.
@@ -53,11 +54,15 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @return the nearest item found
      */
     public T nearest(Point2D.Float searchPoint) {
-        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, true);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, true, null);
+    }
+
+    public T nearest(Point2D.Float searchPoint, TransportOption option) {
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, true, option);
     }
 
     public T nearest(Point2D.Float searchPoint, boolean nameCanNull) {
-        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, nameCanNull);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, null, nameCanNull, null);
     }
 
     /**
@@ -68,7 +73,7 @@ public abstract class KDTree<T extends KDItem> implements Serializable {
      * @return the nearest non-duplicate item found
      */
     public T nearestNonDuplicate(Point2D.Float searchPoint, Set<T> ignoreDuplicate) {
-        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, ignoreDuplicate, true);
+        return nearest(searchPoint , Float.POSITIVE_INFINITY, null, ignoreDuplicate, true, null);
     }
 
     /**

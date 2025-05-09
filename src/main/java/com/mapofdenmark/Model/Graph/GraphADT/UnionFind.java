@@ -2,7 +2,6 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 
 import java.io.Serial;
 import java.io.Serializable;
-
 /**
  *  The {@code UF} class represents a
  *  union–find data structure.
@@ -28,7 +27,7 @@ import java.io.Serializable;
  *  @author Robert Sedgewick
  *  @author Kevin Wayne
  */
-public class UF implements Serializable {
+public class UnionFind implements Serializable {
     @Serial
     private static final long serialVersionUID = 7812947128374987123L;
 
@@ -43,7 +42,7 @@ public class UF implements Serializable {
      * @param n the number of elements
      * @throws IllegalArgumentException if {@code n < 0}
      */
-    public UF(int n) {
+    public UnionFind(int n) {
         parent = new int[n];
         size = new int[n];
         for (int i = 0; i < n; i++) {
@@ -120,4 +119,3 @@ public class UF implements Serializable {
         }
     }
 }
-

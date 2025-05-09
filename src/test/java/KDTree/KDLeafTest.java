@@ -38,7 +38,7 @@ class KDLeafTest {
     @Test
     void nearest_ReturnsClosestPlace() {
         Point2D.Float searchPoint = new Point2D.Float(15.0f, 25.0f);
-        Place result = leaf.nearest(searchPoint, Float.POSITIVE_INFINITY, null, null, true);
+        Place result = leaf.nearest(searchPoint, Float.POSITIVE_INFINITY, null, null, true, null);
         assertEquals(place1, result);
     }
 

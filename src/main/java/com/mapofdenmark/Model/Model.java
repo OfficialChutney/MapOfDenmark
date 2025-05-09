@@ -268,6 +268,7 @@ public class Model {
 
             }
         } catch(IllegalArgumentException e) {
+            e.printStackTrace();
             view.noPathFound();
             route = null;
             routePinList.clear();

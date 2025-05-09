@@ -160,8 +160,8 @@ public class Graph implements Serializable {
      * @param address the query point (latitude/longitude)
      * @return the Road instance nearest to <code>address</code>
      */
-    public Road getRoad(Point2D.Float address) {
-        return highways.nearest(address);
+    public Road getRoad(Point2D.Float address, TransportOption option) {
+        return highways.nearest(address, option);
     }
 
     public Road getNearestRoad(Point2D.Float queryPoint) {
@@ -195,5 +195,9 @@ public class Graph implements Serializable {
                 return carComponent.connected(v,u);
             }
         }
+    }
+
+    public void addRestriction() {
+
     }
 }
