@@ -68,15 +68,21 @@ public class Pathfinder {
 
         this.isDebugMode = isDebugMode;
 
+        roadFrom = G.getRoad(addressFromTo[0], TRO);
+        roadTo = G.getRoad(addressFromTo[1], TRO);
+
         if (isDebugMode) {
             visitedBackQueue = new LinkedList<>();
             visitedQueue = new LinkedList<>();
+
+            visitedBackQueue.add(roadTo);
+            visitedQueue.add(roadFrom);
         } else {
             visitedBackQueue = null;
             visitedQueue = null;
         }
-        roadFrom = G.getRoad(addressFromTo[0], TRO);
-        roadTo = G.getRoad(addressFromTo[1], TRO);
+
+
 
         System.out.println("Road from name: " + roadFrom.getName());
         System.out.println("Road to name: " + roadTo.getName());
