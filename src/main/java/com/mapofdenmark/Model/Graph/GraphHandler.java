@@ -30,7 +30,8 @@ public class GraphHandler {
      */
     private Map<Long, RoadTagInfo> roadInfo;
 
-    private Map<Long, Restriction> restrictionMap;
+    private Map<Long, List<Restriction>> restrictionMap;
+    private Map<Integer, List<Restriction>> vertexRestrictionMap;
 
     /**
      * Constructs a new GraphHandler with empty road metadata.
@@ -38,6 +39,7 @@ public class GraphHandler {
     public GraphHandler() {
         roadInfo = new HashMap<>();
         restrictionMap = new HashMap<>();
+        vertexRestrictionMap = new HashMap<>();
     }
 
     /**
@@ -95,24 +97,22 @@ public class GraphHandler {
                 // Assign intersection IDs
                 intersections.putIfAbsent(firstNode.getID(), intersections.size());
                 intersections.putIfAbsent(lastNode.getID(), intersections.size());
-                Restriction restriction = restrictionMap.get(way.getID());
+
+                if(restrictionMap.containsKey(firstNode.getID()) && intersections.containsKey(firstNode.getID())) {
+                    int vertex = intersections.get(firstNode.getID());
+                    vertexRestrictionMap.put(vertex, restrictionMap.get(firstNode.getID()));
+                }
+
+                if(restrictionMap.containsKey(lastNode.getID()) && intersections.containsKey(lastNode.getID())) {
+                    int vertex = intersections.get(lastNode.getID());
+                    vertexRestrictionMap.put(vertex, restrictionMap.get(lastNode.getID()));
+                }
 
 
                 if (rti.isForward()) {
-
                     Road forwardRoad = new Road(way.getID(), rti, new ArrayList<>(segmentNodes), way.getNameBytes(), roadBound);
                     forwardRoad.setFrom(intersections.get(firstNode.getID()));
                     forwardRoad.setTo(intersections.get(lastNode.getID()));
-
-                    if(restriction != null) {
-                        if(restriction.getViaNode() == lastNode.getID()) {
-
-                            restriction.setViaVertex(intersections.get(lastNode.getID()));
-
-                            forwardRoad.addRestriction(restriction);
-                        }
-                    }
-
                     graph.addEdge(forwardRoad);
                     roads.add(forwardRoad);
                 }
@@ -123,26 +123,18 @@ public class GraphHandler {
                     Road backwardRoad = new Road(way.getID(), rti, reversedNodes, way.getNameBytes(), roadBound);
                     backwardRoad.setFrom(intersections.get(lastNode.getID()));
                     backwardRoad.setTo(intersections.get(firstNode.getID()));
-
-                    if(restriction != null) {
-                        if(restriction.getViaNode() == firstNode.getID()) {
-                            restriction.setViaVertex(intersections.get(firstNode.getID()));
-                            backwardRoad.addRestriction(restriction);
-                        }
-                    }
-
-
                     graph.addEdge(backwardRoad);
                     roads.add(backwardRoad);
                 }
 
                 startIdx = endIdx;
             }
-            if(lc != null) {
+            if (lc != null) {
                 lc.updateGraphOffset(highways.size());
             }
         }
 
+        graph.setRestrictionMap(vertexRestrictionMap);
         graph.setTree(roads);
         clean();
         graph.createComponents();
@@ -166,12 +158,16 @@ public class GraphHandler {
     }
 
     public void addRestriction(long from, long via, long to, RestrictionType type) {
-        restrictionMap.put(from, new Restriction(from, via, to, type));
+        restrictionMap.computeIfAbsent(via, k -> new ArrayList<>())
+                .add(new Restriction(from, to, type));
     }
 
-    public void addRestriction(long from, long via, long to, RestrictionType type ,Set<TransportOption> exception) {
-        restrictionMap.put(from, new Restriction(from, via, to, type ,exception));
+
+    public void addRestriction(long from, long via, long to, RestrictionType type, Set<TransportOption> exception) {
+        restrictionMap.computeIfAbsent(via, k -> new ArrayList<>())
+                .add(new Restriction(from, to, type, exception));
     }
+
 
     /**
      * Clears internal temporary mappings to free memory after graph construction.
@@ -181,5 +177,7 @@ public class GraphHandler {
         roadInfo = null;
         intersections.clear();
         intersections = null;
+        restrictionMap.clear();
+        restrictionMap = null;
     }
 }

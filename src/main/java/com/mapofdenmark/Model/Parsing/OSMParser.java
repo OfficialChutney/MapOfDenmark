@@ -821,6 +821,9 @@ public class OSMParser extends OSMContentHandler {
                             case "only_straight_on" -> {
                                 type = RestrictionType.ONLY_STRAIGHT_ON;
                             }
+                            case "no_entry" -> {
+                                type = RestrictionType.NO_ENTRY;
+                            }
                         }
 
                         long from = currentRelation.getOther().getFirst().getID();

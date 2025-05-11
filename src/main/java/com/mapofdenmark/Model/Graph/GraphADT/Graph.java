@@ -3,12 +3,15 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
+import com.mapofdenmark.Model.Parsing.Restriction;
 
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Represents a directed graph of roads between vertices, supporting edge insertion,
@@ -30,6 +33,7 @@ public class Graph implements Serializable {
     private TransportComponents bikeComponent;
     private TransportComponents carComponent;
     private TransportComponents walkComponent;
+    private Map<Integer, List<Restriction>> restrictionMap;
 
     /**
      * Initializes an empty graph with no vertices or edges.
@@ -208,5 +212,13 @@ public class Graph implements Serializable {
                 return carComponent.connectedWithPrivate(v,u);
             }
         }
+    }
+
+    public void setRestrictionMap(Map<Integer, List<Restriction>> restrictionMap) {
+        this.restrictionMap = restrictionMap;
+    }
+
+    public Map<Integer, List<Restriction>> getRestrictionMap() {
+        return restrictionMap;
     }
 }

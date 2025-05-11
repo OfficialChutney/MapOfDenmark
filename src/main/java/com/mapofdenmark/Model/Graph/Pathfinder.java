@@ -131,6 +131,11 @@ public class Pathfinder {
         assert check(G, s);
     }
 
+    public Pathfinder(TransportOption TRO) {
+        this.TRO = TRO;
+        G = null;
+    }
+
     private void performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
         while (!pq.isEmpty() && meetingPoint == -1) {
             int v = pq.delMin();
@@ -179,7 +184,7 @@ public class Pathfinder {
 
 
         if (!isLegalRoad(r) || !turnAllowed(prev, r, false)) {
-            if(!(turnAllowed(prev, r, false))) {
+            if (!(turnAllowed(prev, r, false))) {
                 System.out.println(false);
             }
             return;
@@ -187,7 +192,6 @@ public class Pathfinder {
 
 
         double tentativeG = distTo[v] + r.weight();
-
 
 
         if (tentativeG < distTo[w]) {
@@ -216,12 +220,11 @@ public class Pathfinder {
 
         Road prev = roadsFrom[v];
         if (!isLegalRoad(r) || !turnAllowed(prev, r, true)) {
-            if(!(turnAllowed(prev, r, true))) {
+            if (!(turnAllowed(prev, r, true))) {
                 System.out.println(false);
             }
             return;
         }
-
 
 
         double tentativeG = distFrom[v] + r.weight();
@@ -394,7 +397,7 @@ public class Pathfinder {
 
     public boolean isLegalRoad(Road r) {
 
-        if(G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
+        if (G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
 
 
         switch (TRO) {
@@ -487,43 +490,62 @@ public class Pathfinder {
             return true;
         }
         Turn t;
-        if(isReverse) {
-            t = classifyTurn(computeAngle(next, prev));
+        if (isReverse) {
+            double angDeg = computeAngle(next, prev);
+            t = classifyTurn(angDeg);
         } else {
-            t = classifyTurn(computeAngle(prev, next));
+            double angDeg = computeAngle(prev, next);
+            t = classifyTurn(angDeg);
         }
 
 
         // now check against any restrictions on the *next* road whose via-vertex is bx,by
-        for (Restriction res : next.getRestrictions()) {
-            if (res.getViaVertex() != prev.to() || res.getExcepted().contains(TRO)) continue;
-            switch (res.getType()) {
-                case NO_LEFT_TURN -> {
-                    if (t == Turn.LEFT) return false;
-                }
-                case NO_RIGHT_TURN -> {
-                    if (t == Turn.RIGHT) return false;
-                }
-                case NO_STRAIGHT_ON -> {
-                    if (t == Turn.STRAIGHT) return false;
-                }
-                case NO_U_TURN -> {
-                    if (t == Turn.UTURN) return false;
-                }
-                case ONLY_LEFT_TURN -> {
-                    if (t != Turn.LEFT) return false;
-                }
-                case ONLY_RIGHT_TURN -> {
-                    if (t != Turn.RIGHT) return false;
-                }
-                case ONLY_STRAIGHT_ON -> {
-                    if (t != Turn.STRAIGHT) return false;
-                }
-                case ONLY_U_TURN -> {
-                    if (t != Turn.UTURN) return false;
+        List<Restriction> list =
+                G.getRestrictionMap().getOrDefault(next.from(), Collections.emptyList());
+        // forward: the restriction lives on the edge you’re _entering_
+        for (Restriction res : list) {
+            if(res.getExcepted() != null) {
+                if(res.getExcepted().contains(TRO)) {
+                    continue;
                 }
             }
+            return computeTurnCorrect(t, res);
         }
+
+        return true;
+    }
+
+    public boolean computeTurnCorrect(Turn t, Restriction res) {
+        switch (res.getType()) {
+            case NO_LEFT_TURN -> {
+                if (t == Turn.LEFT) return false;
+            }
+            case NO_RIGHT_TURN -> {
+                if (t == Turn.RIGHT) return false;
+            }
+            case NO_STRAIGHT_ON -> {
+                if (t == Turn.STRAIGHT) return false;
+            }
+            case NO_U_TURN -> {
+                if (t == Turn.UTURN) return false;
+            }
+            case ONLY_LEFT_TURN -> {
+                if (t != Turn.LEFT) return false;
+            }
+            case ONLY_RIGHT_TURN -> {
+                if (t != Turn.RIGHT) return false;
+            }
+            case ONLY_STRAIGHT_ON -> {
+                if (t != Turn.STRAIGHT) return false;
+            }
+            case ONLY_U_TURN -> {
+                if (t != Turn.UTURN) return false;
+            }
+            case NO_ENTRY -> {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -535,8 +557,16 @@ public class Pathfinder {
         double bx = p[p.length - 2], by = p[p.length - 1];
 
         float[] n = next.coords();
-        // C = first point of next
-        double cx = n[0], cy = n[1];
+        // C = second point of next (first node *after* B)
+        double cx, cy;
+        if (n.length >= 4) {
+            cx = n[2];
+            cy = n[3];
+        } else {
+            // fallback to the only point we have
+            cx = n[0];
+            cy = n[1];
+        }
 
         double vx1 = bx - ax, vy1 = by - ay;
         double vx2 = cx - bx, vy2 = cy - by;
@@ -547,10 +577,11 @@ public class Pathfinder {
     }
 
     private Turn classifyTurn(double angDeg) {
-        if      (angDeg > 135 && angDeg < 225) return Turn.UTURN;
-        else if (angDeg > 45  && angDeg <= 135) return Turn.LEFT;
-        else if (angDeg >= 225 && angDeg < 315) return Turn.RIGHT;
-        else                                     return Turn.STRAIGHT;
+        if (angDeg >= 45 && angDeg <= 135) return Turn.LEFT;
+        else if (angDeg >= 225 && angDeg <= 315) return Turn.RIGHT;
+        else if (angDeg > 135 && angDeg < 225) return Turn.UTURN;
+        else return Turn.STRAIGHT;
     }
+
 }
 

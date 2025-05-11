@@ -42,6 +42,7 @@ dependencies {
 
     // JUnit 5
     testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
+    testImplementation 'org.objenesis:objenesis:3.3'
     testRuntimeOnly   "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
 
     // Mockito
@@ -52,6 +53,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    testLogging {
+        showStandardStreams = true
+    }
 }
 
 jlink {

@@ -29,7 +29,6 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     private RoadTagInfo roadTagInfo;
     private double length;
     private double weight;
-    private List<Restriction> restrictions;
 
     /**
      * Constructs a Road with a unique identifier, tagging info, and a list of geographic nodes.
@@ -54,7 +53,6 @@ public class Road extends Way implements Comparable<Road>, Serializable {
         length = DistanceUtil.distance(nodes);
         weight = length / getMaxSpeed();
         this.bound = bound;
-        restrictions = new ArrayList<>();
         this.roadTagInfo = roadTagInfo;
     }
 
@@ -181,14 +179,6 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     @Override
     public String toString() {
         return super.toString();
-    }
-
-    public void addRestriction(Restriction r) {
-        restrictions.add(r);
-    }
-
-    public List<Restriction> getRestrictions() {
-        return restrictions;
     }
 
     public boolean isPrivateRoad() {
