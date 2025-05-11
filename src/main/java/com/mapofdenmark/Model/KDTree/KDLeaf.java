@@ -9,10 +9,7 @@ import com.mapofdenmark.Model.Elements.Bound;
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * A leaf node in the KDTree that stores an array of KDItems.
@@ -69,66 +66,88 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
      * @return the closest KDItem or the current candidate if no closer item is found
      */
     @Override
-    public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option) {
-        T candidate = null;
-        float currentShorts = Float.POSITIVE_INFINITY;
+    public T nearest(
+            Point2D.Float searchPoint,
+            float shortestFound,
+            T candidateFound,
+            Set<T> ignoreDuplicate,
+            boolean nameCanNull,
+            TransportOption option
+    ) {
+        float currentShortest = Float.POSITIVE_INFINITY;
+        T best = candidateFound;
+
         for (T item : array) {
-            boolean skipThisItem = (ignoreDuplicate != null);
-            if (skipThisItem) {
-                skipThisItem = ignoreDuplicate.contains(item);
+            if (shouldSkip(item, searchPoint, candidateFound, ignoreDuplicate, nameCanNull, option)) {
+                continue;
             }
 
-            if (option != null && item instanceof Road r) {
-
-                switch (option) {
-                    case BIKE -> {
-                        skipThisItem = !(r.isBike());
-                    }
-                    case WALK -> {
-                        skipThisItem = !(r.isWalk());
-                    }
-                    default -> {
-                        skipThisItem = !(r.isCar());
-                    }
-                }
-
-                if (searchPoint instanceof Address a) {
-
-                    if (r.getName() != null) {
-                        String addressName = a.streetToString().toLowerCase();
-                        String roadName = r.getName().toLowerCase();
-
-                        if(roadName.contains(addressName)) {
-                            System.out.println("Address name: " + addressName);
-                            System.out.println("Road name: " + roadName);
-                            skipThisItem = false;
-                        } else {
-                            skipThisItem = true;
-                        }
-
-                    } else {
-                        skipThisItem = true;
-                    }
-                }
-
-            }
-
-            if (!nameCanNull) {
-                skipThisItem = (item.getName() == null);
-            }
-
-            if (!skipThisItem) {
-                float calcShort = DistanceUtil.pointToLineDist(searchPoint, item);
-                if (calcShort < currentShorts) {
-                    currentShorts = calcShort;
-                    candidate = item;
-                }
+            float distance = DistanceUtil.pointToLineDist(searchPoint, item);
+            if (distance < currentShortest) {
+                currentShortest = distance;
+                best = item;
             }
         }
 
-        return (currentShorts < shortestFound) ? candidate : candidateFound;
-
+        return currentShortest < shortestFound ? best : candidateFound;
     }
+
+    private boolean shouldSkip(T item, Point2D.Float searchPoint, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option) {
+        // Ignore duplicates
+        if (ignoreDuplicate != null && ignoreDuplicate.contains(item)) {
+            return true;
+        }
+
+        // Null-name filtering
+        if (!nameCanNull && item.getName() == null) {
+            return true;
+        }
+
+        // Transport option filter
+        if (option != null && item instanceof Road road) {
+            if (!matchesTransportOption(road, option)) {
+                return true;
+            }
+            if (searchPoint instanceof Address address && !matchesAddressName(road, address, candidateFound)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean matchesTransportOption(Road road, TransportOption option) {
+        return switch (option) {
+            case BIKE -> road.isBike();
+            case WALK -> road.isWalk();
+            default -> road.isCar();
+        };
+    }
+
+    private boolean matchesAddressName(Road road, Address address, T candidateFound) {
+        String addressName = address.streetToString().toLowerCase();
+
+        String roadName = Optional.ofNullable(road.getName())
+                .map(String::toLowerCase)
+                .orElse("");
+
+        // If road name contains the address, prefer it
+        if (roadName.contains(addressName)) {
+            System.out.println("Address name: " + addressName);
+            System.out.println("Road name: " + roadName);
+            return true;
+        }
+
+        // Otherwise, check if current candidate was a better match
+        if (candidateFound instanceof Road currentRoad &&
+                currentRoad.getName() != null &&
+                currentRoad.getName().toLowerCase().contains(addressName)) {
+            return false;
+        }
+
+        return true;
+    }
+
 
 
     /**

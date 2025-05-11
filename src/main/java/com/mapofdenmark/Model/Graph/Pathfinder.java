@@ -82,11 +82,6 @@ public class Pathfinder {
             visitedQueue = null;
         }
 
-
-
-        System.out.println("Road from name: " + roadFrom.getName());
-        System.out.println("Road to name: " + roadTo.getName());
-
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
