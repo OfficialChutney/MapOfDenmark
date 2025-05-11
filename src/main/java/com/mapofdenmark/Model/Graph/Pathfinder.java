@@ -36,6 +36,9 @@ public class Pathfinder {
     private boolean isDebugMode;
     private final TransportOption TRO;
     private final Graph G;
+    private volatile double bestMu = Double.POSITIVE_INFINITY;
+    private volatile int bestMeetingNode = -1;
+    private final Object muLock = new Object();
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -130,6 +133,11 @@ public class Pathfinder {
             e.printStackTrace();
         }
 
+        if (bestMeetingNode < 0) {
+            throw new IllegalArgumentException("No path found");
+        }
+        this.meetingPoint = bestMeetingNode;
+
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
 
         assert check(G, s);
@@ -141,13 +149,20 @@ public class Pathfinder {
     }
 
     private void performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
-        while (!pq.isEmpty() && meetingPoint == -1) {
+        while (!pq.isEmpty() && pq.minKey() < bestMu) {
             int v = pq.delMin();
             if (visitedBack.containsKey(v)) {
-                meetingPoint = v;
-                visitedQueue.add(roadsTo[v]);
-                break;
+                double candidate = distTo[v] + distFrom[v];
+                synchronized (muLock) {
+                    if (candidate < bestMu) {
+                        bestMu = candidate;
+                        bestMeetingNode = v;
+                    }
+                }
             }
+
+
+
             visited.put(v, 0);
 
             if (isDebugMode && roadsTo[v] != null) {
@@ -161,12 +176,16 @@ public class Pathfinder {
     }
 
     private void performReverseSearch(Graph G, IndexMinPQ<Double> qp) {
-        while (!qp.isEmpty() && meetingPoint == -1) {
+        while (!qp.isEmpty() && qp.minKey() < bestMu) {
             int u = qp.delMin();
             if (visited.containsKey(u)) {
-                meetingPoint = u;
-                visitedBackQueue.add(roadsFrom[u]);
-                break;
+                double candidate = distTo[u] + distFrom[u];
+                synchronized (muLock) {
+                    if (candidate < bestMu) {
+                        bestMu = candidate;
+                        bestMeetingNode = u;
+                    }
+                }
             }
 
             visitedBack.put(u, 0);
