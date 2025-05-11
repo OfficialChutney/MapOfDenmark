@@ -179,6 +179,8 @@ public class Pathfinder {
                 relaxBack(r);
             }
         }
+
+        System.out.println("Back PQ empty");
     }
 
     // relax edge e and update pq if changed
@@ -221,8 +223,8 @@ public class Pathfinder {
 
     private void relaxBack(Road r) {
         int v = r.to(), w = r.from();
-
         Road prev = roadsFrom[v];
+
         if (!isLegalRoad(r)) return;
         if (!turnAllowed(prev, r, true)) return;
 
@@ -230,9 +232,9 @@ public class Pathfinder {
         double tentativeG;
 
         if(TRO == TransportOption.CAR) {
-            tentativeG = distTo[v] + r.weight();
+            tentativeG = distFrom[v] + r.weight();
         } else {
-            tentativeG = distTo[v] + r.getLength();
+            tentativeG = distFrom[v] + r.getLength();
         }
 
         if (tentativeG < distFrom[w]) {
@@ -247,7 +249,7 @@ public class Pathfinder {
 
             if (qp.contains(w)) {
                 double oldF = qp.keyOf(w);
-                if (priority > oldF) qp.decreaseKey(w, priority);
+                if (priority < oldF) qp.decreaseKey(w, priority);
             } else {
                 qp.insert(w, priority);
             }
