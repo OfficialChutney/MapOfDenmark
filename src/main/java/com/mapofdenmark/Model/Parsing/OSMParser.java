@@ -645,8 +645,9 @@ public class OSMParser extends OSMContentHandler {
                     case "service" -> elementType = ElementTypes.HIGHWAY_SERVICE;
                     case "cycleway" -> {
                         elementType = ElementTypes.HIGHWAY_CYCLEWAY;
-                        isDriveable  = false;
+                        isDriveable = false;
                         isWalkable = false;
+                        isBikeable = true;
                     }
                     case "traffic_signal", "proposed" -> {
                         //Ignore. Not relevant to save.
@@ -656,6 +657,7 @@ public class OSMParser extends OSMContentHandler {
                         elementType = ElementTypes.HIGHWAY_FOOTWAY;
                         isDriveable = false;
                         isBikeable = false;
+                        isWalkable = true;
                     }
                     default -> elementType = ElementTypes.HIGHWAY_UNDEFINED;
                 }
@@ -854,7 +856,7 @@ public class OSMParser extends OSMContentHandler {
                             graphHandler.addRestriction(from, via, to, type);
                         }
 
-                    } catch(NoSuchElementException e) {
+                    } catch (NoSuchElementException e) {
                         return;
                     }
                 }

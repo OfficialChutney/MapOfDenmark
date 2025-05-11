@@ -183,15 +183,15 @@ public class Pathfinder {
         Road prev = roadsTo[v];
 
 
-        if (!isLegalRoad(r) || !turnAllowed(prev, r, false)) {
-            if (!(turnAllowed(prev, r, false))) {
-                System.out.println(false);
-            }
-            return;
+        if (!isLegalRoad(r)) return;
+        if (!turnAllowed(prev, r, false)) return;
+
+        double tentativeG;
+        if(TRO == TransportOption.CAR) {
+            tentativeG = distTo[v] + r.weight();
+        } else {
+            tentativeG = distTo[v] + r.getLength();
         }
-
-
-        double tentativeG = distTo[v] + r.weight();
 
 
         if (tentativeG < distTo[w]) {
@@ -219,15 +219,17 @@ public class Pathfinder {
         int v = r.to(), w = r.from();
 
         Road prev = roadsFrom[v];
-        if (!isLegalRoad(r) || !turnAllowed(prev, r, true)) {
-            if (!(turnAllowed(prev, r, true))) {
-                System.out.println(false);
-            }
-            return;
+        if (!isLegalRoad(r)) return;
+        if (!turnAllowed(prev, r, true)) return;
+
+
+        double tentativeG;
+
+        if(TRO == TransportOption.CAR) {
+            tentativeG = distTo[v] + r.weight();
+        } else {
+            tentativeG = distTo[v] + r.getLength();
         }
-
-
-        double tentativeG = distFrom[v] + r.weight();
 
         if (tentativeG < distFrom[w]) {
             distFrom[w] = tentativeG;
@@ -250,10 +252,10 @@ public class Pathfinder {
 
     private double heuristics(Point2D.Float source, Point2D.Float target) {
         double distance = DistanceUtil.distance(source.getY(), source.getX(), target.getY(), target.getX());
-        if (!(TRO == TransportOption.CAR)) {
-            return distance;
-        } else {
+        if (TRO == TransportOption.CAR) {
             return distance / maxSpeed;
+        } else {
+            return distance;
         }
     }
 
@@ -420,6 +422,7 @@ public class Pathfinder {
 
         // check that edge weights are non-negative
         for (Road r : G.edges()) {
+
             if (r.weight() < 0) {
                 return false;
             }
@@ -483,37 +486,34 @@ public class Pathfinder {
     }
 
     private boolean turnAllowed(Road prev, Road next, boolean isReverse) {
-        // if there was no prev (we’re at the start), allow any turn
-        if (prev == null) return true;
 
-        if (TRO == TransportOption.WALK) {
-            return true;
-        }
-        Turn t;
-        if (isReverse) {
-            double angDeg = computeAngle(next, prev);
-            t = classifyTurn(angDeg);
-        } else {
-            double angDeg = computeAngle(prev, next);
-            t = classifyTurn(angDeg);
-        }
+        if (prev == null || TRO == TransportOption.WALK) return true;
 
+        double ang = isReverse
+                ? computeAngle(next, prev)
+                : computeAngle(prev, next);
+        Turn t = classifyTurn(ang);
 
-        // now check against any restrictions on the *next* road whose via-vertex is bx,by
-        List<Restriction> list =
-                G.getRestrictionMap().getOrDefault(next.from(), Collections.emptyList());
-        // forward: the restriction lives on the edge you’re _entering_
-        for (Restriction res : list) {
-            if(res.getExcepted() != null) {
-                if(res.getExcepted().contains(TRO)) {
-                    continue;
-                }
-            }
+        int viaNode = isReverse ? prev.from() : prev.to();
+
+        long arrivingWayID = isReverse ? next.getID() : prev.getID();
+
+        long leavingWayID  = isReverse ? prev.getID() : next.getID();
+
+        List<Restriction> restrictions = G.getRestrictionMap().getOrDefault(viaNode, Collections.emptyList());
+
+        for (Restriction res : restrictions) {
+            if (res.getExcepted() != null && res.getExcepted().contains(TRO)) continue;
+
+            if (res.getFrom() != arrivingWayID) continue;
+            if (res.getTo() != leavingWayID)  continue;
+
             return computeTurnCorrect(t, res);
         }
 
         return true;
     }
+
 
     public boolean computeTurnCorrect(Turn t, Restriction res) {
         switch (res.getType()) {
