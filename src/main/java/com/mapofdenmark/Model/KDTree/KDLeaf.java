@@ -1,5 +1,6 @@
 package com.mapofdenmark.Model.KDTree;
 
+import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.TransportOption;
 import com.mapofdenmark.Utility.DistanceUtil;
@@ -61,9 +62,9 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
      * Searches for the nearest item in this leaf to the specified point,
      * excluding duplicates if provided.
      *
-     * @param searchPoint the point to search from
-     * @param shortestFound current shortest distance found
-     * @param candidateFound current closest candidate item
+     * @param searchPoint     the point to search from
+     * @param shortestFound   current shortest distance found
+     * @param candidateFound  current closest candidate item
      * @param ignoreDuplicate set of items to ignore during the search
      * @return the closest KDItem or the current candidate if no closer item is found
      */
@@ -77,7 +78,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
                 skipThisItem = ignoreDuplicate.contains(item);
             }
 
-            if(option != null && item instanceof Road r) {
+            if (option != null && item instanceof Road r) {
 
                 switch (option) {
                     case BIKE -> {
@@ -90,9 +91,29 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
                         skipThisItem = !(r.isCar());
                     }
                 }
+
+                if (searchPoint instanceof Address a) {
+
+                    if (r.getName() != null) {
+                        String addressName = a.streetToString().toLowerCase();
+                        String roadName = r.getName().toLowerCase();
+
+                        if(roadName.contains(addressName)) {
+                            System.out.println("Address name: " + addressName);
+                            System.out.println("Road name: " + roadName);
+                            skipThisItem = false;
+                        } else {
+                            skipThisItem = true;
+                        }
+
+                    } else {
+                        skipThisItem = true;
+                    }
+                }
+
             }
 
-            if(!nameCanNull) {
+            if (!nameCanNull) {
                 skipThisItem = (item.getName() == null);
             }
 

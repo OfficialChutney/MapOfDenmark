@@ -31,6 +31,10 @@ public class Address extends Node implements Comparable<Address>, Serializable {
         return street;
     }
 
+    public String streetToString() {
+        return StringDictionary.getString(street);
+    }
+
     public byte[] getHouseNumber() {
         return houseNumber;
     }

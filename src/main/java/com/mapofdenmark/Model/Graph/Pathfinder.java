@@ -78,6 +78,9 @@ public class Pathfinder {
         roadFrom = G.getRoad(addressFromTo[0], TRO);
         roadTo = G.getRoad(addressFromTo[1], TRO);
 
+        System.out.println("Road from name: " + roadFrom.getName());
+        System.out.println("Road to name: " + roadTo.getName());
+
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
@@ -314,6 +317,8 @@ public class Pathfinder {
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
 
+
+
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
 
             pathBound.updateBound(e.getBound());
@@ -328,70 +333,68 @@ public class Pathfinder {
 
         while (!reversePath.isEmpty()) path.addFirst(reversePath.pop());
 
-        Road first = path.getFirst();
-        Road last = path.getLast();
-        path.removeFirst();
-        path.removeLast();
+        path.addFirst(roadTo);
+        path.add(roadFrom);
 
-        Point2D.Float bestFirstNode = null;
-        double bestFirstDist = Double.POSITIVE_INFINITY;
-        float x, y;
-        for (int i = 0; i < first.coords().length / 2; i += 2) {
-            x = first.coords()[i];
-            y = first.coords()[i + 1];
-            double dist = DistanceUtil.distance(x, y, from.getX(), from.getY());
-            if (dist < bestFirstDist) {
-                bestFirstNode = new Point2D.Float(x, y);
-                bestFirstDist = dist;
-            }
-        }
-
-        Point2D.Float bestLastNode = null;
-        double bestLastDist = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < last.coords().length / 2; i += 2) {
-            x = last.coords()[i];
-            y = last.coords()[i + 1];
-            double dist = DistanceUtil.distance(x, y, to.getX(), to.getY());
-            if (dist < bestLastDist) {
-                bestLastNode = new Point2D.Float(x, y);
-                bestLastDist = dist;
-            }
-        }
-
-        if (bestFirstNode == null || bestLastNode == null) {
-            System.out.println("BestFirst != bestLast");
-            throw new IllegalStateException();
-        }
-
-        int firstIndex = 0;
-        int lastIndex = last.coords().length / 2;
-
-        for (int i = 0; i < first.coords().length / 2; i += 2) {
-            if (Way.pointsEqual(bestFirstNode, new Point2D.Float(first.coords()[i], first.coords()[i + 1]))) {
-                firstIndex = i / 2;
-                break;
-            }
-        }
-
-        for (int i = 0; i < last.coords().length / 2; i += 2) {
-            if (Way.pointsEqual(bestLastNode, new Point2D.Float(last.coords()[i], last.coords()[i + 1]))) {
-                lastIndex = i / 2;
-                break;
-            }
-        }
-
-        Road newFirst = new Road(
-                first.getID(),
-                Arrays.copyOfRange(first.coords(), firstIndex, first.coords().length)
-        );
-
-        Road newLast = new Road(
-                last.getID(),
-                Arrays.copyOfRange(last.coords(), 0, lastIndex + 2)
-        );
-
-        path.addFirst(newFirst);
-        path.add(newLast);
+//        Point2D.Float bestFirstNode = null;
+//        double bestFirstDist = Double.POSITIVE_INFINITY;
+//        float x, y;
+//        for (int i = 0; i < first.coords().length / 2; i += 2) {
+//            x = first.coords()[i];
+//            y = first.coords()[i + 1];
+//            double dist = DistanceUtil.distance(y, x, to.y, to.x);
+//            if (dist < bestFirstDist) {
+//                bestFirstNode = new Point2D.Float(x, y);
+//                bestFirstDist = dist;
+//            }
+//        }
+//
+//        Point2D.Float bestLastNode = null;
+//        double bestLastDist = Double.POSITIVE_INFINITY;
+//        for (int i = 0; i < last.coords().length / 2; i += 2) {
+//            x = last.coords()[i];
+//            y = last.coords()[i + 1];
+//            double dist = DistanceUtil.distance(y, x, from.y, from.y);
+//            if (dist < bestLastDist) {
+//                bestLastNode = new Point2D.Float(x, y);
+//                bestLastDist = dist;
+//            }
+//        }
+//
+//        if (bestFirstNode == null || bestLastNode == null) {
+//            System.out.println("BestFirst != bestLast");
+//            throw new IllegalStateException();
+//        }
+//
+//        int firstIndex = 0;
+//        int lastIndex = last.coords().length / 2;
+//
+//        for (int i = 0; i < first.coords().length / 2; i += 2) {
+//            if (Way.pointsEqual(bestFirstNode, new Point2D.Float(first.coords()[i], first.coords()[i + 1]))) {
+//                firstIndex = i / 2;
+//                break;
+//            }
+//        }
+//
+//        for (int i = 0; i < last.coords().length / 2; i += 2) {
+//            if (Way.pointsEqual(bestLastNode, new Point2D.Float(last.coords()[i], last.coords()[i + 1]))) {
+//                lastIndex = i / 2;
+//                break;
+//            }
+//        }
+//
+//        Road newFirst = new Road(
+//                first.getID(),
+//                Arrays.copyOfRange(first.coords(), firstIndex, first.coords().length)
+//        );
+//
+//        Road newLast = new Road(
+//                last.getID(),
+//                Arrays.copyOfRange(last.coords(), 0, lastIndex + 2)
+//        );
+//
+//        path.addFirst(newFirst);
+//        path.add(newLast);
 
         return new Pair<>(pathBound, path);
     }
