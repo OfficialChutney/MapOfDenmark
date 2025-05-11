@@ -9,7 +9,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Represents a directed graph of roads between vertices, supporting edge insertion,
@@ -183,21 +182,31 @@ public class Graph implements Serializable {
         walkComponent = new TransportComponents(this, TransportOption.WALK);
     }
 
-    public boolean connected(int v, int u, TransportOption option) {
+    public boolean connectedNonPrivate(int v, int u, TransportOption option) {
         switch (option) {
             case WALK -> {
-                return walkComponent.connected(v, u);
+                return walkComponent.connectedNonPrivate(v, u);
             }
             case BIKE -> {
-                return bikeComponent.connected(v, u);
+                return bikeComponent.connectedNonPrivate(v, u);
             }
             default -> {
-                return carComponent.connected(v,u);
+                return carComponent.connectedNonPrivate(v,u);
             }
         }
     }
 
-    public void addRestriction() {
-
+    public boolean connectedPrivate(int v, int u, TransportOption option) {
+        switch (option) {
+            case WALK -> {
+                return walkComponent.connectedWithPrivate(v, u);
+            }
+            case BIKE -> {
+                return bikeComponent.connectedWithPrivate(v, u);
+            }
+            default -> {
+                return carComponent.connectedWithPrivate(v,u);
+            }
+        }
     }
 }

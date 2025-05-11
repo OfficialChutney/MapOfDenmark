@@ -27,9 +27,8 @@ public class ContentWrapper implements Serializable {
     private volatile Bound bound;
     private volatile InvertedIndexWithTST invertedIndexWithTST;
     private volatile Graph graph;
-    private Byte2CharMap reverseAlphabet;
-    private Char2ByteMap alphabet;
-
+    private volatile Byte2CharMap reverseAlphabet;
+    private volatile Char2ByteMap alphabet;
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -43,32 +42,32 @@ public class ContentWrapper implements Serializable {
         return invertedIndexWithTST;
     }
 
-    public void setEnumMap(EnumMap<ElementTypes, KDTree<Way>> enumMap) {
-        this.enumMap = enumMap;
+    public void setEnumMap(Object enumMap) {
+        this.enumMap = (EnumMap<ElementTypes, KDTree<Way>>) enumMap;
     }
 
-    public void setBound(Bound bound) {
-        this.bound = bound;
+    public void setBound(Object bound) {
+        this.bound = (Bound) bound;
     }
 
-    public void setInvertedIndexMap(InvertedIndexWithTST invertedIndexWithTST) {
-        this.invertedIndexWithTST = invertedIndexWithTST;
+    public void setInvertedIndexMap(Object invertedIndexWithTST) {
+        this.invertedIndexWithTST = (InvertedIndexWithTST) invertedIndexWithTST;
     }
 
     public Graph getGraph() {
         return graph;
     }
 
-    public void setGraph(Graph graph) {
-        this.graph = graph;
+    public void setGraph(Object graph) {
+        this.graph = (Graph) graph;
     }
 
-    public void setReverseAlphabet(Byte2CharMap reverseAlphabet) {
-        this.reverseAlphabet = reverseAlphabet;
+    public void setReverseAlphabet(Object reverseAlphabet) {
+        this.reverseAlphabet = (Byte2CharMap) reverseAlphabet;
     }
 
-    public void setAlphabet(Char2ByteMap alphabet) {
-        this.alphabet = alphabet;
+    public void setAlphabet(Object alphabet) {
+        this.alphabet = (Char2ByteMap) alphabet;
     }
 
     public Byte2CharMap getReverseAlphabet() {
@@ -83,7 +82,7 @@ public class ContentWrapper implements Serializable {
         return placeMap;
     }
 
-    public void setPlaceMap(EnumMap<ElementTypes, KDTree<Place>> placeMap) {
-        this.placeMap = placeMap;
+    public void setPlaceMap(Object placeMap) {
+        this.placeMap = (EnumMap<ElementTypes, KDTree<Place>>) placeMap;
     }
 }

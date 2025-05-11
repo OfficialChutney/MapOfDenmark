@@ -190,4 +190,8 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     public List<Restriction> getRestrictions() {
         return restrictions;
     }
+
+    public boolean isPrivateRoad() {
+        return roadTagInfo.isPrivateRoad();
+    }
 }

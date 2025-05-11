@@ -14,7 +14,7 @@ public class RoadTagInfo implements Serializable {
     @Serial
     private static final long serialVersionUID = -3208082617017808789L;
 
-    private boolean car, bike, walk, forward, backward;
+    private boolean car, bike, walk, forward, backward, privateRoad;
     private int maxSpeed;
 
     /**
@@ -27,13 +27,14 @@ public class RoadTagInfo implements Serializable {
      * @param backward true if travel in the backward direction is allowed
      * @param maxSpeed the maximum allowed speed on this segment (in units consistent with weight calculation)
      */
-    public RoadTagInfo(boolean car, boolean bike, boolean walk, boolean forward, boolean backward, int maxSpeed) {
+    public RoadTagInfo(boolean car, boolean bike, boolean walk, boolean forward, boolean backward, int maxSpeed, boolean privateRoad) {
         this.car = car;
         this.bike = bike;
         this.walk = walk;
         this.forward = forward;
         this.backward = backward;
         this.maxSpeed = maxSpeed;
+        this.privateRoad = privateRoad;
     }
 
     /**
@@ -78,5 +79,7 @@ public class RoadTagInfo implements Serializable {
         return maxSpeed;
     }
 
-
+    public boolean isPrivateRoad() {
+        return privateRoad;
+    }
 }

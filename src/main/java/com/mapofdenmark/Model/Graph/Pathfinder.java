@@ -2,7 +2,6 @@ package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.Parsing.Restriction;
 import com.mapofdenmark.Model.Parsing.Turn;
 import com.mapofdenmark.Utility.DistanceUtil;
@@ -36,6 +35,7 @@ public class Pathfinder {
     private Address from, to;
     private boolean isDebugMode;
     private final TransportOption TRO;
+    private final Graph G;
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -55,6 +55,8 @@ public class Pathfinder {
             }
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
+
+        this.G = G;
 
         from = addressFromTo[0];
         to = addressFromTo[addressFromTo.length - 1];
@@ -82,7 +84,7 @@ public class Pathfinder {
         int s = roadFrom.from();
         int u = roadTo.to();
 
-        if (!G.connected(s, u, transportOption)) {
+        if (!G.connectedNonPrivate(s, u, transportOption)) {
             System.out.println("Not connected in UF");
             throw new IllegalArgumentException("No path found");
         }
@@ -391,6 +393,10 @@ public class Pathfinder {
 
 
     public boolean isLegalRoad(Road r) {
+
+        if(G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
+
+
         switch (TRO) {
             case BIKE -> {
                 return r.isBike();

@@ -78,9 +78,8 @@ public class OSMReader extends Thread {
     private void loadOBJ(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
         lc.setScaling(1.0);
         lc.updateInfoText("Loading object file...", true);
-        ObjectInputStream oos = new ObjectInputStream(progressStream);
-        parsingDone((ContentWrapper) oos.readObject());
-        Controller.setObjectFileDone(true);
+        parsingDone(ObjectFileInstantiator.loadObjects(progressStream));
+
     }
 
     /**

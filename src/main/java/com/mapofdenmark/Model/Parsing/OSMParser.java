@@ -67,6 +67,7 @@ public class OSMParser extends OSMContentHandler {
     private GraphHandler graphHandler;
     private List<Way> highways;
     private String[] except;
+    private boolean privateRoad;
 
     /**
      * Creates a new parser that processes OSM data and reports progress.
@@ -100,6 +101,7 @@ public class OSMParser extends OSMContentHandler {
         coastlines = new HashSet<>();
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
+        privateRoad = false;
         clearValues();
 
         for (ElementTypes values : ElementTypes.values()) {
@@ -283,7 +285,7 @@ public class OSMParser extends OSMContentHandler {
      * @throws IOException if file creation fails
      */
     public void makeObjectFile(ContentWrapper contentWrapper) throws IOException {
-        ObjectFileMaker objMaker = new ObjectFileMaker(contentWrapper, fileName);
+        ObjectFileInstantiator objMaker = new ObjectFileInstantiator(contentWrapper, fileName);
         objMaker.start();
     }
 
@@ -424,6 +426,7 @@ public class OSMParser extends OSMContentHandler {
         currentAddress = null;
         multipolygon = false;
         addRelation = true;
+        privateRoad = false;
         containsMoreThanRelation = false;
 
     }
@@ -468,7 +471,7 @@ public class OSMParser extends OSMContentHandler {
 
             highways.add(currentWay);
 
-            graphHandler.addToRoadMap(currentWay, maxSpeed, isBikeable, isDriveable, isWalkable, forwardDirection, backwardDirection);
+            graphHandler.addToRoadMap(currentWay, maxSpeed, isBikeable, isDriveable, isWalkable, forwardDirection, backwardDirection, privateRoad);
         }
     }
 
@@ -860,6 +863,18 @@ public class OSMParser extends OSMContentHandler {
                     case "-1" -> forwardDirection = false;
                 }
             }
+
+            case "motor_vehicle" -> {
+                switch (value) {
+                    case "no", "agricultural", "forestry", "delivery", "military" -> {
+                        isDriveable = false;
+                    }
+                    case "private", "destination" -> {
+                        privateRoad = true;
+                    }
+                }
+            }
+
             case "name" -> {
                 name = value;
                 if (currentWay != null) currentWay.setName(value);
@@ -942,5 +957,3 @@ public class OSMParser extends OSMContentHandler {
         }
     }
 }
-
-
