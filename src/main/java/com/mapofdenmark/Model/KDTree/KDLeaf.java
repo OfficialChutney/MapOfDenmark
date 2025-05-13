@@ -133,8 +133,6 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
         // If road name contains the address, prefer it
         if (roadName.contains(addressName)) {
-            System.out.println("Address name: " + addressName);
-            System.out.println("Road name: " + roadName);
             return true;
         }
 

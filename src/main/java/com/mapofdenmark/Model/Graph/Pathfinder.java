@@ -28,16 +28,14 @@ public class Pathfinder {
     private Point2D.Float target;
     private Point2D.Float source;
     private int maxSpeed;
-    private volatile Map<Integer, Integer> visited, visitedBack;
-    private volatile List<Road> visitedQueue, visitedBackQueue;
-    private volatile int meetingPoint = -1;
-    private ExecutorService executor;
+    private boolean[] visited, visitedBack;
+    private List<Road> visitedQueue, visitedBackQueue;
+    private int meetingPoint = -1;
     private Address from, to;
     private boolean isDebugMode;
     private final TransportOption TRO;
     private final Graph G;
-    private volatile double bestMu = Double.POSITIVE_INFINITY;
-    private volatile int bestMeetingNode = -1;
+    private double bestMu = Double.POSITIVE_INFINITY;
     private final Object muLock = new Object();
 
     /**
@@ -66,8 +64,8 @@ public class Pathfinder {
 
         TRO = transportOption;
 
-        visited = new ConcurrentHashMap<>();
-        visitedBack = new ConcurrentHashMap<>();
+        visited = new boolean[G.V()];
+        visitedBack = new boolean[G.V()];
 
         this.isDebugMode = isDebugMode;
 
@@ -77,7 +75,6 @@ public class Pathfinder {
         if (isDebugMode) {
             visitedBackQueue = new LinkedList<>();
             visitedQueue = new LinkedList<>();
-
             visitedBackQueue.add(roadTo);
             visitedQueue.add(roadFrom);
         } else {
@@ -120,23 +117,20 @@ public class Pathfinder {
         pq.insert(s, distTo[s] + heuristics(source, target));
         qp.insert(roadTo.to(), heuristics(target, source));
 
-        executor = Executors.newFixedThreadPool(2);
-        executor.submit(() -> performForwardSearch(G, pq));
-        executor.submit(() -> performReverseSearch(G, qp));
+        while (!pq.isEmpty() || !qp.isEmpty()) {
+            double fF = pq.isEmpty() ? Double.POSITIVE_INFINITY : pq.minKey();
+            double fB = qp.isEmpty() ? Double.POSITIVE_INFINITY : qp.minKey();
 
-        try {
-            executor.shutdown();
-            executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+            if (fF + fB >= bestMu) break;
 
-        } catch (InterruptedException e) {
-            System.out.println("InterrupetException");
-            e.printStackTrace();
+            if (!pq.isEmpty() && fF <= fB) {
+                performForwardSearch(G, pq);
+            } else if (!qp.isEmpty()) {
+                performReverseSearch(G, qp);
+            }
+
+
         }
-
-        if (bestMeetingNode < 0) {
-            throw new IllegalArgumentException("No path found");
-        }
-        this.meetingPoint = bestMeetingNode;
 
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
 
@@ -148,22 +142,21 @@ public class Pathfinder {
         G = null;
     }
 
-    private void performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
-        while (!pq.isEmpty() && pq.minKey() < bestMu) {
-            int v = pq.delMin();
-            if (visitedBack.containsKey(v)) {
-                double candidate = distTo[v] + distFrom[v];
-                synchronized (muLock) {
-                    if (candidate < bestMu) {
-                        bestMu = candidate;
-                        bestMeetingNode = v;
-                    }
+    private boolean performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
+
+        int v = pq.delMin();
+
+
+        if (!visited[v]) {
+            visited[v] = true;
+
+            if(visitedBack[v]) {
+                double candidate = distFrom[v] + distTo[v];
+                if(candidate < bestMu) {
+                    bestMu = candidate;
+                    meetingPoint = v;
                 }
             }
-
-
-
-            visited.put(v, 0);
 
             if (isDebugMode && roadsTo[v] != null) {
                 visitedQueue.add(roadsTo[v]);
@@ -173,22 +166,25 @@ public class Pathfinder {
                 relax(e);
             }
         }
+
+        return false;
+
     }
 
-    private void performReverseSearch(Graph G, IndexMinPQ<Double> qp) {
-        while (!qp.isEmpty() && qp.minKey() < bestMu) {
-            int u = qp.delMin();
-            if (visited.containsKey(u)) {
-                double candidate = distTo[u] + distFrom[u];
-                synchronized (muLock) {
-                    if (candidate < bestMu) {
-                        bestMu = candidate;
-                        bestMeetingNode = u;
-                    }
+    private boolean performReverseSearch(Graph G, IndexMinPQ<Double> qp) {
+        int u = qp.delMin();
+
+        if (!visitedBack[u]) {
+
+            visitedBack[u] = true;
+
+            if(visited[u]) {
+                double candidate = distFrom[u] + distTo[u];
+                if(candidate < bestMu) {
+                    bestMu = candidate;
+                    meetingPoint = u;
                 }
             }
-
-            visitedBack.put(u, 0);
 
             if (isDebugMode && roadsFrom[u] != null) {
                 visitedBackQueue.add(roadsFrom[u]);
@@ -197,9 +193,10 @@ public class Pathfinder {
             for (Road r : G.adjBack(u)) {
                 relaxBack(r);
             }
+
         }
 
-        System.out.println("Back PQ empty");
+        return false;
     }
 
     // relax edge e and update pq if changed
@@ -212,7 +209,7 @@ public class Pathfinder {
         if (!turnAllowed(prev, r, false)) return;
 
         double tentativeG;
-        if(TRO == TransportOption.CAR) {
+        if (TRO == TransportOption.CAR) {
             tentativeG = distTo[v] + r.weight();
         } else {
             tentativeG = distTo[v] + r.getLength();
@@ -230,9 +227,7 @@ public class Pathfinder {
             double priority = distTo[w] + crowFlight;
 
             if (pq.contains(w)) {
-                double oldF = pq.keyOf(w);
-                if (priority < oldF) pq.decreaseKey(w, priority);
-                // else: the PQ already has a better-or-equal entry for w, so do nothing
+                pq.decreaseKey(w, priority);
             } else {
                 pq.insert(w, priority);
             }
@@ -250,7 +245,7 @@ public class Pathfinder {
 
         double tentativeG;
 
-        if(TRO == TransportOption.CAR) {
+        if (TRO == TransportOption.CAR) {
             tentativeG = distFrom[v] + r.weight();
         } else {
             tentativeG = distFrom[v] + r.getLength();
@@ -267,8 +262,7 @@ public class Pathfinder {
             double priority = distFrom[w] + crowFlight;
 
             if (qp.contains(w)) {
-                double oldF = qp.keyOf(w);
-                if (priority < oldF) qp.decreaseKey(w, priority);
+                qp.decreaseKey(w, priority);
             } else {
                 qp.insert(w, priority);
             }
@@ -338,7 +332,6 @@ public class Pathfinder {
         Bound pathBound = new Bound();
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
-
 
 
         for (Road e = roadsTo[meetingPoint]; e != null; e = roadsTo[e.from()]) {
@@ -501,12 +494,12 @@ public class Pathfinder {
     }
 
     public List<Road> getVisitedList() {
-        System.out.println("Pathfinder visited: " + visited.size());
+        System.out.println("Pathfinder visited: " + visitedQueue.size());
         return visitedQueue;
     }
 
     public List<Road> getVisitedBackList() {
-        System.out.println("Pathfinder visited Back: " + visitedBack.size());
+        System.out.println("Pathfinder visited Back: " + visitedBackQueue.size());
         return visitedBackQueue;
     }
 
@@ -523,7 +516,7 @@ public class Pathfinder {
 
         long arrivingWayID = isReverse ? next.getID() : prev.getID();
 
-        long leavingWayID  = isReverse ? prev.getID() : next.getID();
+        long leavingWayID = isReverse ? prev.getID() : next.getID();
 
         List<Restriction> restrictions = G.getRestrictionMap().getOrDefault(viaNode, Collections.emptyList());
 
@@ -531,7 +524,7 @@ public class Pathfinder {
             if (res.getExcepted() != null && res.getExcepted().contains(TRO)) continue;
 
             if (res.getFrom() != arrivingWayID) continue;
-            if (res.getTo() != leavingWayID)  continue;
+            if (res.getTo() != leavingWayID) continue;
 
             return computeTurnCorrect(t, res);
         }
