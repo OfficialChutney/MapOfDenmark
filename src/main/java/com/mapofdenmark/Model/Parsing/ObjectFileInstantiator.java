@@ -28,7 +28,7 @@ public class ObjectFileInstantiator extends Thread {
         ALPHABET,
         REVERSE_ALPHABET
     }
-    private static final Set<Long> landmarkIds = Set.of(2208554046L, 1688992103L, 26559274L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
+    private static final Set<Long> landmarkIds = Set.of(2208554046L, 1688992103L, 26559274L, 26559170L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
 
     private final String fileName;
     private final ContentWrapper contentWrapper;

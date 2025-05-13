@@ -114,18 +114,18 @@ public class Pathfinder {
         while (!pq.isEmpty() || !qp.isEmpty()) {
             double fF = pq.isEmpty() ? Double.POSITIVE_INFINITY : pq.minKey();
             double fB = qp.isEmpty() ? Double.POSITIVE_INFINITY : qp.minKey();
+
+
             if (fF + fB >= bestMu) {
                 break;
             }
 
 
-            if (qp.isEmpty() || (!pq.isEmpty() && pq.size() <= qp.size())) {
+            if (fF < fB && !pq.isEmpty() || qp.isEmpty()) {
                 performForwardSearch(G, pq, false);
             } else if (!qp.isEmpty()) {
                 performReverseSearch(G, qp, false);
             }
-
-
         }
 
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
@@ -344,49 +344,31 @@ public class Pathfinder {
     }
 
     private double heuristics(int t, int v, float x, float y, Point2D.Float target) {
+        double euclid = AStarheuristics(new Point2D.Float(x,y), target);
         if (G.isAnyLandmarks()) {
-            double max = ALTheuristics(t, v);
-            if (max != -1) {
-                return max;
-            }
+            double alt = ALTheuristics(t,v);
+            return Math.max(alt, euclid);
         }
-        Point2D.Float wCoord = new Point2D.Float(x, y);
-        return AStarheuristics(wCoord, target);
+        return euclid;
     }
 
     private double ALTheuristics(int t, int v) {
-        float[][] lt = G.getLandmarkToNode(TRO);
-        float[][] nl = G.getNodeToLandmark(TRO);
-
-        double max = -1.0;
+        float[][] lt = G.getLandmarkToNode(TRO);   // d(L_i → x)
+        float[][] nl = G.getNodeToLandmark(TRO);   // d(x → L_i)
+        double h = 0.0;
         int L = G.getNumOfLandmarks();
+
         for (int i = 0; i < L; i++) {
-            float d1 = lt[i][t], d2 = lt[i][v];
-            float r1 = nl[i][t], r2 = nl[i][v];
-
-            // if either endpoint was unreachable for this landmark, skip it
-            if (Float.isInfinite(d1) || Float.isInfinite(d2)
-                    || Float.isInfinite(r1) || Float.isInfinite(r2)) {
-                continue;
+            float dLt = lt[i][t],  dLv = lt[i][v];
+            if (!Float.isInfinite(dLt) && !Float.isInfinite(dLv)) {
+                h = Math.max(h, dLt - dLv);
             }
-
-            double forward = -1;
-            double reverse = -1;
-            if (!(Float.isInfinite(d1) || Float.isInfinite(d2))) {
-                forward = Math.abs(d1 - d2);
+            float dVli = nl[i][v], dTli = nl[i][t];
+            if (!Float.isInfinite(dVli) && !Float.isInfinite(dTli)) {
+                h = Math.max(h, dVli - dTli);
             }
-
-            if (!(Float.isInfinite(r1) || Float.isInfinite(r1))) {
-                reverse = Math.abs(r1 - r2);
-            }
-
-            if (forward == -1 && reverse == -1) {
-                continue;
-            }
-
-            max = Math.max(max, Math.max(forward, reverse));
         }
-        return max;
+        return h;
     }
 
 
