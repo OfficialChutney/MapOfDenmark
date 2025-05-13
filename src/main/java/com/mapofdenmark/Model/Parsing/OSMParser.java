@@ -68,6 +68,8 @@ public class OSMParser extends OSMContentHandler {
     private List<Way> highways;
     private String[] except;
     private boolean privateRoad;
+    private ArrayList<Place> landmarks;
+    private Set<Long> landmarkIDs;
 
     /**
      * Creates a new parser that processes OSM data and reports progress.
@@ -101,6 +103,8 @@ public class OSMParser extends OSMContentHandler {
         coastlines = new HashSet<>();
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
+        landmarks = new ArrayList<>();
+        landmarkIDs = Set.of(2208554046L, 1688992103L, 26559274L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
         privateRoad = false;
         clearValues();
 
@@ -228,6 +232,8 @@ public class OSMParser extends OSMContentHandler {
 
 
         System.gc();
+
+        GraphHandler.processLandmarks(graph, landmarks);
 
         timeStart = System.currentTimeMillis();
 
@@ -452,6 +458,12 @@ public class OSMParser extends OSMContentHandler {
                         Place place = new Place(currentNode, name, elementType);
                         currentNode = place;
                         placeMap.get(elementType).add(place);
+
+                        if(landmarkIDs.contains(place.getID())) {
+                            landmarks.add(place);
+                        }
+
+
                     } catch (NullPointerException e) {
                         throw new RuntimeException("No name for place : " + elementType.name() + ", ID: " + currentNode.getID() + "\n" + e);
                     }

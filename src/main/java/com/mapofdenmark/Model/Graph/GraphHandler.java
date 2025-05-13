@@ -1,6 +1,7 @@
 package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
 import com.mapofdenmark.Model.Graph.GraphADT.RoadTagInfo;
@@ -10,6 +11,7 @@ import com.mapofdenmark.Controller.UIControllers.LoadingController;
 import com.mapofdenmark.Model.Parsing.Restriction;
 import com.mapofdenmark.Model.Parsing.RestrictionType;
 
+import javax.imageio.metadata.IIOMetadataFormatImpl;
 import java.util.*;
 
 /**
@@ -141,6 +143,34 @@ public class GraphHandler {
         return graph;
     }
 
+    public static void processLandmarks(Graph graph, List<Place> landmarks) {
+
+        if(landmarks.isEmpty()) return;
+
+        float[][] landmarkToNodeCar = new float[landmarks.size()][];
+        float[][] nodeToLandmarkCar = new float[landmarks.size()][];
+        float[][] landmarkToNodeBike = new float[landmarks.size()][];
+        float[][] nodeToLandmarkBike = new float[landmarks.size()][];
+
+        Pathfinder pathfinder;
+        float[][] distMarks;
+        for (int i = 0; i < landmarks.size(); i++) {
+
+            pathfinder = new Pathfinder(graph, TransportOption.CAR);
+            distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
+            landmarkToNodeCar[i] = distMarks[0];
+            nodeToLandmarkCar[i] = distMarks[1];
+
+            pathfinder = new Pathfinder(graph, TransportOption.BIKE);
+            distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
+            landmarkToNodeBike[i] = distMarks[0];
+            nodeToLandmarkBike[i] = distMarks[1];
+        }
+
+        graph.setLandMarks(landmarkToNodeCar, nodeToLandmarkCar, landmarkToNodeBike, nodeToLandmarkBike, landmarks.size());
+
+
+    }
     /**
      * Stores RoadTagInfo for a given way before graph construction.
      *

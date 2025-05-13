@@ -2,6 +2,7 @@ package com.mapofdenmark.Model.Graph;
 
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Bound;
+import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Parsing.Restriction;
 import com.mapofdenmark.Model.Parsing.Turn;
 import com.mapofdenmark.Utility.DistanceUtil;
@@ -9,15 +10,10 @@ import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Graph.GraphADT.Graph;
 import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
 import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.Elements.Way;
 
 import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 public class Pathfinder {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
@@ -31,12 +27,11 @@ public class Pathfinder {
     private boolean[] visited, visitedBack;
     private List<Road> visitedQueue, visitedBackQueue;
     private int meetingPoint = -1;
-    private Address from, to;
+    private int from, to;
     private boolean isDebugMode;
     private final TransportOption TRO;
     private final Graph G;
     private double bestMu = Double.POSITIVE_INFINITY;
-    private final Object muLock = new Object();
 
     /**
      * Computes a shortest-paths tree from the source vertex {@code s} to every other
@@ -57,10 +52,9 @@ public class Pathfinder {
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
-        this.G = G;
+        System.out.println("Num of intersections: " + G.V());
 
-        from = addressFromTo[0];
-        to = addressFromTo[addressFromTo.length - 1];
+        this.G = G;
 
         TRO = transportOption;
 
@@ -85,10 +79,10 @@ public class Pathfinder {
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
-        int s = roadFrom.from();
-        int u = roadTo.to();
+        from = roadFrom.from();
+        to = roadTo.to();
 
-        if (!G.connectedNonPrivate(s, u, transportOption)) {
+        if (!G.connectedNonPrivate(from, to, transportOption)) {
             System.out.println("Not connected in UF");
             throw new IllegalArgumentException("No path found");
         }
@@ -98,35 +92,37 @@ public class Pathfinder {
         roadsTo = new Road[G.V()];
         roadsFrom = new Road[G.V()];
 
-        validateVertex(s);
-        validateVertex(u);
+        validateVertex(from);
+        validateVertex(to);
 
         for (int v = 0; v < G.V(); v++) {
             distTo[v] = Double.POSITIVE_INFINITY;
             distFrom[v] = Double.POSITIVE_INFINITY;
         }
-        distFrom[u] = 0.0;
-        distTo[s] = 0.0;
+        distFrom[to] = 0.0;
+        distTo[from] = 0.0;
 
         long time1 = System.currentTimeMillis();
 
-        // relax vertices in order of distance from s
+        // relax vertices in order of distance from from
         pq = new IndexMinPQ<>(G.V());
         qp = new IndexMinPQ<>(G.V());
 
-        pq.insert(s, distTo[s] + heuristics(source, target));
-        qp.insert(roadTo.to(), heuristics(target, source));
+        pq.insert(from, distTo[from] + heuristics(to, from, source.x, source.y, target));
+        qp.insert(to, heuristics(from, to, target.x, target.y, source));
 
         while (!pq.isEmpty() || !qp.isEmpty()) {
             double fF = pq.isEmpty() ? Double.POSITIVE_INFINITY : pq.minKey();
             double fB = qp.isEmpty() ? Double.POSITIVE_INFINITY : qp.minKey();
+            if (fF + fB >= bestMu) {
+                break;
+            }
 
-            if (fF + fB >= bestMu) break;
 
-            if (!pq.isEmpty() && fF <= fB) {
-                performForwardSearch(G, pq);
+            if (qp.isEmpty() || (!pq.isEmpty() && pq.size() <= qp.size())) {
+                performForwardSearch(G, pq, false);
             } else if (!qp.isEmpty()) {
-                performReverseSearch(G, qp);
+                performReverseSearch(G, qp, false);
             }
 
 
@@ -134,79 +130,143 @@ public class Pathfinder {
 
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
 
-        assert check(G, s);
+        assert check(G, from);
     }
 
-    public Pathfinder(TransportOption TRO) {
+    //Landmark constructor
+    public Pathfinder(Graph G, TransportOption TRO) {
         this.TRO = TRO;
-        G = null;
+        this.G = G;
+        maxSpeed = 0;
+        for (Road r : G.edges()) {
+            if (r.weight() < 0) {
+                System.out.println("Negative weight");
+                throw new IllegalArgumentException("edge " + r + " has negative weight");
+            }
+            maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
+        }
+
+        distTo = new double[G.V()];
+        distFrom = new double[G.V()];
+        roadsTo = new Road[G.V()];
+        roadsFrom = new Road[G.V()];
+        pq = new IndexMinPQ<>(G.V());
+        qp = new IndexMinPQ<>(G.V());
+        for (int v = 0; v < G.V(); v++) {
+            distTo[v] = Double.POSITIVE_INFINITY;
+            distFrom[v] = Double.POSITIVE_INFINITY;
+        }
+
     }
 
-    private boolean performForwardSearch(Graph G, IndexMinPQ<Double> pq) {
+    public float[][] startLandmarkPathing(Place place) {
+
+        long timeStart = System.currentTimeMillis();
+
+        float[][] landmark = new float[2][G.V()];
+
+        Road nearestRoad = G.getRoad(place, TRO);
+        int s1 = nearestRoad.to();
+        int s2 = nearestRoad.from();
+
+
+        distTo[s1] = 0.0;
+        distFrom[s1] = 0.0;
+        pq.insert(s1, 0.0);
+        qp.insert(s1, 0.0);
+        distTo[s2] = 0.0;
+        distFrom[s2] = 0.0;
+        pq.insert(s2, 0.0);
+        qp.insert(s2, 0.0);
+
+
+        while (!pq.isEmpty()) performForwardSearch(G, pq, true);
+        while (!qp.isEmpty()) performReverseSearch(G, qp, true);
+
+
+        for (int i = 0; i < distTo.length; i++) {
+            landmark[0][i] = (float) (distTo[i]);
+        }
+
+        for (int i = 0; i < distFrom.length; i++) {
+            landmark[1][i] = (float) (distFrom[i]);
+        }
+
+
+        System.out.println("Time for pathing landmark: " + (System.currentTimeMillis() - timeStart));
+
+        return landmark;
+
+    }
+
+    private void performForwardSearch(Graph G, IndexMinPQ<Double> pq, boolean pathLandmark) {
 
         int v = pq.delMin();
 
 
-        if (!visited[v]) {
-            visited[v] = true;
+        if (pathLandmark || (visited != null && !visited[v])) {
 
-            if(visitedBack[v]) {
-                double candidate = distFrom[v] + distTo[v];
-                if(candidate < bestMu) {
-                    bestMu = candidate;
-                    meetingPoint = v;
+            if (!pathLandmark) {
+
+                visited[v] = true;
+
+                if (visitedBack[v]) {
+                    double candidate = distFrom[v] + distTo[v];
+                    if (candidate < bestMu) {
+                        bestMu = candidate;
+                        meetingPoint = v;
+                    }
                 }
-            }
 
-            if (isDebugMode && roadsTo[v] != null) {
-                visitedQueue.add(roadsTo[v]);
+                if (isDebugMode && roadsTo[v] != null) {
+                    visitedQueue.add(roadsTo[v]);
+                }
             }
 
             for (Road e : G.adj(v)) {
-                relax(e);
+                relax(e, pathLandmark);
             }
         }
 
-        return false;
-
     }
 
-    private boolean performReverseSearch(Graph G, IndexMinPQ<Double> qp) {
+
+    private void performReverseSearch(Graph G, IndexMinPQ<Double> qp, boolean pathLandmark) {
         int u = qp.delMin();
 
-        if (!visitedBack[u]) {
+        if (pathLandmark || (visitedBack != null && !visitedBack[u])) {
 
-            visitedBack[u] = true;
+            if (!pathLandmark) {
+                visitedBack[u] = true;
 
-            if(visited[u]) {
-                double candidate = distFrom[u] + distTo[u];
-                if(candidate < bestMu) {
-                    bestMu = candidate;
-                    meetingPoint = u;
+                if (visited[u]) {
+                    double candidate = distFrom[u] + distTo[u];
+                    if (candidate < bestMu) {
+                        bestMu = candidate;
+                        meetingPoint = u;
+                    }
+                }
+
+                if (isDebugMode && roadsFrom[u] != null) {
+                    visitedBackQueue.add(roadsFrom[u]);
                 }
             }
 
-            if (isDebugMode && roadsFrom[u] != null) {
-                visitedBackQueue.add(roadsFrom[u]);
-            }
-
             for (Road r : G.adjBack(u)) {
-                relaxBack(r);
+                relaxBack(r, pathLandmark);
             }
 
         }
-
-        return false;
     }
 
     // relax edge e and update pq if changed
-    private void relax(Road r) {
+    private void relax(Road r, boolean pathLandmark) {
         int v = r.from(), w = r.to();
         Road prev = roadsTo[v];
 
-
-        if (!isLegalRoad(r)) return;
+        if (!isLegalRoad(r, pathLandmark)) return;
         if (!turnAllowed(prev, r, false)) return;
+
 
         double tentativeG;
         if (TRO == TransportOption.CAR) {
@@ -220,14 +280,21 @@ public class Pathfinder {
             distTo[w] = tentativeG;
             roadsTo[w] = r;
 
-            float[] c = r.coords();
-            Point2D.Float wCoord = new Point2D.Float(c[c.length - 2], c[c.length - 1]);
-            double crowFlight = heuristics(wCoord, target);
+            double priority;
 
-            double priority = distTo[w] + crowFlight;
+            if (pathLandmark) {
+                priority = distTo[w];
+            } else {
+                float[] c = r.coords();
+                double heuristics = heuristics(to, w, c[c.length - 2], c[c.length - 1], target);
+                priority = distTo[w] + heuristics;
+            }
 
             if (pq.contains(w)) {
-                pq.decreaseKey(w, priority);
+                double oldKey = pq.keyOf(w);
+                if (priority < oldKey) {
+                    pq.decreaseKey(w, priority);
+                }
             } else {
                 pq.insert(w, priority);
             }
@@ -235,12 +302,12 @@ public class Pathfinder {
         }
     }
 
-    private void relaxBack(Road r) {
+    private void relaxBack(Road r, boolean pathLandmark) {
         int v = r.to(), w = r.from();
         Road prev = roadsFrom[v];
 
-        if (!isLegalRoad(r)) return;
-        if (!turnAllowed(prev, r, true)) return;
+        if (!isLegalRoad(r, pathLandmark)) return;
+        if (!turnAllowed(prev, r, !pathLandmark)) return;
 
 
         double tentativeG;
@@ -255,21 +322,75 @@ public class Pathfinder {
             distFrom[w] = tentativeG;
             roadsFrom[w] = r;
 
-            float[] c = r.coords();
-            Point2D.Float wCoord = new Point2D.Float(c[0], c[1]);
-            double crowFlight = heuristics(wCoord, source);
+            double priority;
 
-            double priority = distFrom[w] + crowFlight;
+            if (pathLandmark) {
+                priority = distFrom[w];
+            } else {
+                float[] c = r.coords();
+                double heuristics = heuristics(from, w, c[0], c[1], source);
+                priority = distFrom[w] + heuristics;
+            }
 
             if (qp.contains(w)) {
-                qp.decreaseKey(w, priority);
+                double oldKey = qp.keyOf(w);
+                if (priority < oldKey) {
+                    qp.decreaseKey(w, priority);
+                }
             } else {
                 qp.insert(w, priority);
             }
         }
     }
 
-    private double heuristics(Point2D.Float source, Point2D.Float target) {
+    private double heuristics(int t, int v, float x, float y, Point2D.Float target) {
+        if (G.isAnyLandmarks()) {
+            double max = ALTheuristics(t, v);
+            if (max != -1) {
+                return max;
+            }
+        }
+        Point2D.Float wCoord = new Point2D.Float(x, y);
+        return AStarheuristics(wCoord, target);
+    }
+
+    private double ALTheuristics(int t, int v) {
+        float[][] lt = G.getLandmarkToNode(TRO);
+        float[][] nl = G.getNodeToLandmark(TRO);
+
+        double max = -1.0;
+        int L = G.getNumOfLandmarks();
+        for (int i = 0; i < L; i++) {
+            float d1 = lt[i][t], d2 = lt[i][v];
+            float r1 = nl[i][t], r2 = nl[i][v];
+
+            // if either endpoint was unreachable for this landmark, skip it
+            if (Float.isInfinite(d1) || Float.isInfinite(d2)
+                    || Float.isInfinite(r1) || Float.isInfinite(r2)) {
+                continue;
+            }
+
+            double forward = -1;
+            double reverse = -1;
+            if (!(Float.isInfinite(d1) || Float.isInfinite(d2))) {
+                forward = Math.abs(d1 - d2);
+            }
+
+            if (!(Float.isInfinite(r1) || Float.isInfinite(r1))) {
+                reverse = Math.abs(r1 - r2);
+            }
+
+            if (forward == -1 && reverse == -1) {
+                continue;
+            }
+
+            max = Math.max(max, Math.max(forward, reverse));
+        }
+        return max;
+    }
+
+
+    private double AStarheuristics(Point2D.Float source, Point2D.Float target) {
         double distance = DistanceUtil.distance(source.getY(), source.getX(), target.getY(), target.getX());
         if (TRO == TransportOption.CAR) {
             return distance / maxSpeed;
@@ -325,7 +446,7 @@ public class Pathfinder {
      * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
     public Pair<Bound, List<Road>> pathTo() {
-        if (meetingPoint == -1 || !hasPathToBackward(meetingPoint) || !hasPathToForward(meetingPoint)) {
+        if (meetingPoint == -1) {
             System.out.println("No path in pathTo");
             throw new IllegalArgumentException("No path found");
         }
@@ -415,9 +536,11 @@ public class Pathfinder {
     }
 
 
-    public boolean isLegalRoad(Road r) {
+    public boolean isLegalRoad(Road r, boolean isLandmark) {
 
-        if (G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
+        if (!isLandmark) {
+            if (G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
+        }
 
 
         switch (TRO) {

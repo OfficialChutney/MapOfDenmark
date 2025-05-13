@@ -1,8 +1,14 @@
 package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.Place;
+import com.mapofdenmark.Model.Graph.GraphHandler;
 
 import java.io.*;
+import java.lang.annotation.ElementType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 /**
  * A thread that serializes a {@link ContentWrapper} object to a file in the ./data directory.
@@ -22,6 +28,7 @@ public class ObjectFileInstantiator extends Thread {
         ALPHABET,
         REVERSE_ALPHABET
     }
+    private static final Set<Long> landmarkIds = Set.of(2208554046L, 1688992103L, 26559274L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
 
     private final String fileName;
     private final ContentWrapper contentWrapper;
@@ -94,6 +101,29 @@ public class ObjectFileInstantiator extends Thread {
             }
         }
         oos.close();
+
+
+        if(!contentWrapper.getGraph().isAnyLandmarks()) {
+
+            List<Place> landmarks = new ArrayList<>();
+
+            for (ElementTypes type : ElementTypes.values()) {
+                if(type.name().startsWith("PLACE_")) {
+
+                    for (Place place : contentWrapper.getPlaceMap().get(type).getItems()) {
+                        if(landmarkIds.contains(place.getID())) {
+                            landmarks.add(place);
+                        }
+                    }
+
+                }
+            }
+
+            GraphHandler.processLandmarks(contentWrapper.getGraph(), landmarks);
+
+        }
+
+
         Controller.setObjectFileDone(true);
 
         return contentWrapper;

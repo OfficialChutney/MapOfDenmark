@@ -9,6 +9,7 @@ import com.mapofdenmark.Model.Elements.Way;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -171,15 +172,29 @@ public class Road extends Way implements Comparable<Road>, Serializable {
         return Double.compare(weight(), o.weight());
     }
 
+    @Override
+    public String toString() {
+        return "Road{" +
+                "weight=" + weight +
+                ", v=" + v +
+                ", w=" + w +
+                ", roadTagInfo=" + roadTagInfo +
+                ", length=" + length +
+                ", isHighway=" + isHighway +
+                ", bound=" + bound +
+                ", name=" + Arrays.toString(name) +
+                ", id=" + id +
+                ", coords=" + Arrays.toString(coords) +
+                ", nodes=" + nodes +
+                '}';
+    }
+
     /**
      * Returns a string representation, delegating to Way's toString.
      *
      * @return string form of this road
      */
-    @Override
-    public String toString() {
-        return super.toString();
-    }
+
 
     public boolean isPrivateRoad() {
         return roadTagInfo.isPrivateRoad();

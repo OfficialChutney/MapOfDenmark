@@ -8,10 +8,7 @@ import com.mapofdenmark.Model.Parsing.Restriction;
 import java.awt.geom.Point2D;
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Represents a directed graph of roads between vertices, supporting edge insertion,
@@ -34,6 +31,11 @@ public class Graph implements Serializable {
     private TransportComponents carComponent;
     private TransportComponents walkComponent;
     private Map<Integer, List<Restriction>> restrictionMap;
+    private float[][] landmarkToNodeCar;
+    private float[][] nodeToLandmarkCar;
+    private float[][] landmarkToNodeBike;
+    private float[][] nodeToLandmarkBike;
+    private int numOfLandmarks;
 
     /**
      * Initializes an empty graph with no vertices or edges.
@@ -57,6 +59,48 @@ public class Graph implements Serializable {
             adjBack.add(new Bag<>());
             V++;
         }
+    }
+
+    public void setLandMarks(float[][] landmarkToNodeCar, float[][] nodeToLandmarkCar, float[][] landmarkToNodeBike, float[][] nodeToLandmarkBike, int numOfLandmarks) {
+        this.landmarkToNodeCar = landmarkToNodeCar;
+        this.nodeToLandmarkCar = nodeToLandmarkCar;
+        this.landmarkToNodeBike = landmarkToNodeBike;
+        this.nodeToLandmarkBike = nodeToLandmarkBike;
+        this.numOfLandmarks = numOfLandmarks;
+    }
+
+    public float[][] getLandmarkToNode(TransportOption tro) {
+
+        if(tro == null) {
+            tro = TransportOption.CAR;
+        }
+
+        if (tro == TransportOption.CAR) {
+            return landmarkToNodeCar;
+        } else {
+            return landmarkToNodeBike;
+        }
+
+    }
+
+    public float[][] getNodeToLandmark(TransportOption tro) {
+
+        if(tro == null) {
+            tro = TransportOption.CAR;
+        }
+
+        if (tro == TransportOption.CAR) {
+            return nodeToLandmarkCar;
+        } else {
+            return nodeToLandmarkBike;
+        }
+
+
+    }
+
+    public boolean isAnyLandmarks() {
+
+        return !(landmarkToNodeCar == null || (nodeToLandmarkCar == null) || landmarkToNodeBike == null || nodeToLandmarkBike == null);
     }
 
     /**
@@ -121,9 +165,9 @@ public class Graph implements Serializable {
 
     /**
      * Returns an iterable over all directed edges in the graph.
-     *<p>
+     * <p>
      * Note: Each forward edge appears exactly once; reverse edges are not included.
-     *</p>
+     * </p>
      *
      * @return iterable over all Road edges
      */
@@ -147,9 +191,9 @@ public class Graph implements Serializable {
 
     /**
      * Sets the collection of roads to be indexed in a KD-tree for nearest-highway queries.
-     *<p>
+     * <p>
      * Builds a KD-tree over the given list of highways with the specified bucket size.
-     *</p>
+     * </p>
      *
      * @param highways list of Road objects to index spatially
      */
@@ -195,7 +239,7 @@ public class Graph implements Serializable {
                 return bikeComponent.connectedNonPrivate(v, u);
             }
             default -> {
-                return carComponent.connectedNonPrivate(v,u);
+                return carComponent.connectedNonPrivate(v, u);
             }
         }
     }
@@ -209,7 +253,7 @@ public class Graph implements Serializable {
                 return bikeComponent.connectedWithPrivate(v, u);
             }
             default -> {
-                return carComponent.connectedWithPrivate(v,u);
+                return carComponent.connectedWithPrivate(v, u);
             }
         }
     }
@@ -221,4 +265,10 @@ public class Graph implements Serializable {
     public Map<Integer, List<Restriction>> getRestrictionMap() {
         return restrictionMap;
     }
+
+    public int getNumOfLandmarks() {
+        return numOfLandmarks;
+    }
+
+
 }
