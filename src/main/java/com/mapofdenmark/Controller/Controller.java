@@ -291,9 +291,11 @@ public class Controller {
         TextField searchField = searchBar.getSearchField();
         ListView<Address> listView = searchBar.getListView();
 
-        searchField.textProperty().addListener((obs, oldText, newText) ->
-                model.updateSearchResults(searchBar, newText)
-        );
+        searchField.textProperty().addListener((obs, oldText, newText) -> {
+            if(!searchBar.isSame(newText)) {
+                model.updateSearchResults(searchBar, newText);
+            }
+        });
 
         searchField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
             if (!isNowFocused) {

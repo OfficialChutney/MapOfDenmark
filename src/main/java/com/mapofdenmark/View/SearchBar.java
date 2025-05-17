@@ -27,6 +27,7 @@ public class SearchBar {
     private final ListView<Address> listView;
     private final TextField searchField;
     private final VBox container;
+    private boolean isSearching;
 
     /**
      * Constructs a SearchBar with the given search index, input field, suggestion list, and container.
@@ -39,6 +40,7 @@ public class SearchBar {
         this.searchField = searchField;
         this.listView = listView;
         this.container = container;
+        isSearching = false;
         hideList();
     }
 
@@ -116,5 +118,20 @@ public class SearchBar {
 
     public TextField getSearchField() {
         return searchField;
+    }
+
+    public boolean isSearching() {
+        return isSearching;
+    }
+
+    public void setSearching(boolean searching) {
+        isSearching = searching;
+    }
+
+    public boolean isSame(String s) {
+        if(selectedAddress == null) {
+            return false;
+        }
+        return s.equalsIgnoreCase(selectedAddress.toString());
     }
 }

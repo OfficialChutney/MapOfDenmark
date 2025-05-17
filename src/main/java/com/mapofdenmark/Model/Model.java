@@ -27,6 +27,8 @@ import javafx.scene.transform.Affine;
 import java.awt.geom.Point2D;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 
 public class Model {
@@ -74,7 +76,7 @@ public class Model {
 
     public void setVisualizeNearestSearch(boolean visualizeNearestSearch) {
         this.visualizeNearestSearch = visualizeNearestSearch;
-        if(!visualizeNearestSearch) {
+        if (!visualizeNearestSearch) {
             requestRedraw();
         }
     }
@@ -152,14 +154,28 @@ public class Model {
     }
 
     public void updateSearchResults(SearchBar bar, String input) {
-        if (input.length() < 3) {
-            // Do not suggest for short input
+        if (input.length() < 3 && !bar.isSearching()) {
             return;
         }
 
-        List<Address> results = addressMap.autoCompleteSearch(removeCommas(input), 5);
-        bar.updateSearchResults(results);
+        bar.setSearching(true);
+
+        final String query = input;
+
+
+        Executor fxExecutor = Platform::runLater;
+
+        CompletableFuture
+                .supplyAsync(() -> addressMap.autoCompleteSearch(removeCommas(query), 5))
+                .thenAcceptAsync(results -> {
+                    bar.updateSearchResults(results);
+                }, fxExecutor)
+                .exceptionally(ex -> {
+                    fxExecutor.execute(() -> bar.setSearching(false));
+                    return null;
+                });
     }
+
 
     /**
      * Removes all commas from the input string to normalize search terms.
@@ -181,7 +197,7 @@ public class Model {
 
 
     public void requestRedraw(Bound bound, boolean djikstraRun) {
-        if(djikstraRun) {
+        if (djikstraRun) {
             view.redraw(wayMap, placeMap, pinList, routePinList, null, bound);
         } else {
             view.redraw(wayMap, placeMap, pinList, routePinList, route, bound);
@@ -200,80 +216,88 @@ public class Model {
      */
     public void findRoute(TransportOption transportOption, Address[] addressFromTo) {
         System.out.println("Finding route ...");
-        if (addressFromTo[0] == null || addressFromTo[1] == null) return;
+        if (transportOption == null) {
+            transportOption = TransportOption.CAR;
+        }
 
-        try {
-            clearRoutePins();
-            placeRoutePins(addressFromTo);
+        final TransportOption finalTransport = transportOption;
 
-            if (transportOption == null) {
-                transportOption = TransportOption.CAR;
-            }
+        Thread thread = new Thread(() -> {
+            if (addressFromTo[0] == null || addressFromTo[1] == null) return;
 
-            Pathfinder pathfinder;
+            try {
+                clearRoutePins();
+                placeRoutePins(addressFromTo);
 
-            if (addressFromTo.length > 2) {
-                Bound newPathBound = new Bound();
-                Address[][] newAdd = subAdd(addressFromTo);
-                List<Road> path = new LinkedList<>();
 
-                List<List<Road>> visited = new LinkedList<>();
-                List<List<Road>> visitedBack = new LinkedList<>();
+                Pathfinder pathfinder;
 
-                for (int i = 0; i < newAdd.length; i++) {
-                    pathfinder = pathfind(newAdd[i], transportOption);
-                    Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
-                    newPathBound.updateBound(pathTo.getLeft());
+                if (addressFromTo.length > 2) {
+                    Bound newPathBound = new Bound();
+                    Address[][] newAdd = subAdd(addressFromTo);
+                    List<Road> path = new LinkedList<>();
+
+                    List<List<Road>> visited = new LinkedList<>();
+                    List<List<Road>> visitedBack = new LinkedList<>();
+
+                    for (int i = 0; i < newAdd.length; i++) {
+                        pathfinder = pathfind(newAdd[i], finalTransport);
+                        Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
+                        newPathBound.updateBound(pathTo.getLeft());
+
+                        if (visualizeDjikstra) {
+                            visited.add(pathfinder.getVisitedList());
+                            visitedBack.add(pathfinder.getVisitedBackList());
+                        }
+
+
+                        for (int j = pathTo.getRight().size(); j > 0; j--) {
+                            path.add(pathTo.getRight().get(j - 1));
+                        }
+                    }
+                    route = flip(path);
 
                     if (visualizeDjikstra) {
-                        visited.add(pathfinder.getVisitedList());
-                        visitedBack.add(pathfinder.getVisitedBackList());
+                        System.out.println("Called in model");
+                        view.redraw(wayMap, placeMap, pinList, routePinList, null, newPathBound);
+                        view.performDijkstraDebug(visited, visitedBack, newPathBound, routePinList);
+                        requestRedraw(newPathBound, true);
+                    } else {
+                        requestRedraw(newPathBound);
                     }
 
+                    view.setDirectionsPane(route);
 
-                    for (int j = pathTo.getRight().size(); j > 0; j--) {
-                        path.add(pathTo.getRight().get(j - 1));
+
+                } else {
+
+                    pathfinder = pathfind(addressFromTo, finalTransport);
+                    Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
+                    route = pathTo.getRight();
+
+                    if (visualizeDjikstra) {
+                        System.out.println("Called in model");
+                        view.redraw(wayMap, placeMap, pinList, routePinList, null, pathTo.getLeft());
+                        view.performDijkstraDebug(new LinkedList<>(List.of(pathfinder.getVisitedList())), new LinkedList<>(List.of(pathfinder.getVisitedBackList())), pathTo.getLeft(), routePinList);
+                        requestRedraw(pathTo.getLeft(), true);
+                    } else {
+                        requestRedraw(pathTo.getLeft());
+
                     }
-                }
-                route = flip(path);
-
-                if (visualizeDjikstra) {
-                    System.out.println("Called in model");
-                    view.redraw(wayMap, placeMap, pinList, routePinList, null, newPathBound);
-                    view.performDijkstraDebug(visited, visitedBack, newPathBound, routePinList);
-                    requestRedraw(newPathBound, true);
-                } else {
-                    requestRedraw(newPathBound);
-                }
-
-                view.setDirectionsPane(route);
-
-
-            } else {
-
-                pathfinder = pathfind(addressFromTo, transportOption);
-                Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
-                route = pathTo.getRight();
-
-                if (visualizeDjikstra) {
-                    System.out.println("Called in model");
-                    view.redraw(wayMap, placeMap, pinList, routePinList, null, pathTo.getLeft());
-                    view.performDijkstraDebug(new LinkedList<>(List.of(pathfinder.getVisitedList())), new LinkedList<>(List.of(pathfinder.getVisitedBackList())), pathTo.getLeft(), routePinList);
-                    requestRedraw(pathTo.getLeft(), true);
-                } else {
-                    requestRedraw(pathTo.getLeft());
+                    view.setDirectionsPane(route);
 
                 }
-                view.setDirectionsPane(route);
-
+            } catch (IllegalArgumentException e) {
+                e.printStackTrace();
+                view.noPathFound();
+                route = null;
+                routePinList.clear();
+                requestRedraw();
             }
-        } catch(IllegalArgumentException e) {
-            e.printStackTrace();
-            view.noPathFound();
-            route = null;
-            routePinList.clear();
-            requestRedraw();
-        }
+        });
+
+        thread.setDaemon(true);
+        Platform.runLater(thread);
     }
 
     private void clearRoutePins() {
