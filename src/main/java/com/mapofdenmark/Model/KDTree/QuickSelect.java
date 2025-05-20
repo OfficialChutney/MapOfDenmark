@@ -1,32 +1,28 @@
 package com.mapofdenmark.Model.KDTree;
 
 
-public class QuickSort {
-
-    // This class should not be instantiated.
-    private QuickSort() {
-    }
+public class QuickSelect {
 
     /**
      * Rearranges the array in ascending order, using the natural order.
      *
      * @param a the array to be sorted
      */
-    public static void sort(Object[] a, int depth) {
+    public static void sort(Object[] a, int k, int depth) {
+        if (k < 0 || k >= a.length) {
+            throw new IllegalArgumentException("index is not between 0 and " + a.length + ": " + k);
+        }
         shuffle(a);
-        sort(a, 0, a.length - 1, depth);
+        int lo = 0, hi = a.length - 1;
+        while (hi > lo) {
+            int i = partition(a, lo, hi, depth);
+            if      (i > k) hi = i - 1;
+            else if (i < k) lo = i + 1;
+            else return;
+        }
     }
 
-    // quicksort the subarray from a[lo] to a[hi]
-    private static void sort(Object[] a, int lo, int hi, int depth) {
-        if (hi <= lo) return;
-        int j = partition(a, lo, hi, depth);
-        sort(a, lo, j - 1, depth);
-        sort(a, j + 1, hi, depth);
-    }
 
-    // partition the subarray a[lo..hi] so that a[lo..j-1] <= a[j] <= a[j+1..hi]
-    // and return the index j.
     private static int partition(Object[] a, int lo, int hi, int depth) {
         int i = lo;
         int j = hi + 1;
@@ -62,14 +58,8 @@ public class QuickSort {
         array[b] = temp;
     }
 
-    private int uniform(int lo, int hi) {
-        return lo + uniform(hi - lo);
-    }
 
-    private int uniform(int N) {
-        return (int) (Math.random() * N);
-    }
-
+    //Knuth shuffle
     public static void shuffle(Object[] a) {
         for (int i = 0; i < a.length; i++) {
             // choose index uniformly in [0, i]

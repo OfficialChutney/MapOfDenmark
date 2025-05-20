@@ -76,7 +76,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             return leftRef.getCurrentDepth();
         }
 
-        QuickSort.sort(array, currentDepth);
+        QuickSelect.sort(array,(array.length + 1) / 2 ,currentDepth);
         @SuppressWarnings("unchecked")
         T[] left = (T[]) new KDItem[(array.length + 1) / 2];
         @SuppressWarnings("unchecked")
