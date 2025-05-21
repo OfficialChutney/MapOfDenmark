@@ -4,11 +4,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * Metadata describing permitted travel modes, directionality, and speed limit for a road segment.
- * <p>
- * Instances encapsulate whether cars, bikes, and pedestrians are allowed,
- * whether the segment is traversable forward and/or backward, and the maximum speed.
- * </p>
+ * Holds tags about who can use a road segment, which way it's allowed to go,
+ * and its speed limit.
  */
 public class RoadTagInfo implements Serializable {
     @Serial
@@ -18,14 +15,15 @@ public class RoadTagInfo implements Serializable {
     private int maxSpeed;
 
     /**
-     * Constructs tag information for a road segment.
+     * Create tag info for a road.
      *
-     * @param car      true if motor vehicles are permitted
-     * @param bike     true if bicycles are permitted
-     * @param walk     true if pedestrians are permitted
-     * @param forward  true if travel in the forward direction is allowed
-     * @param backward true if travel in the backward direction is allowed
-     * @param maxSpeed the maximum allowed speed on this segment (in units consistent with weight calculation)
+     * @param car         allow motor vehicles?
+     * @param bike        allow bicycles?
+     * @param walk        allow pedestrians?
+     * @param forward     allow travel in the forward direction?
+     * @param backward    allow travel in the reverse direction?
+     * @param maxSpeed    top speed permitted on this segment
+     * @param privateRoad true if this is a private road
      */
     public RoadTagInfo(boolean car, boolean bike, boolean walk, boolean forward, boolean backward, int maxSpeed, boolean privateRoad) {
         this.car = car;
@@ -38,47 +36,64 @@ public class RoadTagInfo implements Serializable {
     }
 
     /**
-     * @return true if cars are permitted on this road
+     * Can cars use this segment?
+     *
+     * @return true when motor vehicles are allowed
      */
     public boolean isCar() {
         return car;
     }
 
     /**
-     * @return true if bicycles are permitted on this road
+     * Can bikes use this segment?
+     *
+     * @return true when bicycles are allowed
      */
     public boolean isBike() {
         return bike;
     }
 
     /**
-     * @return true if pedestrians are permitted on this road
+     * Can pedestrians use this segment?
+     *
+     * @return true when walking is allowed
      */
     public boolean isWalk() {
         return walk;
     }
 
     /**
-     * @return true if forward travel is permitted
+     * Is travel forward along this segment allowed?
+     *
+     * @return true when forward movement is permitted
      */
     public boolean isForward() {
         return forward;
     }
 
     /**
-     * @return true if backward travel is permitted
+     * Is travel backward along this segment allowed?
+     *
+     * @return true when reverse movement is permitted
      */
     public boolean isBackward() {
         return backward;
     }
 
     /**
-     * @return the maximum allowed speed on this segment
+     * What’s the speed limit here?
+     *
+     * @return maximum allowed speed
      */
     public int getMaxSpeed() {
         return maxSpeed;
     }
 
+    /**
+     * Is this road marked as private?
+     *
+     * @return true for private roads
+     */
     public boolean isPrivateRoad() {
         return privateRoad;
     }

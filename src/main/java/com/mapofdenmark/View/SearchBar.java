@@ -11,11 +11,9 @@ import javafx.application.Platform;
 import java.util.List;
 
 /**
- * A UI component that provides address autocomplete functionality.
- * <p>
- * It listens to user input in a TextField and shows a ListView of suggested addresses
- * based on an inverted index search. Suggestions are displayed or hidden based on focus
- * and input length, and a selection from the list updates the search field and notifies a MapView.
+ * A UI component that offers address autocomplete using an inverted index.
+ * It ties together a text field for input, a list view for suggestions,
+ * and a container that adapts its size as needed.
  */
 public class SearchBar {
 
@@ -30,11 +28,12 @@ public class SearchBar {
     private boolean isSearching;
 
     /**
-     * Constructs a SearchBar with the given search index, input field, suggestion list, and container.
+     * Sets up the search bar by binding the input field, suggestion list,
+     * and container. Initially hides the suggestion list.
      *
-     * @param searchField      the TextField into which the user types their query
-     * @param listView         the ListView that displays autocomplete suggestions
-     * @param container        the VBox wrapping the search field and suggestion list
+     * @param searchField the text field for typing queries
+     * @param listView    the list view showing autocomplete suggestions
+     * @param container   the layout container wrapping these controls
      */
     public SearchBar(TextField searchField, ListView<Address> listView, VBox container) {
         this.searchField = searchField;
@@ -45,11 +44,11 @@ public class SearchBar {
     }
 
     /**
-     * Performs an autocomplete search based on the current input and updates the suggestion list.
-     * <p>
-     * Suggestions are only fetched for inputs of length 2 or more. If no suggestions are found,
-     * the list is hidden; otherwise it is populated and shown.
+     * Updates the suggestion list based on search results.
+     * If the list of addresses is empty, hides the view;
+     * otherwise populates and displays it.
      *
+     * @param results the matching addresses to show
      */
     public void updateSearchResults(List<Address> results) {
         listView.getItems().clear();
@@ -65,7 +64,8 @@ public class SearchBar {
     }
 
     /**
-     * Makes the suggestion list visible and adjusts the container height to fit it.
+     * Reveals the suggestion list and expands the container
+     * so that the user can see and click on matching entries.
      */
     private void showList() {
         listView.setVisible(true);
@@ -76,7 +76,8 @@ public class SearchBar {
     }
 
     /**
-     * Hides the suggestion list and resets the container height to its default.
+     * Hides the suggestion list and restores the container
+     * to its default (collapsed) height.
      */
     public void hideList() {
             listView.setVisible(false);
@@ -87,13 +88,19 @@ public class SearchBar {
     }
 
     /**
-     * Returns the last address selected by the user from the suggestion list.
+     * Returns the address most recently chosen by the user,
+     * or null if none has been picked yet.
      *
-     * @return the selected Address, or null if none has been selected
+     * @return the selected Address or null
      */
     public Address getSelectedAddress() {
         return selectedAddress;
     }
+
+    /**
+     * Handles a click or selection event on the suggestion list.
+     * Grabs the chosen address, updates the text field, and hides the list.
+     */
     public void handleSelection() {
         System.out.println("Clicked on ListView");
         System.out.println("Visible: " + listView.isVisible());
@@ -128,6 +135,13 @@ public class SearchBar {
         isSearching = searching;
     }
 
+    /**
+     * Returns true if the given text exactly matches the selected address,
+     * ignoring case differences.
+     *
+     * @param s the string to compare
+     * @return true when it matches the chosen address
+     */
     public boolean isSame(String s) {
         if(selectedAddress == null) {
             return false;

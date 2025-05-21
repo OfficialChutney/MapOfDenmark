@@ -6,18 +6,18 @@ import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 
 /**
- * Abstract base for SAX ContentHandlers tailored to OpenStreetMap XML parsing.
+ * Base class for SAX handlers that parse OpenStreetMap XML.
  * <p>
- * Provides default no-op implementations for optional SAX events and
- * defines abstract methods for document lifecycle and element handling.
+ * Provides empty default implementations for optional events; subclasses
+ * must implement document-level and element-level handling.
  * </p>
  */
 public abstract class OSMContentHandler implements ContentHandler {
 
     /**
-     * Receives the document locator. Default implementation does nothing.
+     * Receive a locator for position tracking. Default does nothing.
      *
-     * @param locator the locator providing document position information
+     * @param locator supplies line and column numbers
      */
     @Override
     public void setDocumentLocator(Locator locator) {
@@ -25,29 +25,27 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Invoked at the start of XML document parsing.
-     * Implementations should perform any initialization here.
+     * Called once when XML parsing begins.
      *
-     * @throws SAXException if a SAX error occurs
+     * @throws SAXException on parsing errors
      */
     @Override
     public abstract void startDocument() throws SAXException;
 
     /**
-     * Invoked at the end of XML document parsing.
-     * Implementations should perform any cleanup here.
+     * Called once after XML parsing ends.
      *
-     * @throws SAXException if a SAX error occurs
+     * @throws SAXException on parsing errors
      */
     @Override
     public abstract void endDocument() throws SAXException;
 
     /**
-     * Receives notification of the start of a namespace mapping. Default no-op.
+     * Namespace prefix declared. Default does nothing.
      *
-     * @param prefix the namespace prefix
-     * @param uri    the namespace URI
-     * @throws SAXException if a SAX error occurs
+     * @param prefix namespace alias
+     * @param uri    namespace URI
+     * @throws SAXException on parsing errors
      */
     @Override
     public void startPrefixMapping(String prefix, String uri) throws SAXException {
@@ -55,10 +53,10 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Receives notification of the end of a namespace mapping. Default no-op.
+     * Namespace prefix ends. Default does nothing.
      *
-     * @param prefix the namespace prefix
-     * @throws SAXException if a SAX error occurs
+     * @param prefix namespace alias ending
+     * @throws SAXException on parsing errors
      */
     @Override
     public void endPrefixMapping(String prefix) throws SAXException {
@@ -66,37 +64,35 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Invoked at the start of an XML element.
-     * Implementations should handle element attributes and state transitions.
+     * Start of an XML element. Subclasses should handle attributes here.
      *
-     * @param uri       the namespace URI
-     * @param localName the local name (without prefix)
-     * @param qName     the qualified name (with prefix)
-     * @param atts      the element's attributes
-     * @throws SAXException if a SAX error occurs
+     * @param uri       element's namespace URI
+     * @param localName element name without prefix
+     * @param qName     full element name with prefix
+     * @param atts      element attributes
+     * @throws SAXException on parsing errors
      */
     @Override
     public abstract void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException;
 
     /**
-     * Invoked at the end of an XML element.
-     * Implementations should finalize element processing here.
+     * End of an XML element. Subclasses should wrap up processing here.
      *
-     * @param uri       the namespace URI
-     * @param localName the local name (without prefix)
-     * @param qName     the qualified name (with prefix)
-     * @throws SAXException if a SAX error occurs
+     * @param uri       element's namespace URI
+     * @param localName element name without prefix
+     * @param qName     full element name with prefix
+     * @throws SAXException on parsing errors
      */
     @Override
     public abstract void endElement(String uri, String localName, String qName) throws SAXException;
 
     /**
-     * Receives character data inside an element. Default no-op.
+     * Character data inside an element. Default does nothing.
      *
-     * @param ch     the characters
-     * @param start  the start position in the character array
-     * @param length the number of characters to read
-     * @throws SAXException if a SAX error occurs
+     * @param ch     characters from the XML
+     * @param start  starting position in the array
+     * @param length number of characters to read
+     * @throws SAXException on parsing errors
      */
     @Override
     public void characters(char[] ch, int start, int length) throws SAXException {
@@ -104,12 +100,12 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Receives ignorable whitespace in element content. Default no-op.
+     * Whitespace in element content. Default does nothing.
      *
-     * @param ch     the whitespace characters
-     * @param start  the start position in the character array
-     * @param length the number of characters to read
-     * @throws SAXException if a SAX error occurs
+     * @param ch     whitespace characters
+     * @param start  starting position in the array
+     * @param length number of characters to read
+     * @throws SAXException on parsing errors
      */
     @Override
     public void ignorableWhitespace(char[] ch, int start, int length) throws SAXException {
@@ -117,11 +113,11 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Receives processing instructions. Default no-op.
+     * Processing instruction (e.g., <? ... ?>). Default does nothing.
      *
-     * @param target the processing instruction target
-     * @param data   the processing instruction data
-     * @throws SAXException if a SAX error occurs
+     * @param target instruction target
+     * @param data   instruction data
+     * @throws SAXException on parsing errors
      */
     @Override
     public void processingInstruction(String target, String data) throws SAXException {
@@ -129,10 +125,10 @@ public abstract class OSMContentHandler implements ContentHandler {
     }
 
     /**
-     * Receives skipped entities. Default no-op.
+     * Skipped entity notification. Default does nothing.
      *
-     * @param name the name of the skipped entity
-     * @throws SAXException if a SAX error occurs
+     * @param name name of the skipped entity
+     * @throws SAXException on parsing errors
      */
     @Override
     public void skippedEntity(String name) throws SAXException {

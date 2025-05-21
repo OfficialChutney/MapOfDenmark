@@ -15,6 +15,13 @@ import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.List;
 
+/**
+ * Finds shortest routes on a road network using A* (and landmarks if available).
+ * <p>
+ * You can search from one address to another or precompute distances
+ * from a landmark to speed up many queries.
+ * </p>
+ */
 public class Pathfinder {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
     private volatile Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
@@ -34,13 +41,17 @@ public class Pathfinder {
     private double bestMu = Double.POSITIVE_INFINITY;
 
     /**
-     * Computes a shortest-paths tree from the source vertex {@code s} to every other
-     * vertex in the edge-weighted digraph {@code G}.
+     * Set up A* search from a start to end address.
+     * <p>
+     * Checks that weights are valid, picks the nearest road segments,
+     * then runs a bidirectional A* until the best meeting point is found.
+     * </p>
      *
-     * @param G             the edge-weighted digraph
-     * @param addressFromTo the source vertex
-     * @throws IllegalArgumentException if an edge weight is negative
-     * @throws IllegalArgumentException unless {@code 0 <= s < V}
+     * @param G                the road graph to search
+     * @param addressFromTo    array with source and target Address
+     * @param transportOption  whether to travel by car, bike, or foot
+     * @param isDebugMode      if true, record all visited edges
+     * @throws IllegalArgumentException if no path exists or weights are invalid
      */
     public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
         maxSpeed = 0;
@@ -133,7 +144,16 @@ public class Pathfinder {
         assert check(G, from);
     }
 
-    //Landmark constructor
+    /**
+     * Prepare for landmark-based distance queries.
+     * <p>
+     * Initializes internal tables for later calls to startLandmarkPathing().
+     * Doesn't run any search yet.
+     * </p>
+     *
+     * @param G   the road graph
+     * @param TRO travel mode for landmark routing
+     */
     public Pathfinder(Graph G, TransportOption TRO) {
         this.TRO = TRO;
         this.G = G;
@@ -159,6 +179,17 @@ public class Pathfinder {
 
     }
 
+    /**
+     * Compute and return distances from a landmark to all nodes.
+     * <p>
+     * Runs forward and reverse Dijkstra from the nearest road to the place,
+     * then returns two arrays: [0] distances from landmark to node,
+     * [1] distances from node back to landmark.
+     * </p>
+     *
+     * @param place the landmark location
+     * @return a 2×V array of floats: first row is to-nodes, second is from-nodes
+     */
     public float[][] startLandmarkPathing(Place place) {
 
         long timeStart = System.currentTimeMillis();
@@ -352,6 +383,18 @@ public class Pathfinder {
         return euclid;
     }
 
+    /**
+     * Estimates remaining cost using the “ALT” (A*, Landmarks, Triangle‑inequality) heuristic.
+     * <p>
+     * For each landmark Lᵢ, it takes max{ d(Lᵢ→t) − d(Lᵢ→v), d(v→Lᵢ) − d(t→Lᵢ) } and returns the maximum
+     * of those and the straight‑line (Euclidean) estimate. This is admissible and consistent.
+     * </p>
+     *
+     * @param t      target vertex index
+     * @param v      current vertex index
+     * @return ALT heuristic estimate h(v)
+     * @see <a href="https://doi.org/10.1145/1066157.1066175">Goldberg & Werneck, SEA 2005</a>
+     */
     private double ALTheuristics(int t, int v) {
         float[][] lt = G.getLandmarkToNode(TRO);   // d(L_i → x)
         float[][] nl = G.getNodeToLandmark(TRO);   // d(x → L_i)
@@ -371,7 +414,18 @@ public class Pathfinder {
         return h;
     }
 
-
+    /**
+     * Computes the straight‑line (Euclidean or Haversine) estimate between two points.
+     * <p>
+     * If traveling by car, divides the great‑circle distance by maxSpeed to
+     * convert kilometers into time units; otherwise returns raw distance.
+     * </p>
+     *
+     * @param source geographic start point
+     * @param target geographic end point
+     * @return admissible A* heuristic
+     * @see <a href="https://en.wikipedia.org/wiki/Haversine_formula">Haversine formula</a>
+     */
     private double AStarheuristics(Point2D.Float source, Point2D.Float target) {
         double distance = DistanceUtil.distance(source.getY(), source.getX(), target.getY(), target.getX());
         if (TRO == TransportOption.CAR) {
@@ -382,12 +436,11 @@ public class Pathfinder {
     }
 
     /**
-     * Returns the length of a shortest path from the source vertex {@code s} to vertex {@code v}.
+     * Distance of best path from the start to vertex v.
      *
-     * @param v the destination vertex
-     * @return the length of a shortest path from the source vertex {@code s} to vertex {@code v};
-     * {@code Double.POSITIVE_INFINITY} if no such path
-     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     * @param v destination vertex index
+     * @return shortest-path cost, or Infinity if unreachable
+     * @throws IllegalArgumentException unless 0 ≤ v < number of vertices
      */
     public double distTo(int v) {
         validateVertex(v);
@@ -395,12 +448,11 @@ public class Pathfinder {
     }
 
     /**
-     * Returns true if there is a path from the source vertex {@code s} to vertex {@code v}.
+     * Check if there is a forward path from the source to v.
      *
-     * @param v the destination vertex
-     * @return {@code true} if there is a path from the source vertex
-     * {@code s} to vertex {@code v}; {@code false} otherwise
-     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     * @param v target vertex index
+     * @return true if reachable in forward search
+     * @throws IllegalArgumentException unless 0 ≤ v < number of vertices
      */
     public boolean hasPathToForward(int v) {
         validateVertex(v);
@@ -408,24 +460,27 @@ public class Pathfinder {
     }
 
     /**
-     * Returns true if there is a path from the target vertex {@code s} to vertex {@code v}.
+     * Check if there is a backward path from the target back to u.
      *
-     * @param u the destination vertex
-     * @return {@code true} if there is a path from the source vertex
-     * {@code s} to vertex {@code v}; {@code false} otherwise
-     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     * @param u vertex index to check
+     * @return true if reachable in reverse search
+     * @throws IllegalArgumentException unless 0 ≤ u < number of vertices
      */
     public boolean hasPathToBackward(int u) {
         validateVertex(u);
         return distFrom[u] < Double.POSITIVE_INFINITY || roadsFrom[u] != null;
     }
 
+
     /**
-     * Returns a shortest path from the source vertex {@code s} to vertex {@code v}.
+     * Reconstruct the best path found by the bidirectional search.
+     * <p>
+     * Combines the forward and backward search trees at the meeting point
+     * and returns the full route as a list of Road segments plus its bounding box.
+     * </p>
      *
-     * @return a shortest path from the source vertex {@code s} to vertex {@code v}
-     * as an iterable of edges, and {@code null} if no such path
-     * @throws IllegalArgumentException unless {@code 0 <= v < V}
+     * @return a Pair holding the path's Bound and the List of Road edges
+     * @throws IllegalArgumentException if no path was found
      */
     public Pair<Bound, List<Road>> pathTo() {
         if (meetingPoint == -1) {
@@ -517,7 +572,13 @@ public class Pathfinder {
         return new Pair<>(pathBound, path);
     }
 
-
+    /**
+     * Check if a road can be used under current mode and landmark flag.
+     *
+     * @param r          the road segment
+     * @param isLandmark true if this is part of landmark precompute
+     * @return false when road is private and not allowed, else matches mode
+     */
     public boolean isLegalRoad(Road r, boolean isLandmark) {
 
         if (!isLandmark) {
@@ -598,11 +659,21 @@ public class Pathfinder {
         }
     }
 
+    /**
+     * Return the list of edges visited during forward search (debug only).
+     *
+     * @return edges touched during forward expansion
+     */
     public List<Road> getVisitedList() {
         System.out.println("Pathfinder visited: " + visitedQueue.size());
         return visitedQueue;
     }
 
+    /**
+     * Return the list of edges visited during backward search (debug only).
+     *
+     * @return edges touched during reverse expansion
+     */
     public List<Road> getVisitedBackList() {
         System.out.println("Pathfinder visited Back: " + visitedBackQueue.size());
         return visitedBackQueue;
@@ -637,7 +708,13 @@ public class Pathfinder {
         return true;
     }
 
-
+    /**
+     * Check if a turn from one road to another is allowed by restrictions.
+     *
+     * @param t  turn
+     * @param res true if checking reverse search
+     * @return false when a restriction blocks this turn
+     */
     public boolean computeTurnCorrect(Turn t, Restriction res) {
         switch (res.getType()) {
             case NO_LEFT_TURN -> {
@@ -672,6 +749,19 @@ public class Pathfinder {
         return true;
     }
 
+    /**
+     * Computes the signed turn angle between two road segments.
+     * <p>
+     * Angle is measured at the shared endpoint B between segment A→B and B→C:
+     * θ = atan2( (A→B)×(B→C), (A→B)·(B→C) ), then normalized to [0,360).
+     * </p>
+     *
+     * @param prev the incoming segment
+     * @param next the outgoing segment
+     * @return turn angle in degrees, clockwise from “straight ahead”
+     * @see <a href="https://en.wikipedia.org/wiki/Dot_product#Angle_between_two_vectors">Dot‑product angle</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Cross_product#2D_cross_product">2D cross‑product</a>
+     */
     private double computeAngle(Road prev, Road next) {
         float[] p = prev.coords();
         // A = second‐to‐last point of prev

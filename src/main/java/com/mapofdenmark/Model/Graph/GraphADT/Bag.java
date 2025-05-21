@@ -5,40 +5,39 @@ import java.io.Serializable;
 import java.util.Iterator;
 
 /**
- * A simple collection that represents a bag (multiset) of items.
+ * A simple collection that holds multiple items, allowing duplicates.
  * <p>
- * Items can be added to the bag, and the bag supports iteration over all
- * items in arbitrary order. This implementation uses a singly linked list
- * and supports constant-time insertion.
+ * Backed by a singly linked list, new items are added in constant time,
+ * and you can traverse them in any order with an iterator.
  * </p>
  *
- * @param <Item> the type of elements in this bag
+ * @param <Item> the type of elements stored in this bag
  */
 public class Bag<Item> implements Iterable<Item>, Serializable {
     @Serial
     private static final long serialVersionUID = 3318245483526764327L;
 
-    /** Reference to the first node in the linked list. */
+    /** Points to the first node in the linked list. */
     private Node first;
 
     /**
-     * A node in the singly linked list representing the bag.
-     *
-     * @implNote This class is Serializable to allow Bag to be Serializable.
+     * A node in the singly linked list.  Stores one item and a link to the next node.
+     * <p>This nested class is Serializable so that the Bag itself can be serialized.</p>
      */
     private class Node implements Serializable {
         @Serial
         private static final long serialVersionUID = -4238987290172693712L;
-        /** The item stored in this node. */
+        /** The stored element. */
         Item item;
-        /** Reference to the next node in the list. */
+        /** Next node in the chain; null if this is the last node. */
         Node next;
     }
 
     /**
-     * Adds an item to this bag. The item is added to the front of the list.
+     * Add an item to the bag.
+     * <p>The new item becomes the head of the linked list.</p>
      *
-     * @param item the item to add
+     * @param item the element to add
      */
     public void add(Item item) {
         Node oldFirst = first;
@@ -48,9 +47,7 @@ public class Bag<Item> implements Iterable<Item>, Serializable {
     }
 
     /**
-     * Returns an iterator that iterates over the items in the bag in arbitrary order.
-     *
-     * @return an Iterator over items in this bag
+     * @return an iterator that walks through all items in the bag in no particular order
      */
     @Override
     public Iterator<Item> iterator() {
@@ -58,12 +55,13 @@ public class Bag<Item> implements Iterable<Item>, Serializable {
     }
 
     /**
-     * An iterator over the items in the bag.
+     * Iterator implementation for Bag.
+     * <p>Traverses the linked list from head to tail without supporting removal.</p>
      */
     private class BagIterator implements Iterator<Item>, Serializable {
         @Serial
         private static final long serialVersionUID = -3113903448829474733L;
-        /** The current node in the iteration. */
+        /** Next node to return. */
         private Node current = first;
 
         /**
@@ -77,7 +75,7 @@ public class Bag<Item> implements Iterable<Item>, Serializable {
         /**
          * {@inheritDoc}
          *
-         * @throws java.util.NoSuchElementException if no more items
+         * @throws java.util.NoSuchElementException if called when there are no more items
          */
         @Override
         public Item next() {
@@ -87,9 +85,11 @@ public class Bag<Item> implements Iterable<Item>, Serializable {
         }
 
         /**
-         * Removal is not supported.
+         * Removal is not supported by this iterator.
          */
         @Override
-        public void remove() {}
+        public void remove() {
+            throw new UnsupportedOperationException("remove() not supported");
+        }
     }
 }

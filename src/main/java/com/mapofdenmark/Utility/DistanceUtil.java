@@ -12,20 +12,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * Utility class for computing distances and geometric relations between points, line segments,
- * bounding boxes, and ways.
- * <p>
- * Bottom code was found on a StackOverflow thread and changed to work in java.
- * We first tried to do calculation by converting a line segment to a linear graph formula,
- * but it failed when dividing by zero.
- * This works better: <a href="https://stackoverflow.com/questions/849211/shortest-distance-between-a-point-and-a-line-segment/1501725#1501725">...</a>
+ * Provides methods for spatial calculations:
+ * - distances between points and segments
+ * - great-circle lengths (Haversine formula)
+ * - segment intersections
+ * - bounding-box tests
  */
 public class DistanceUtil {
 
     /**
-     * Returns the square of a float value.
-     *
-     * @param a the value to square
+     * Square a float value.
+     * @param a input value
      * @return a * a
      */
     public static float squared(float a) {
@@ -33,21 +30,29 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the squared Euclidean distance between two 2D points (a_x, a_y) and (b_x, b_y).
+     * Squared Euclidean distance between two points.
      *
-     * @param a_x x-coordinate of first point
-     * @param a_y y-coordinate of first point
-     * @param b_x x-coordinate of second point
-     * @param b_y y-coordinate of second point
-     * @return squared distance between the points
+     * @param a_x first point X
+     * @param a_y first point Y
+     * @param b_x second point X
+     * @param b_y second point Y
+     * @return squared distance
      */
     public static float getEuclideanDistSquared(float a_x, float a_y, float b_x, float b_y) {
         return (squared(a_x - b_x) + squared(a_y - b_y));
     }
 
     /**
-     * Computes the squared distance from a point to a line segment defined by endpoints (a_x,a_y) and (b_x,b_y).
-     * If the segment collapses to a point, returns the squared distance to that point.
+     * Squared distance from a point to a line segment.
+     * Projects P onto AB, clamps the projection to [0,1],
+     * then measures squared distance to the closest point.
+     *<p>
+     * Algorithm reference:
+     * <a href="https://stackoverflow.com/questions/849211/shortest-distance-between-a-point-and-a-line-segment/1501725#1501725">
+     * StackOverflow #1501725</a>
+     * and <a href="https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line">
+     * Wikipedia: Distance from a point to a line</a>
+     *</p>
      *
      * @param point the query point
      * @param a_x   x-coordinate of segment start
@@ -71,7 +76,7 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the distance from a point to a line segment.
+     * Distance from a point to a line segment.
      *
      * @param point the query point
      * @param a_x   x-coordinate of segment start
@@ -86,7 +91,8 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the minimum distance from a point to a polyline defined by a list of nodes.
+     * Minimum distance from a point to a polyline (list of nodes).
+     * Iterates each segment.
      *
      * @param point the query point
      * @param nodes consecutive nodes defining the polyline
@@ -107,7 +113,8 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the minimum distance from a point to the geometry in a KDItem (either raw coords or nodes).
+     * Minimum distance from a point to any segment in a KDItem.
+     * Supports raw coords or node lists.
      *
      * @param point     the query point
      * @param candidate the KDItem storing either a float[] coords or List<Node>
@@ -125,10 +132,10 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the minimum distance from a point to a series of line segments encoded in a flat float array [x1,y1,x2,y2,...].
+     * Distance from a point to a series of xy pairs in a flat array.
      *
      * @param point  the query point
-     * @param coords flat array of vertex coordinates
+     * @param coords [x1,y1,x2,y2,...]
      * @return the minimum distance from the point to any segment defined by consecutive pairs
      */
     public static float pointToLineDist(Point2D.Float point, float[] coords) {
@@ -148,14 +155,17 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the great-circle distance (in kilometers) between two latitude/longitude points.
-     * Uses the Haversine formula with earth radius = 6371 km.
+     * Great-circle distance (Haversine formula) between lat/lon points.
+     *<p>
+     * See <a href="https://en.wikipedia.org/wiki/Haversine_formula">
+     * Wikipedia: Haversine formula</a>
+     *</p>
      *
      * @param lat1 latitude of point 1 in degrees
      * @param lon1 longitude of point 1 in degrees
      * @param lat2 latitude of point 2 in degrees
      * @param lon2 longitude of point 2 in degrees
-     * @return distance in kilometers
+     * @return distance in km (R=6371km)
      */
     public static double distance(double lat1, double lon1, double lat2, double lon2) {
         double r = 6371; // Radius of the earth in km
@@ -168,15 +178,22 @@ public class DistanceUtil {
         return 2 * r * Math.asin(Math.sqrt(a));
     }
 
+    /**
+     * Convenience: distance between two Point2D.Float (lat=y, lon=x).
+     *
+     * @param a first point
+     * @param b second point
+     * @return distance in km
+     */
     public static double distance(Point2D.Float a, Point2D.Float b) {
         return distance(a.y, a.x, b.y, b.x);
     }
 
     /**
-     * Computes the total great-circle length of a path defined by a list of nodes.
+     * Total Haversine length of a node path.
      *
-     * @param nodes consecutive nodes with x=lon, y=lat
-     * @return total path length in kilometers
+     * @param nodes geo-nodes
+     * @return path length in km
      */
     public static double distance(List<Node> nodes) {
         double length = 0;
@@ -189,11 +206,10 @@ public class DistanceUtil {
     }
 
     /**
-     * Computes the total length of a Way.
+     * Shortcut: path length from a Way.
      *
-     * @param way the Way object containing a node list
-     * @return total path length in kilometers
-     * @see #distance(List)
+     * @param way a Way
+     * @return length in km
      */
     public static double distance(Way way) {
         return distance(way.getNodes());
@@ -201,15 +217,18 @@ public class DistanceUtil {
 
 
     /**
-     * Computes intersection point of two line segments, or null if they do not intersect.
-     * Uses formula from Paul Bourke.
+     * Intersection of two segments via parametric equations.
+     * Returns null if no proper intersection.
+     *<p>
+     * Method after Paul Bourke:
+     * http://paulbourke.net/geometry/pointlineplane/#linesection
+     *</p>
      *
-     * @param a1 start of segment A
-     * @param a2 end of segment A
-     * @param b1 start of segment B
-     * @param b2 end of segment B
-     * @return intersection point or null
-     * @see #doLinesIntersect(Point2D.Float,Point2D.Float,Point2D.Float,Point2D.Float)
+     * @param a1 seg A start
+     * @param a2 seg A end
+     * @param b1 seg B start
+     * @param b2 seg B end
+     * @return intersection or null
      */
     public static Point2D.Float intersectionOfLineSegments(Point2D.Float a1, Point2D.Float a2,
                                                            Point2D.Float b1, Point2D.Float b2) {
@@ -225,13 +244,13 @@ public class DistanceUtil {
     }
 
     /**
-     * Checks whether two line segments intersect (excluding endpoints overlap).
+     * Check if two segments intersect (interior only).
      *
-     * @param a1 start of segment A
-     * @param a2 end of segment A
-     * @param b1 start of segment B
-     * @param b2 end of segment B
-     * @return true if segments intersect in their interiors
+     * @param a1 seg A start
+     * @param a2 seg A end
+     * @param b1 seg B start
+     * @param b2 seg B end
+     * @return true if interiors cross
      */
     public static boolean doLinesIntersect(Point2D.Float a1, Point2D.Float a2,
                                            Point2D.Float b1, Point2D.Float b2) {
@@ -247,11 +266,11 @@ public class DistanceUtil {
     }
 
     /**
-     * Tests whether bound1 is fully inside bound2.
+     * Check if one box is fully inside another.
      *
-     * @param bound1 inner box
-     * @param bound2 outer box
-     * @return true if bound1 lies entirely within bound2
+     * @param bound1 candidate box
+     * @param bound2 container box
+     * @return true if inner inside outer
      */
     public static boolean isInsideBox(Bound bound1, Bound bound2) {
         return bound1.getMinLon() >= bound2.getMinLon()
@@ -260,11 +279,11 @@ public class DistanceUtil {
                 && bound1.getMaxLat() <= bound2.getMaxLat();
     }
     /**
-     * Tests whether a point lies inside (or on) an axis-aligned bounding box.
+     * Check if a point lies inside a box (inclusive).
      *
-     * @param point the query point
-     * @param bound the bounding box
-     * @return true if point.x in [minLon,maxLon] and point.y in [minLat,maxLat]
+     * @param point the point
+     * @param bound   bounding box
+     * @return true if inside
      */
     public static boolean isInsideBox(Point2D point, Bound bound) {
         double lon = point.getX();
@@ -277,11 +296,11 @@ public class DistanceUtil {
     }
 
     /**
-     * Tests whether two bounding boxes overlap (intersect) at all.
+     * Check if two axis-aligned boxes overlap at all.
      *
      * @param bound1 first box
      * @param bound2 second box
-     * @return true if boxes overlap
+     * @return true if they intersect
      */
     public static boolean isOverlapping(Bound bound1, Bound bound2) {
         if (bound1.getMaxLon() < bound2.getMinLon() || bound2.getMaxLon() < bound1.getMinLon()) {

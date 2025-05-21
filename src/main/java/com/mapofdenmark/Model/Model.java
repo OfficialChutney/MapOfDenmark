@@ -47,11 +47,22 @@ public class Model {
     private boolean visualizeNearestSearch;
     private boolean visualizeDjikstra;
 
+    /**
+     * Initialize the model with the given view interface.
+     *
+     * @param view the View instance for rendering updates and user interactions
+     */
     public Model(View view) {
         this.view = view;
     }
 
-
+    /**
+     * Begin parsing the specified map file on a background thread.
+     * Resets visualization flags and stores the file name for later reference.
+     *
+     * @param lc   controller for displaying parsing progress in the UI
+     * @param file path to the map data (OSM, OBJ, or ZIP)
+     */
     public void startParsing(LoadingController lc, String file) {
         reader = new OSMReader(lc, file, this);
         reader.start();
@@ -60,6 +71,12 @@ public class Model {
         visualizeDjikstra = false;
     }
 
+    /**
+     * Callback invoked when parsing completes. Updates all model data and
+     * triggers the view to refresh on the JavaFX application thread.
+     *
+     * @param contentWrapper encapsulates spatial, textual, and graph data structures
+     */
     public void parsingDone(ContentWrapper contentWrapper) {
         Platform.runLater(() -> {
             wayMap = contentWrapper.getEnumMap();
@@ -74,6 +91,11 @@ public class Model {
         });
     }
 
+    /**
+     * Enable or disable nearest-road highlighting. Request a redraw if turning off.
+     *
+     * @param visualizeNearestSearch true to show nearest-road debug, false to hide
+     */
     public void setVisualizeNearestSearch(boolean visualizeNearestSearch) {
         this.visualizeNearestSearch = visualizeNearestSearch;
         if (!visualizeNearestSearch) {
@@ -81,20 +103,47 @@ public class Model {
         }
     }
 
+    /**
+     * Toggle Dijkstra pathfinding visualization.
+     *
+     * @param visualizeDjikstra true to animate search steps, false for immediate results
+     */
     public void setVisualizeDjikstra(boolean visualizeDjikstra) {
         this.visualizeDjikstra = visualizeDjikstra;
     }
 
+    /**
+     * Create a Pathfinder for the given addresses and transport option.
+     *
+     * @param addressFromTo array of start, end, and optional intermediate addresses
+     * @param transportOption travel mode (CAR, BIKE, or WALK)
+     * @return new Pathfinder instance ready to compute routes
+     */
     public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
         Pathfinder pathfinder = new Pathfinder(graph, addressFromTo, transportOption, visualizeDjikstra);
         return pathfinder;
     }
 
+    /**
+     * Extracts the base name (without extension) from the provided file path.
+     *
+     * @return filename used in the UI title
+     */
     public String getFilename() {
         String nameWithExtension = Paths.get(filename).getFileName().toString();
         return nameWithExtension.substring(0, nameWithExtension.lastIndexOf('.'));
     }
 
+    /**
+     * Determine and display the name of the element under the cursor,
+     * giving precedence to pins over roads when close enough.
+     *
+     * @param queryPoint   geographic coordinates of cursor
+     * @param screenX      horizontal screen position
+     * @param screenY      vertical screen position
+     * @param mapCanvas    map canvas reference for coordinate conversion
+     * @param currentBound current map bounds in view
+     */
     public void requestHoverRoadName(Point2D.Float queryPoint, double screenX, double screenY, Canvas mapCanvas, Bound currentBound) {
         if (!pinList.isEmpty() || !routePinList.isEmpty()) {
             double distanceToNearestPin = Double.POSITIVE_INFINITY;
@@ -124,6 +173,14 @@ public class Model {
         view.setHoverElementName("Road: " + graph.getNearestRoad(queryPoint).getName());
     }
 
+    /**
+     * Find the closest Pin in a collection to the query point.
+     *
+     * @param pins       list of pins to search
+     * @param distanceToNearestPin initial best distance threshold
+     * @param queryPoint geographic point for comparison
+     * @return pair of minimum distance and corresponding Pin (null if none)
+     */
     public Pair<Double, Pin> nearestPin(List<Pin> pins, double distanceToNearestPin, Point2D.Float queryPoint) {
 
         Pin nearestPin = null;
@@ -153,6 +210,14 @@ public class Model {
         requestRedraw();
     }
 
+
+    /**
+     * Asynchronously fetch autocomplete results for an address query.
+     * Uses runLater to update the UI on JavaFX thread.
+     *
+     * @param bar   search bar widget to update suggestions
+     * @param input raw query input from user
+     */
     public void updateSearchResults(SearchBar bar, String input) {
         if (input.length() < 3 && !bar.isSearching()) {
             return;
@@ -178,10 +243,10 @@ public class Model {
 
 
     /**
-     * Removes all commas from the input string to normalize search terms.
+     * Remove commas from a string to standardize search terms.
      *
-     * @param input the string to sanitize
-     * @return a new string without commas, or null if the input was null
+     * @param input raw text, may be null
+     * @return sanitized text without commas, or null if input was null
      */
     public String removeCommas(String input) {
         return (input == null) ? null : input.replace(",", "");
@@ -195,7 +260,12 @@ public class Model {
         requestRedraw(bound, false);
     }
 
-
+    /**
+     * Redraw the map view with optional path and bound parameters.
+     *
+     * @param bound      geographic bound to focus, or null for default
+     * @param djikstraRun if true, show intermediate search steps
+     */
     public void requestRedraw(Bound bound, boolean djikstraRun) {
         if (djikstraRun) {
             view.redraw(wayMap, placeMap, pinList, routePinList, null, bound);
@@ -204,6 +274,14 @@ public class Model {
         }
     }
 
+    /**
+     * Show the nearest road debug overlay if enabled.
+     *
+     * @param x        screen X coordinate of cursor
+     * @param y        screen Y coordinate of cursor
+     * @param mapCanvas   map canvas reference
+     * @param transform current canvas-to-world transform
+     */
     public void requestNearestRoadDraw(double x, double y, Canvas mapCanvas, Affine transform) {
         if (visualizeNearestSearch) {
             requestRedraw();
@@ -212,7 +290,11 @@ public class Model {
     }
 
     /**
-     * Finds and draws a route between two addresses. Defaults to CAR if none selected.
+     * Compute a route (single or multi-leg) off the JavaFX thread,
+     * then render and display turn-by-turn directions.
+     *
+     * @param transportOption chosen travel mode (defaults to CAR)
+     * @param addressFromTo   array of origin, optional waypoints, and destination
      */
     public void findRoute(TransportOption transportOption, Address[] addressFromTo) {
         System.out.println("Finding route ...");

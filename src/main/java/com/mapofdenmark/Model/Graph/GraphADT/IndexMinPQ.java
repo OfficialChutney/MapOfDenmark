@@ -3,6 +3,16 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
+/**
+ * A min-priority queue indexed by integers.
+ * <p>
+ * Each index from 0 to maxN-1 can hold at most one key.  You can insert,
+ * delete, or change the priority of keys, and iterate over indices in
+ * order of increasing key value.
+ * </p>
+ *
+ * @param <Key> the type of keys, which must implement Comparable
+ */
 public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer> {
     private int maxN;        // maximum number of elements on PQ
     private int n;           // number of elements on PQ
@@ -11,11 +21,10 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     private Key[] keys;      // keys[i] = priority of i
 
     /**
-     * Initializes an empty indexed priority queue with indices between {@code 0}
-     * and {@code maxN - 1}.
-     * @param  maxN the keys on this priority queue are index from {@code 0}
-     *         {@code maxN - 1}
-     * @throws IllegalArgumentException if {@code maxN < 0}
+     * Create an empty indexed priority queue that can hold elements 0..maxN-1.
+     *
+     * @param maxN maximum number of elements
+     * @throws IllegalArgumentException if maxN is negative
      */
     public IndexMinPQ(int maxN) {
         if (maxN < 0) throw new IllegalArgumentException();
@@ -29,22 +38,20 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Returns true if this priority queue is empty.
+     * Check if the queue has no elements.
      *
-     * @return {@code true} if this priority queue is empty;
-     *         {@code false} otherwise
+     * @return true when empty, false otherwise
      */
     public boolean isEmpty() {
         return n == 0;
     }
 
     /**
-     * Is {@code i} an index on this priority queue?
+     * Test whether index i is currently in the queue.
      *
-     * @param  i an index
-     * @return {@code true} if {@code i} is an index on this priority queue;
-     *         {@code false} otherwise
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
+     * @param i an index to check
+     * @return true if i has an associated key
+     * @throws IllegalArgumentException if i is out of range
      */
     public boolean contains(int i) {
         validateIndex(i);
@@ -52,22 +59,20 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Returns the number of keys on this priority queue.
+     * Get the number of keys in the queue.
      *
-     * @return the number of keys on this priority queue
+     * @return current size
      */
     public int size() {
         return n;
     }
 
     /**
-     * Associates key with index {@code i}.
+     * Insert a new key at index i.
      *
-     * @param  i an index
-     * @param  key the key to associate with index {@code i}
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws IllegalArgumentException if there already is an item associated
-     *         with index {@code i}
+     * @param i   index to insert
+     * @param key priority to assign
+     * @throws IllegalArgumentException if i is out of range or already present
      */
     public void insert(int i, Key key) {
         validateIndex(i);
@@ -80,10 +85,10 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Returns an index associated with a minimum key.
+     * Return the index whose key is minimum.
      *
-     * @return an index associated with a minimum key
-     * @throws NoSuchElementException if this priority queue is empty
+     * @return index of smallest key
+     * @throws NoSuchElementException if empty
      */
     public int minIndex() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -91,10 +96,10 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Returns a minimum key.
+     * Return the smallest key.
      *
-     * @return a minimum key
-     * @throws NoSuchElementException if this priority queue is empty
+     * @return minimum key
+     * @throws NoSuchElementException if empty
      */
     public Key minKey() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -102,9 +107,10 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Removes a minimum key and returns its associated index.
-     * @return an index associated with a minimum key
-     * @throws NoSuchElementException if this priority queue is empty
+     * Remove and return the index with the smallest key.
+     *
+     * @return index of the removed key
+     * @throws NoSuchElementException if empty
      */
     public int delMin() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -119,12 +125,12 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Returns the key associated with index {@code i}.
+     * Get the key associated with index i.
      *
-     * @param  i the index of the key to return
-     * @return the key associated with index {@code i}
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws NoSuchElementException no key is associated with index {@code i}
+     * @param i the index to query
+     * @return the key at i
+     * @throws IllegalArgumentException if i is out of range
+     * @throws NoSuchElementException   if i is not in the queue
      */
     public Key keyOf(int i) {
         validateIndex(i);
@@ -133,12 +139,12 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Change the key associated with index {@code i} to the specified value.
+     * Replace the key at index i with a new value.
      *
-     * @param  i the index of the key to change
-     * @param  key change the key associated with index {@code i} to this key
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws NoSuchElementException no key is associated with index {@code i}
+     * @param i   the index to update
+     * @param key new priority value
+     * @throws IllegalArgumentException if i is out of range
+     * @throws NoSuchElementException   if i is not in the queue
      */
     public void changeKey(int i, Key key) {
         validateIndex(i);
@@ -149,13 +155,12 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Decrease the key associated with index {@code i} to the specified value.
+     * Decrease the key at index i to a smaller value.
      *
-     * @param  i the index of the key to decrease
-     * @param  key decrease the key associated with index {@code i} to this key
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws IllegalArgumentException if {@code key >= keyOf(i)}
-     * @throws NoSuchElementException no key is associated with index {@code i}
+     * @param i   the index to update
+     * @param key new, lower priority value
+     * @throws IllegalArgumentException if i is out of range or key is not smaller
+     * @throws NoSuchElementException   if i is not in the queue
      */
     public void decreaseKey(int i, Key key) {
         validateIndex(i);
@@ -169,13 +174,12 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Increase the key associated with index {@code i} to the specified value.
+     * Increase the key at index i to a larger value.
      *
-     * @param  i the index of the key to increase
-     * @param  key increase the key associated with index {@code i} to this key
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws IllegalArgumentException if {@code key <= keyOf(i)}
-     * @throws NoSuchElementException no key is associated with index {@code i}
+     * @param i   the index to update
+     * @param key new, higher priority value
+     * @throws IllegalArgumentException if i is out of range or key is not larger
+     * @throws NoSuchElementException   if i is not in the queue
      */
     public void increaseKey(int i, Key key) {
         validateIndex(i);
@@ -189,11 +193,11 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /**
-     * Remove the key associated with index {@code i}.
+     * Remove the key at index i from the queue.
      *
-     * @param  i the index of the key to remove
-     * @throws IllegalArgumentException unless {@code 0 <= i < maxN}
-     * @throws NoSuchElementException no key is associated with index {@code i}
+     * @param i the index to delete
+     * @throws IllegalArgumentException if i is out of range
+     * @throws NoSuchElementException   if i is not in the queue
      */
     public void delete(int i) {
         validateIndex(i);
@@ -213,7 +217,7 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
     }
 
     /***************************************************************************
-     * General helper functions.
+     * Helper functions for the binary heap.
      ***************************************************************************/
     private boolean greater(int i, int j) {
         return keys[pq[i]].compareTo(keys[pq[j]]) > 0;
@@ -227,10 +231,6 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
         qp[pq[j]] = j;
     }
 
-
-    /***************************************************************************
-     * Heap helper functions.
-     ***************************************************************************/
     private void swim(int k) {
         while (k > 1 && greater(k/2, k)) {
             exch(k, k/2);
@@ -250,15 +250,14 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
 
 
     /***************************************************************************
-     * Iterators.
+     * Iterator over indices in ascending key order.
      ***************************************************************************/
 
     /**
-     * Returns an iterator that iterates over the keys on the
-     * priority queue in ascending order.
-     * The iterator doesn't implement {@code remove()} since it's optional.
+     * Return an iterator over the indices, from smallest key to largest.
+     * The iterator does not support remove().
      *
-     * @return an iterator that iterates over the keys in ascending order
+     * @return ascending-order iterator of indices
      */
     public Iterator<Integer> iterator() { return new HeapIterator(); }
 

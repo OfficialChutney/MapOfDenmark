@@ -9,18 +9,29 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Handles the opening screen of the application, allowing the user to
+ * choose a map file and launch the main view.
+ */
 public class Launcher {
 
     Stage stage;
     View View;
 
+    /**
+     * Creates a new launcher tied to the main view.
+     * @param View the main application view
+     */
     public Launcher(View View) {
         this.stage = new Stage();
         this.View = View;
         initialize();
     }
 
-
+    /**
+     * Sets up the launcher window from its FXML definition.
+     * Loads the layout, controller, icon, and title. Logs any IO errors.
+     */
     public void initialize() {
         try {
             FXMLLoader launcherLoader = new FXMLLoader((getClass().getResource("/fxml/launcher.fxml")));
@@ -37,14 +48,24 @@ public class Launcher {
         }
     }
 
+    /**
+     * Shows the launcher window.
+     */
     public void start() {
         stage.show();
     }
 
+    /**
+     * Closes the launcher window.
+     */
     public void stop() {
         stage.close();
     }
 
+    /**
+     * Notifies the main view that a file has been selected.
+     * @param file the path to the chosen file
+     */
     public void fileChoosen(String file) {
         View.launcherFileChoosen(file);
     }

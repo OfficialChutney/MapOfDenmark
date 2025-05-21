@@ -7,8 +7,11 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * A hash-based storage for {@link Node} objects enabling fast lookup by node ID.
- * Uses separate chaining with linked lists to resolve hash collisions.
+ * Hash-based storage for Node instances, resolving collisions via separate chaining.
+ * <p>
+ * Provides efficient insertion, lookup by node ID, and bulk purging of stored nodes while
+ * collecting associated Address data.
+ * </p>
  */
 public class NodeStorage {
     private Node[] table;
@@ -16,17 +19,16 @@ public class NodeStorage {
     private int numOfBuckets;
 
     /**
-     * Constructs a NodeStorage with a default capacity (2^22).
+     * Initialize storage with a default bucket count of 2^22.
      */
     public NodeStorage() {
         this(22);
     }
 
     /**
-     * Constructs a NodeStorage with a specified capacity exponent.
-     * The underlying table size will be 2^capacity.
+     * Initialize storage with a bucket count of 2^capacity.
      *
-     * @param capacity the exponent for the table size (table size = 2^capacity)
+     * @param capacity exponent to determine number of buckets (2^capacity)
      */
     public NodeStorage(int capacity) {
         table = new Node[1 << capacity];
@@ -35,20 +37,19 @@ public class NodeStorage {
     }
 
     /**
-     * Computes the hash bucket index for a given node ID.
+     * Determine the bucket index for a given node ID.
      *
-     * @param id the unique identifier of the node
-     * @return the index of the bucket in which the node should be stored
+     * @param id unique identifier of the node
+     * @return bucket index in the range [0, numOfBuckets]
      */
     public int hashFunction(long id) {
         return Long.hashCode(id) & numOfBuckets;
     }
 
     /**
-     * Adds a node to the storage, inserting it at the head of the chain
-     * for the corresponding bucket.
+     * Insert a node into the storage, placing it at the front of its bucket's chain.
      *
-     * @param n the {@link Node} to add
+     * @param n the Node to insert
      */
     public void addNode(Node n) {
         int tableIndex = hashFunction(n.getID());
@@ -58,10 +59,10 @@ public class NodeStorage {
     }
 
     /**
-     * Retrieves a node by its unique identifier.
+     * Retrieve a node by its unique identifier.
      *
-     * @param id the ID of the node to retrieve
-     * @return the {@link Node} with the specified ID, or null if not found
+     * @param id the node ID to look up
+     * @return the Node if found; otherwise null
      */
     public Node get(long id) {
         for (Node node = table[hashFunction(id)]; node != null; node = node.getNext()) {
@@ -73,14 +74,10 @@ public class NodeStorage {
     }
 
     /**
-     * Purges all stored nodes and their chained references,
-     * returning any collected {@link Address} objects.
-     * <p>
-     * Iterates through each bucket, invokes {@code purgeReferences} on the head node,
-     * and clears the table. The returned list contains addresses collected during purge.
-     * </p>
+     * Purge all stored nodes, clearing internal references.
+     * Collects any Address objects produced during node purging.
      *
-     * @return a list of {@link Address} objects gathered during reference purging
+     * @return list of Address instances gathered while purging nodes
      */
     public List<Address> purgeReferences() {
         List<Address> addresses = new LinkedList<>();

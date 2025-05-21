@@ -6,10 +6,11 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * Represents a node in a linked sequence with geographic coordinates and an identifier.
+ * A node in a linked sequence that carries geographic coordinates and an identifier.
  * <p>
- * Extends {@link Point2D.Float} to include longitude (x) and latitude (y) coordinates.
- * Each node can reference a next node, track a link counter, and purge chained references.
+ * Built on top of {@link Point2D.Float}, it stores longitude (x) and latitude (y).
+ * Each node can link to another node, keep track of how often it’s referenced,
+ * and clear its chain of links to allow for garbage collection.
  * </p>
  */
 public class Node extends Point2D.Float implements Serializable {
@@ -21,11 +22,11 @@ public class Node extends Point2D.Float implements Serializable {
     private int linkCounter;
 
     /**
-     * Constructs a Node with a given identifier and coordinates.
+     * Create a node with a specific identifier and location.
      *
-     * @param id  unique identifier for this node
-     * @param lon longitude (x-coordinate) of the node
-     * @param lat latitude (y-coordinate) of the node
+     * @param id  unique ID for this node
+     * @param lon longitude (x-coordinate)
+     * @param lat latitude (y-coordinate)
      */
     public Node(long id, float lon, float lat) {
         super(lon, lat);
@@ -34,31 +35,42 @@ public class Node extends Point2D.Float implements Serializable {
     }
 
     /**
-     * Constructs a Node at the given coordinates without an identifier.
+     * Create a node at the given coordinates without assigning an ID.
      *
-     * @param lon longitude (x-coordinate) of the node
-     * @param lat latitude (y-coordinate) of the node
+     * @param lon longitude (x-coordinate)
+     * @param lat latitude (y-coordinate)
      */
     public Node(float lon, float lat) {
         super(lon, lat);
     }
 
+    /**
+     * Get the next node in the sequence.
+     *
+     * @return the linked node, or null if none is set
+     */
     public Node getNext() {
         return next;
     }
 
+    /**
+     * Retrieve this node's identifier.
+     *
+     * @return the unique ID of the node
+     */
     public long getID() {
         return id;
     }
 
     /**
-     * Recursively purges references to subsequent nodes, starting from this node.
+     * Recursively clears references from this node onward.
      * <p>
-     * Clears the {@code next} reference chain and allows for garbage collection,
-     * optionally processing an address list (unused in this implementation).
+     * Walks the chain of {@code next} links, nulling each one so
+     * that the entire sequence can be garbage-collected.
+     * The {@code addresses} list is provided for compatibility but not used.
      * </p>
      *
-     * @param addresses list of {@link Address} objects (currently not used)
+     * @param addresses list of Address objects (ignored in this implementation)
      */
     public void purgeReferences(List<Address> addresses) {
         if(next == null) return;
@@ -66,16 +78,29 @@ public class Node extends Point2D.Float implements Serializable {
         next = null;
     }
 
+    /**
+     * Link this node to another.
+     *
+     * @param next the node to attach as the successor
+     */
     public void setNext(Node next) {
         this.next = next;
     }
 
+    /**
+     * How many times this node has been referenced.
+     *
+     * @return the current link count
+     */
     public int getLinkCounter() {
         return linkCounter;
     }
 
     /**
-     * Increments the link counter, tracking how many times this node is referenced.
+     * Increase the reference counter by one.
+     * <p>
+     * Call this each time another object links to this node.
+     * </p>
      */
     public void incrementCounter() {
         this.linkCounter++;

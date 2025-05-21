@@ -14,6 +14,13 @@ import javafx.scene.text.Text;
 
 import java.util.*;
 
+/**
+ * Bridges the JavaFX UI controls and the map display logic.
+ * <p>
+ * Manages address inputs (from, to, via), and renders the scale bar indicating map zoom.
+ * Coordinates between SearchBar components and the MapView.
+ * </p>
+ */
 public class UI {
     //private UIController controller;
     private Text zoomText;
@@ -26,7 +33,11 @@ public class UI {
     private Map<Integer, SearchBar> viaAddresses;
     private MapView mapView;
 
-
+    /**
+     * Wires up the UI controller elements with search bars and map view.
+     * @param mapViewController controller providing access to FXML components
+     * @param mapView the map rendering view to attach search bar listeners to
+     */
     public UI(MapViewController mapViewController, MapView mapView) {
         zoomText = mapViewController.getZoomText();
         toAddress = new SearchBar(mapViewController.getToaddress(), mapViewController.getToListView(), mapViewController.getToAddressBox());
@@ -40,7 +51,15 @@ public class UI {
         this.mapView = mapView;
     }
 
-
+    /**
+     * Draws a horizontal scale bar in the UI showing a "nice" distance length.
+     * <p>
+     * Chooses the smallest value from a predefined set of lengths (e.g. 50km, 1km)
+     * that spans at least 100 pixels on the screen:( pixelsPerKm = size km),
+     * then draws tick marks and labels (meters or kilometers).
+     * </p>
+     * @param mapWidthKm the current width of the visible map area in kilometers
+     */
     public void drawZoomIndicator(double mapWidthKm) {
         // Define how many pixels per kilometer right now
         zoomGC.clearRect(0, 0, zoomBarCanvas.getWidth(), zoomBarCanvas.getHeight());
@@ -93,6 +112,10 @@ public class UI {
         zoomText.setText(label + "           ");
     }
 
+    /**
+     * Collects the sequence of addresses from 'from', any 'via' bars, and 'to'.
+     * @return an array of Address objects in travel order
+     */
     public Address[] getAddresses() {
         Address[] addressFromTo;
 
@@ -116,6 +139,10 @@ public class UI {
         return addressFromTo;
     }
 
+    /**
+     * Inserts a new intermediate 'via' search bar UI into the map view.
+     * @param viaAddress pair of an integer ID and the VBox container holding the TextField and ListView
+     */
     public void createViaAddress(Pair<Integer, VBox> viaAddress) {
         TextField field = null;
         ListView<Address> listView = null;
@@ -132,6 +159,10 @@ public class UI {
         mapView.addEventToSearchBar(viaSearchBar);
     }
 
+    /**
+     * Removes an intermediate 'via' search bar given its ID.
+     * @param id the identifier of the via bar to remove
+     */
     public void removeViaAddress(int id) {
         viaAddresses.remove(id);
     }

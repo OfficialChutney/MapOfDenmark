@@ -14,8 +14,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Reads OSM or serialized object files, handles ZIP archives, parses content,
- * and notifies the application model when parsing is complete.
+ * Reads OSM XML, serialized objects, or ZIP archives and feeds data into the model.
  * <p>
  * Supports input formats: .osm XML, .obj serialized ContentWrapper, and .zip
  * containing either. Reports progress through a LoadingController.
@@ -33,9 +32,9 @@ public class OSMReader extends Thread {
     /**
      * Constructs an OSMReader for the specified file, reporting progress to the given controller.
      *
-     * @param lc       loading controller for progress updates
-     * @param fileName path to the OSM, OBJ, or ZIP file to read
-     * @param model    application model to notify when parsing is done
+     * @param lc       UI controller for showing load progress
+     * @param fileName path to .osm, .obj, or .zip file
+     * @param model    application model to notify when done
      */
     public OSMReader(LoadingController lc, String fileName, Model model) {
         this.lc = lc;
@@ -47,7 +46,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Opens and parses an OSM XML stream using a SAX parser.
+     * Initialize a SAX parser to read OSM XML with progress tracking.
      *
      * @param progressStream wrapped input stream for progress reporting
      * @param filename       original filename (used for output naming)
@@ -69,7 +68,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Loads and deserializes a .obj file into a ContentWrapper, then notifies completion.
+     * Deserialize a ContentWrapper from a .obj stream and hand it to the model.
      *
      * @param progressStream wrapped input stream for progress reporting
      * @throws IOException            if I/O errors occur during reading
@@ -83,7 +82,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Scans a ZIP archive for a .obj or .osm entry and prepares its input stream.
+     * Open a ZIP file and find the first .obj or .osm entry for reading.
      */
     private void loadZIP() {
         try {
@@ -114,7 +113,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Determines file type, wraps with a progress stream, and invokes the appropriate loader.
+     * Decide input type (.zip/.osm/.obj), wrap in progress tracker, and dispatch.
      */
     public void readFile() {
         try {
@@ -154,7 +153,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Called by loaders when parsing is complete to notify the application model.
+     * Notify the model that parsing has finished.
      *
      * @param contentWrapper the fully constructed content wrapper
      */
@@ -163,7 +162,7 @@ public class OSMReader extends Thread {
     }
 
     /**
-     * Entry point for the thread; invokes {@link #readFile()}.
+     * Thread entry point: start reading the file.
      */
     @Override
     public void run() {

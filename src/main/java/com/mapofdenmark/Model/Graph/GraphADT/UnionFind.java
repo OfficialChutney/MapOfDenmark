@@ -3,29 +3,26 @@ package com.mapofdenmark.Model.Graph.GraphADT;
 import java.io.Serial;
 import java.io.Serializable;
 /**
- *  The {@code UF} class represents a
- *  union–find data structure.
- *  It supports the <em>union</em> and <em>find</em> operations, along with
- *  methods for determining whether two sites are in the same component
- *  and the total number of components.
- *  <p>
- *  This implementation uses weighted quick union (by size) with full path compression.
- *  The constructor takes &Theta;(<em>n</em>) time, where
- *  <em>n</em> is the number of elements.
- *  The <em>union</em> and <em>find</em> operations take
- *  &Theta;(log <em>n</em>) time in the worst case.
- *  The <em>count</em> operation takes &Theta;(1) time.
- *  Moreover, starting from an empty data structure with <em>n</em> sites,
- *  any intermixed sequence of <em>m</em> <em>union</em> and <em>find</em>
- *  operations takes <em>O</em>(<em>m</em> &alpha;(<em>n</em>)) time,
- *  where &alpha;(<em>n</em>) is the inverse of
- *  <a href = "https://en.wikipedia.org/wiki/Ackermann_function#Inverse">Ackermann's function</a>.
- *  <p>
- *  For additional documentation, see <a href="https://algs4.cs.princeton.edu/15uf">Section 1.5</a> of
- *  <i>Algorithms, 4th Edition</i> by Robert Sedgewick and Kevin Wayne.
+ * A simple Union-Find (disjoint set) data structure.
+ * <p>
+ * Lets you group items and quickly check if two items are in the same group.
+ * </p>
+ */
+/**
+ * Quick way to group items and check if they belong together.
+ * <p>
+ * You can join two items into one set with <em>union</em>,
+ * and find a representative member of an item’s set with <em>find</em>.
+ * This uses size-based linking and path compression so both operations
+ * are very fast in practice.</p>
+ * <p>
+ * For full details, see Section 1.5 of <i>Algorithms, 4th Edition</i>
+ * by Sedgewick &amp; Wayne:
+ * https://algs4.cs.princeton.edu/15uf
+ * </p>
  *
- *  @author Robert Sedgewick
- *  @author Kevin Wayne
+ * @author Robert Sedgewick
+ * @author Kevin Wayne
  */
 public class UnionFind implements Serializable {
     @Serial
@@ -35,12 +32,11 @@ public class UnionFind implements Serializable {
     private int[] size;    // size[i] = number of sites in tree rooted at i
 
     /**
-     * Initializes an empty union-find data structure with
-     * {@code n} elements {@code 0} through {@code n-1}.
-     * Initially, each element is in its own set.
+     * Create a UnionFind for n items (0 through n-1).
+     * Each item starts in its own group.
      *
-     * @param n the number of elements
-     * @throws IllegalArgumentException if {@code n < 0}
+     * @param n number of items
+     * @throws IllegalArgumentException if n is negative
      */
     public UnionFind(int n) {
         parent = new int[n];
@@ -52,11 +48,12 @@ public class UnionFind implements Serializable {
     }
 
     /**
-     * Returns the canonical element of the set containing element {@code p}.
+     * Find which group an item belongs to.
+     * Also compresses the path for faster future lookups.
      *
-     * @param p an element
-     * @return the canonical element of the set containing {@code p}
-     * @throws IllegalArgumentException unless {@code 0 <= p < n}
+     * @param p the item to find
+     * @return the group leader of p
+     * @throws IllegalArgumentException if p is out of range
      */
     public int find(int p) {
         validate(p);
@@ -71,6 +68,19 @@ public class UnionFind implements Serializable {
         return root;
     }
 
+    /**
+     * Check if two items are in the same group.
+     *
+     * @param p first item
+     * @param q second item
+     * @return true if p and q share a group
+     * @deprecated use two calls to {@link #find(int)} instead
+     */
+    @Deprecated
+    public boolean connected(int p, int q) {
+        return find(p) == find(q);
+    }
+
     // validate that p is a valid index
     private void validate(int p) {
         int n = parent.length;
@@ -80,13 +90,11 @@ public class UnionFind implements Serializable {
     }
 
     /**
-     * Merges the set containing element {@code p} with the set
-     * containing element {@code q}.
+     * Merge the groups of two items.
      *
-     * @param p one element
-     * @param q the other element
-     * @throws IllegalArgumentException unless
-     *                                  both {@code 0 <= p < n} and {@code 0 <= q < n}
+     * @param p first item
+     * @param q second item
+     * @throws IllegalArgumentException if p or q is out of range
      */
     public void union(int p, int q) {
         int rootP = find(p);

@@ -11,10 +11,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A thread that serializes a {@link ContentWrapper} object to a file in the ./data directory.
+ * Background thread that saves and loads the core app data to/from disk.
  * <p>
- * Writes the object to a file with the specified name and ".obj" extension using buffered streams.
- * Logs completion or prints stack trace on I/O errors.
+ * When saving, writes each part of ContentWrapper in order to an .obj file under ./data.
+ * When loading, reads them back in the same sequence and rebuilds the wrapper,
+ * then triggers landmark computations if needed.
  * </p>
  */
 public class ObjectFileInstantiator extends Thread {
@@ -34,10 +35,10 @@ public class ObjectFileInstantiator extends Thread {
     private final ContentWrapper contentWrapper;
 
     /**
-     * Constructs an ObjectFileMaker thread for serializing the given ContentWrapper.
+     * Prepare a thread to write the given wrapper to "./data/{fileName}.obj".
      *
-     * @param contentWrapper the ContentWrapper instance to serialize
-     * @param fileName       the base name (without extension) of the output file
+     * @param contentWrapper data to be serialized
+     * @param fileName       name (without extension) for the output file
      */
     public ObjectFileInstantiator(ContentWrapper contentWrapper, String fileName) {
         this.contentWrapper = contentWrapper;
@@ -45,15 +46,8 @@ public class ObjectFileInstantiator extends Thread {
     }
 
     /**
-     * Performs the serialization of the ContentWrapper to a file.
-     * <p>
-     * Creates a FileOutputStream to "./data/{fileName}.obj", wraps it in a BufferedOutputStream,
-     * then an ObjectOutputStream to write the contentWrapper object.
-     * </p>
-     * <p>
-     * On successful write, prints a completion message to standard output.
-     * If an IOException occurs, prints the stack trace.
-     * </p>
+     * Run the save process: write each section of the wrapper in order,
+     * resetting the stream between writes to manage memory, then mark completion.
      */
     @Override
     public void run() {
@@ -85,6 +79,18 @@ public class ObjectFileInstantiator extends Thread {
     }
 
 
+    /**
+     * Read saved data from a ProgressInputStream and rebuild the ContentWrapper.
+     * <p>
+     * Reads each part in the same order it was saved, sets it onto a new wrapper,
+     * processes landmarks if none exist, then marks loading complete.
+     * </p>
+     *
+     * @param progressStream stream that tracks read progress
+     * @return reconstructed ContentWrapper
+     * @throws IOException            on read errors
+     * @throws ClassNotFoundException if a class definition is missing
+     */
     public static ContentWrapper loadObjects(ProgressInputStream progressStream) throws IOException, ClassNotFoundException {
         ObjectInputStream oos = new ObjectInputStream(progressStream);
         ContentWrapper contentWrapper = new ContentWrapper();
