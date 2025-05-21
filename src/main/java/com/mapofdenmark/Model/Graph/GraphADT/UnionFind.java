@@ -71,22 +71,6 @@ public class UnionFind implements Serializable {
         return root;
     }
 
-    /**
-     * Returns true if the two elements are in the same set.
-     *
-     * @param p one element
-     * @param q the other element
-     * @return {@code true} if {@code p} and {@code q} are in the same set;
-     * {@code false} otherwise
-     * @throws IllegalArgumentException unless
-     *                                  both {@code 0 <= p < n} and {@code 0 <= q < n}
-     * @deprecated Replace with two calls to {@link #find(int)}.
-     */
-    @Deprecated
-    public boolean connected(int p, int q) {
-        return find(p) == find(q);
-    }
-
     // validate that p is a valid index
     private void validate(int p) {
         int n = parent.length;

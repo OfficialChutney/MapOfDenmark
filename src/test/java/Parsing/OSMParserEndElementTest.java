@@ -3,6 +3,7 @@ package Parsing;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
+import com.mapofdenmark.Model.Parsing.NodeStorage;
 import com.mapofdenmark.Model.Parsing.OSMParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ class OSMParserEndElementTest {
         parser.startElement("", "", "node", atts);
 
         // Before endElement, nodeStorage should not have the node yet
-        var storage = (com.mapofdenmark.Model.Parsing.NodeStorage) getField("nodeStorage");
+        NodeStorage storage = (NodeStorage) getField("nodeStorage");
         assertNull(storage.get(42L), "Storage empty before endElement");
 
         // Invoke endElement("node")

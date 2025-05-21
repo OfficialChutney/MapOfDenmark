@@ -286,14 +286,14 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
         if (currentDepth % 2 == 0) {
 
-            if(closestLeft >= bound.getMinLon()) {
+            if(leftRef != null && closestLeft >= bound.getMinLon()) {
                 List<T> tempItems = leftRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
                 }
             }
 
-            if(closestRight <= bound.getMaxLon()) {
+            if(rightRef != null && closestRight <= bound.getMaxLon()) {
                 List<T> tempItems = rightRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
@@ -303,7 +303,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
         } else {
 
-            if(closestLeft >= bound.getMinLat()) {
+            if(leftRef != null && closestLeft >= bound.getMinLat()) {
                 List<T> tempItems = leftRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);
@@ -311,7 +311,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             }
 
 
-            if(closestRight <= bound.getMaxLat()) {
+            if(rightRef != null && closestRight <= bound.getMaxLat()) {
                 List<T> tempItems = rightRef.rangeSearch(bound);
                 if(tempItems != null) {
                     items.addAll(tempItems);

@@ -6,6 +6,7 @@ import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.Elements.Relation;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
 import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Parsing.NodeStorage;
 import com.mapofdenmark.Model.Parsing.OSMParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,8 +45,9 @@ class OSMParserStartElement {
 
         // Insert a node into storage
         Node original = new Node(500L, 1.0f, 2.0f);
+
         // access private nodeStorage and add node
-        var storage = (com.mapofdenmark.Model.Parsing.NodeStorage) getField("nodeStorage");
+        NodeStorage storage = (NodeStorage) getField("nodeStorage");
         storage.addNode(original);
 
         // Simulate <nd ref="500"/>
@@ -64,8 +66,9 @@ class OSMParserStartElement {
         Bound b = (Bound) getField("mapBound");
         assertNotNull(b);
         // original at (1,2) => x=1*lonFactor, y=-2 => lon/lat updates
-        float expectedLon = 1.0f * LON_FACTOR;
+        float expectedLon = LON_FACTOR;
         float expectedLat = -2.0f;
+
         assertTrue(b.getMinLon() <= expectedLon && b.getMaxLon() >= expectedLon, "Lon bound should include node.x");
         assertTrue(b.getMinLat() <= expectedLat && b.getMaxLat() >= expectedLat, "Lat bound should include node.y");
     }@Test
@@ -137,6 +140,7 @@ class OSMParserStartElement {
         parser.startElement("", "", "tag", atts);
         // elementType and isHighway updated
         assertEquals(ElementTypes.HIGHWAY_RESIDENTIAL, getField("elementType"));
+
         assertTrue((Boolean)getField("isHighway"));
     }
 

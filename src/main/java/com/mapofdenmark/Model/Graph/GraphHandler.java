@@ -61,7 +61,12 @@ public class GraphHandler {
         Graph graph = new Graph();
         intersections = new HashMap<>();
         List<Road> roads = new ArrayList<>();
-        lc.updateInfoText("Creating Pathfinding graph...", true);
+
+        if (lc != null) {
+
+            lc.updateInfoText("Creating Pathfinding graph...", true);
+
+        }
 
         for (Way way : highways) {
             RoadTagInfo rti = roadInfo.get(way.getID());
@@ -100,12 +105,12 @@ public class GraphHandler {
                 intersections.putIfAbsent(firstNode.getID(), intersections.size());
                 intersections.putIfAbsent(lastNode.getID(), intersections.size());
 
-                if(restrictionMap.containsKey(firstNode.getID()) && intersections.containsKey(firstNode.getID())) {
+                if (restrictionMap.containsKey(firstNode.getID()) && intersections.containsKey(firstNode.getID())) {
                     int vertex = intersections.get(firstNode.getID());
                     vertexRestrictionMap.put(vertex, restrictionMap.get(firstNode.getID()));
                 }
 
-                if(restrictionMap.containsKey(lastNode.getID()) && intersections.containsKey(lastNode.getID())) {
+                if (restrictionMap.containsKey(lastNode.getID()) && intersections.containsKey(lastNode.getID())) {
                     int vertex = intersections.get(lastNode.getID());
                     vertexRestrictionMap.put(vertex, restrictionMap.get(lastNode.getID()));
                 }
@@ -145,7 +150,7 @@ public class GraphHandler {
 
     public static void processLandmarks(Graph graph, List<Place> landmarks) {
 
-        if(landmarks.isEmpty()) return;
+        if (landmarks.isEmpty()) return;
 
         float[][] landmarkToNodeCar = new float[landmarks.size()][];
         float[][] nodeToLandmarkCar = new float[landmarks.size()][];
@@ -171,6 +176,7 @@ public class GraphHandler {
 
 
     }
+
     /**
      * Stores RoadTagInfo for a given way before graph construction.
      *
