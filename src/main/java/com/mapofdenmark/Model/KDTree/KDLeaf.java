@@ -12,10 +12,12 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * A leaf node in the KDTree that stores an array of KDItems.
- * It represents a terminal node without further subdivisions.
+ * A terminal node in the KD-tree that holds a small batch of items.
+ * <p>
+ * Once you hit a leaf, you just scan its array to find nearest or overlap matches.
+ * </p>
  *
- * @param <T> the type of KDItem this leaf holds
+ * @param <T> the kind of items this leaf stores
  */
 public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable {
     @Serial
@@ -25,11 +27,11 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     Bound bound;
 
     /**
-     * Constructs a KDLeaf with the specified array of items and current depth.
-     * Calculates the bounding box based on the items.
+     * Wrap an array of items into a leaf at a given depth.
+     * Calculates the overall bounding box of those items.
      *
-     * @param array the array of items to be stored
-     * @param depth the depth of this node in the tree
+     * @param array items to keep in this leaf
+     * @param depth tree depth (unused in a leaf)
      */
     public KDLeaf(T[] array, int depth) {
         super(depth);
@@ -48,7 +50,11 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
     }
 
-
+    /**
+     * Get all items stored here.
+     *
+     * @return a fresh list of this leaf's items
+     */
     @Override
     public List<T> getItems() {
         return new ArrayList<>(List.of(array));
@@ -56,14 +62,16 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
 
     /**
-     * Searches for the nearest item in this leaf to the specified point,
-     * excluding duplicates if provided.
+     * Find the closest item in this leaf to the search point.
+     * Skips items in the ignore set and filters by name or transport rules.
      *
-     * @param searchPoint     the point to search from
-     * @param shortestFound   current shortest distance found
-     * @param candidateFound  current closest candidate item
-     * @param ignoreDuplicate set of items to ignore during the search
-     * @return the closest KDItem or the current candidate if no closer item is found
+     * @param searchPoint     where to measure from
+     * @param shortestFound   best distance so far (float)
+     * @param candidateFound  current best item
+     * @param ignoreDuplicate items to skip
+     * @param nameCanNull     if false, only consider named items
+     * @param option          transport mode to filter (or null)
+     * @return the new best item or the old candidate if none beat it
      */
     @Override
     public T nearest(
@@ -92,6 +100,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         return currentShortest < shortestFound ? best : candidateFound;
     }
 
+    // internal filter logic
     private boolean shouldSkip(T item, Point2D.Float searchPoint, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option) {
         // Ignore duplicates
         if (ignoreDuplicate != null && ignoreDuplicate.contains(item)) {
@@ -149,10 +158,10 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
 
 
     /**
-     * Performs a range search to find items within or overlapping the given bound.
+     * Find all items that sit inside or overlap a given box.
      *
-     * @param bound the bounding box to search within
-     * @return a list of overlapping items, or null if none
+     * @param bound the box to search
+     * @return matching items or null if none
      */
     @Override
     public List<T> rangeSearch(Bound bound) {
@@ -175,7 +184,7 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
     }
 
     /**
-     * Releases memory by nullifying internal references.
+     * Drop references to free memory when done.
      */
     @Override
     public void purge() {
@@ -184,14 +193,19 @@ public class KDLeaf<T extends KDItem> extends KDTree<T> implements Serializable 
         bound = null;
     }
 
+    /**
+     * Get this leaf's bounding box.
+     *
+     * @return the box enclosing all items here
+     */
     public Bound getBound() {
         return bound;
     }
 
     /**
-     * Converts nodes to coordinates for each item and optionally purges highway-related data.
+     * Tell each item to turn its node list into coords, then clear them if needed.
      *
-     * @param purgeHighways if true, highway-related data is purged
+     * @param purgeHighways if true, roads will drop extra waypoint info
      */
     @Override
     public void nodesToCoords(boolean purgeHighways) {

@@ -15,6 +15,14 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
+/**
+ * Represents a named geographic place on the map, with drawing capabilities
+ * and spatial indexing support.
+ * <p>
+ * Extends {@link Node} to include KD-tree item methods for efficient
+ * nearest-neighbor searches, and handles rendering of its name as an image.
+ * </p>
+ */
 public class Place extends Node implements KDItem, Serializable {
     @Serial
     private static final long serialVersionUID = 7468293748592038475L;
@@ -25,12 +33,30 @@ public class Place extends Node implements KDItem, Serializable {
     private double imageWidth;
     private double imageHeight;
 
+    /**
+     * Create a Place based on an existing node and a name.
+     * <p>
+     * The name is stored in a compact byte form via {@link StringDictionary}.
+     * </p>
+     *
+     * @param n         the base node providing ID and coordinates
+     * @param name      the place's name as a string
+     * @param placeType the category of this place
+     */
     public Place(Node n, String name, ElementTypes placeType) {
         super(n.getID(), n.x, n.y);
         placeName = StringDictionary.getByteChar(name);
         this.placeType = placeType;
     }
 
+    /**
+     * Render the place name to an off-screen image for later drawing.
+     * <p>
+     * Uses JavaFX text snapshot with transparent background.
+     * </p>
+     *
+     * @param name the text to render
+     */
     public void initializeImage(String name) {
         Text text = new Text(name);
         text.setFont(new Font("Arial", 24));
@@ -75,6 +101,11 @@ public class Place extends Node implements KDItem, Serializable {
 
     }
 
+    /**
+     * Get the place's category.
+     *
+     * @return the ElementTypes value for this place
+     * */
     @Override
     public String getType() {
         return "Place";
@@ -93,6 +124,11 @@ public class Place extends Node implements KDItem, Serializable {
         return StringDictionary.capitalize(StringDictionary.getString(placeName));
     }
 
+    /**
+     * A simple multi-line string with place details.
+     *
+     * @return formatted place info
+     */
     @Override
     public String toString() {
         return "****** PLACE ******\n" +
@@ -100,6 +136,19 @@ public class Place extends Node implements KDItem, Serializable {
                 "NAME: " + getName();
     }
 
+    /**
+     * Draw this place's label at the specified location on a canvas.
+     * <p>
+     * Adjusts opacity and scale based on zoom factor and map size,
+     * then centers the rendered text image over the point.
+     * </p>
+     *
+     * @param placePoint  the on-screen coordinates
+     * @param gc          the graphics context to draw on
+     * @param elementType expected type of element being drawn
+     * @param factor      current zoom factor
+     * @param mapDiagonal diagonal length of the map view
+     */
     public void draw(Point2D.Float placePoint, GraphicsContext gc, ElementTypes elementType, double factor, double mapDiagonal) {
         if (image == null) {
             initializeImage(getName());

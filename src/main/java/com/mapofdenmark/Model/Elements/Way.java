@@ -13,8 +13,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Represents an OSM way: an ordered sequence of geographic nodes with an identifier,
- * optional name, and rendering capabilities. Implements {@link KDItem} for use in KD-trees.
+ * A polyline or polygon made up of ordered geographic nodes.
+ * <p>
+ * Holds an identifier, optional name, and supports spatial indexing
+ * via {@link KDItem}. Also handles rendering on a JavaFX canvas.
+ * </p>
  */
 public class Way implements KDItem, Serializable {
     @Serial
@@ -28,10 +31,10 @@ public class Way implements KDItem, Serializable {
     protected boolean isHighway;
 
     /**
-     * Constructs a way with the specified unique identifier.
-     * Initializes its bounding box and marks it as non-highway by default.
+     * Create a new way with the given ID.
+     * Initializes an empty bound and marks it as not a highway.
      *
-     * @param id the unique identifier of this way
+     * @param id unique identifier for this way
      */
     public Way(long id) {
         this.id = id;
@@ -53,10 +56,10 @@ public class Way implements KDItem, Serializable {
     }
 
     /**
-     * Associates an ordered list of nodes with this way and updates its bounds accordingly.
-     * If the provided list is empty, this way remains unchanged.
+     * Attach a list of nodes to this way and update its bounds.
+     * <p>If the list is empty, the way remains unchanged.</p>
      *
-     * @param nodeList the list of {@link Node} objects defining this way's geometry
+     * @param nodeList nodes defining this way's shape
      */
     public void addNodes(List<Node> nodeList) {
         if (nodeList.isEmpty()) {
@@ -123,8 +126,7 @@ public class Way implements KDItem, Serializable {
     }
 
     /**
-     * Recomputes the bounding box to cover all associated nodes.
-     * Iterates through the node list and updates min/max bounds.
+     * Recompute bounds so they cover all attached nodes.
      */
     public void updateBound() {
         for (Point2D.Float node : nodes) {
@@ -143,20 +145,25 @@ public class Way implements KDItem, Serializable {
         return "WAY";
     }
 
-
+    /**
+     * Draw this way with default sampling (every node).
+     *
+     * @param gc           canvas context
+     * @param bound        map bounds for projection
+     * @param elementType  style type for stroke/fill
+     */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType) {
         draw(gc, bound, elementType, 1);
     }
 
     /**
-     * Renders this way on the given JavaFX graphics context.
-     * Draws either a stroked line or filled polygon, depending on whether
-     * the way is closed or designated path types.
+     * Draw this way, optionally skipping nodes to speed up rendering.
+     * <p>Closed loops get filled; open paths are stroked.</p>
      *
-     * @param gc           the {@link GraphicsContext} on which to draw
-     * @param bound        the map's {@link Bound} for coordinate transformation
-     * @param elementType  the element type determining stroke/fill color
-     * @param skipInterval interval for node sampling to reduce draw calls; minimum 1
+     * @param gc            canvas context
+     * @param bound         map bounds for projection
+     * @param elementType   style type for stroke/fill
+     * @param skipInterval  sample every n<sup>th</sup> node (min 1)
      */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
         if (skipInterval < 1) {
@@ -176,7 +183,7 @@ public class Way implements KDItem, Serializable {
 
         gc.beginPath();
 
-        // Always draw the first node
+        // start at first point
         float xOnMap = (float) ((bound.getMaxLon() - coords[0]) * scale + offsetX);
         float yOnMap = (float) ((coords[1] - bound.getMinLat()) * scale + offsetY);
 
@@ -235,11 +242,11 @@ public class Way implements KDItem, Serializable {
     }
 
     /**
-     * Utility to compare two geographic points with a small tolerance.
+     * Compare two points with a small tolerance.
      *
      * @param a first point
      * @param b second point
-     * @return {@code true} if both X and Y differ by less than 1e-5
+     * @return true if both coords differ by less than 1e-5
      */
     public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
         float epsilon = 1e-5f;
@@ -247,6 +254,11 @@ public class Way implements KDItem, Serializable {
         return Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
     }
 
+    /**
+     * Mark this way as a highway, affecting purge behavior.
+     *
+     * @param highway true if it's a highway
+     */
     public void setHighway(boolean highway) {
         isHighway = highway;
     }
@@ -263,6 +275,12 @@ public class Way implements KDItem, Serializable {
                 '}';
     }
 
+
+    /**
+     * Direct access to the node list, without any checks.
+     *
+     * @return internal node list or null
+     */
     public List<Node> getNodeListExplicit() {
         return nodes;
     }

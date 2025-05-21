@@ -41,8 +41,11 @@ import static com.mapofdenmark.Utility.MapUtil.canvasToLatLon;
 import static com.mapofdenmark.Utility.MapUtil.geoLocationToCanvas;
 
 /**
- * View component responsible for rendering and interacting with a map of Denmark.
- * Supports panning, zooming, route finding, pins, color-modes, and hover information.
+ * Renders and manages user interaction for the Denmark map display.
+ * <p>
+ * Loads UI layout, draws geographic data layers (roads, places, routes, pins),
+ * and handles pan/zoom, hover labels, and debug overlays.
+ * </p>
  */
 public class MapView {
 
@@ -96,7 +99,12 @@ public class MapView {
         this.stage = new Stage();
     }
 
-    // MapDiagonal used for dynamically scaling City Names:
+    /**
+     * Calculates the map's diagonal distance in kilometers.
+     * <p>
+     * Used to adjust label scaling based on the map extent.
+     * </p>
+     */
     public double getMapDiagonal() {
         Point2D.Float leftTop = new Point2D.Float(mapBound.getMinLon(), mapBound.getMaxLat());
         Point2D.Float rightBottom = new Point2D.Float(mapBound.getMaxLon(), mapBound.getMinLat());
@@ -104,7 +112,9 @@ public class MapView {
     }
 
     /**
-     * Loads the FXML layout, initializes the controller, and sets up UI event listeners.
+     * Loads the main map UI from FXML and configures window close behavior.
+     *
+     * @return the {@link MapViewController} managing UI controls
      */
     public MapViewController initialize() {
         try {
@@ -146,7 +156,7 @@ public class MapView {
     }
 
     /**
-     * Sets up the graphics context, binds canvas size listeners, and performs initial draw.
+     * Prepares graphics context, hover animations, and window title.
      */
     public void setUpApplication(String name) {
         gc = mapCanvas.getGraphicsContext2D();
@@ -156,6 +166,9 @@ public class MapView {
         gc.setFill(waterColor);
     }
 
+    /**
+     * Configures hover-label fade-in after a short delay.
+     */
     public void setupHoverFade() {
         // Hover label setup for displaying nearest road name
         hoverTimer = new PauseTransition(Duration.seconds(1));
@@ -164,6 +177,10 @@ public class MapView {
         fadeIn.setToValue(1);
     }
 
+    /**
+     * Normalizes and sets the window title based on the map file name.
+     * @param name raw map name (e.g., 'denmark.osm')
+     */
     public void setupName(String name) {
         name = name.split(" ")[0];
         name = name.split("-")[0];
@@ -173,8 +190,7 @@ public class MapView {
     }
 
     /**
-     * redraws
-     * Displays the view by initializing zoom level and showing the stage.
+     * Displays the map window, initializes zoom, and starts FPS tracking.
      */
     public void start(String name) {
         initializeZoomLevel(mapBound);
@@ -186,9 +202,7 @@ public class MapView {
     }
 
     /**
-     * Computes the initial zoom level based on the provided map boundary.
-     *
-     * @param bound the geographic boundary of the map
+     * Computes a base zoom scale so the full map fits within the canvas dimensions.
      */
     public void initializeZoomLevel(Bound bound) {
         initialZoomLevel = DistanceUtil.distance(
@@ -198,7 +212,7 @@ public class MapView {
     }
 
     /**
-     * Redraws the map, including all map layers, route, and pins.
+     * Renders roads, places, routes, and pins for the visible geographic bound.
      */
     public void redraw(EnumMap<ElementTypes, KDTree<Way>> wayMap, EnumMap<ElementTypes, KDTree<Place>> placeMap, List<Pin> pinList, List<Pin> routePinList, List<Road> route, Bound bound) {
         if (mapCanvas.getWidth() <= 0 || mapCanvas.getHeight() <= 0 || djikstraDrawing) return;
@@ -315,7 +329,7 @@ public class MapView {
 
 
     /**
-     * Pans the map by the given offsets.
+     * Shifts the map by dx,dy pixels.
      *
      * @param dx horizontal shift in pixels
      * @param dy vertical shift in pixels
@@ -326,7 +340,7 @@ public class MapView {
     }
 
     /**
-     * Zooms the map around the specified pivot point.
+     * Zooms in or out around the given pivot point on the canvas.
      *
      * @param zoomFactor zoom multiplier
      * @param mouseX     pivot x-coordinate on the canvas
@@ -351,9 +365,9 @@ public class MapView {
     }
 
     /**
-     * Returns the geographic boundary currently visible in the viewport.
+     * Determines which geographic area is currently visible on-screen.
      *
-     * @return the visible geographic Bound
+     * @return the geographic area currently visible on-screen
      */
     public Bound getCurrentBound() {
         padding = debugPadding ? 150 : 0;
@@ -373,7 +387,7 @@ public class MapView {
     }
 
     /**
-     * Returns the current zoom scale in map coordinate units.
+     * Converts the current total zoom multiplier to map-scale units.
      *
      * @param totalZoomFactor the combined zoom multiplier
      * @return the zoom scale in map units
@@ -383,7 +397,7 @@ public class MapView {
     }
 
     /**
-     * Converts the current zoom scale to an OSM zoom level and adjusts node decimation.
+     * Maps a scale value to an approximate OSM zoom level (8–20).
      *
      * @param currentZoomLevel the zoom scale in map units
      * @return the corresponding OSM zoom level (8-20)
@@ -454,24 +468,21 @@ public class MapView {
         gc.restore();
     }
 
-    /**
-     * Returns the underlying canvas used for drawing the map.
-     *
-     * @return the map Canvas
-     */
     public Canvas getMapCanvas() {
         return view.getMapCanvas();
     }
 
-    /**
-     * Returns the current total zoom factor.
-     *
-     * @return the zoom multiplier
-     */
     public double getTotalZoomFactor() {
         return totalZoomFactor;
     }
 
+    /**
+     * Walks through the list of road segments in reverse order,
+     * grouping straight sections together and inserting “Turn left/right after X” messages.
+     *
+     * @param iterator the list of roads making up the route
+     * @return a single string with instructions separated by underscores
+     */
     public String routeInfo(List<Road> iterator) {
         Stack<Road> path = new Stack<>();
         StringBuilder sb = new StringBuilder();
@@ -547,6 +558,11 @@ public class MapView {
         return sb.toString();
     }
 
+    /**
+     * Sends the generated directions into the UI’s list view.
+     *
+     * @param route the route to turn into step-by-step directions
+     */
     public void setDirectionsPane(List<Road> route) {
         if (!view.getUIController().getDirectionsPane().visibleProperty().get()) {
             view.getUIController().getShowDirectionsPane().fire();
@@ -559,7 +575,9 @@ public class MapView {
         }
     }
 
-
+    /**
+     * Splits the instruction string on underscores into individual lines.
+     */
     private String[] stringCutter(String input) {
         return input.split("_");
     }
@@ -570,6 +588,10 @@ public class MapView {
     private int renderedFrames = 0;
     private int realFps = 0;
 
+    /**
+     * Starts a simple timer that counts rendered frames per second.
+     * The result will be shown in the corner if FPS display is enabled.
+     */
     public void startFpsTimer() {
         fpsTimer = new AnimationTimer() {
             @Override
@@ -587,6 +609,9 @@ public class MapView {
         fpsTimer.start();
     }
 
+    /**
+     * Draws the current FPS count on the map, if the user has turned FPS display on.
+     */
     private void drawFps() {
         if (fpsLabel == null) {
             fpsLabel = new Label();
@@ -639,10 +664,7 @@ public class MapView {
 
 
     /**
-     * Handles hover events to show the nearest road name after a delay.
-     *
-     * @param x the cursor's x-coordinate on the canvas
-     * @param y the cursor's y-coordinate on the canvas
+     * Updates hover label after a short delay when cursor rests over the map.
      */
     public void handleHover(double x, double y, Label lbl) {
         hoverTimer.stop();
@@ -755,17 +777,25 @@ public class MapView {
         }
     }
 
+    /**
+     * Starts a smooth pan-and-zoom to make the given geographic area fit the view.
+     *
+     * @param bound    the target region to frame on screen
+     * @param duration how long the animated transition should run
+     */
     public void zoomToBoundAnimated(Bound bound, Duration duration) {
         zoomToBoundAnimated(bound, duration, null);
     }
 
-        /**
-         * Animates the map so that it zooms and pans smoothly to fit the given bound.
-         * @param bound   the geographic region you want to zoom to
-         * @param duration how long the animation should take
-         */
+
     /**
-     * Smoothly pans+zooms to fit `bound` in `duration`, then snaps exactly into place.
+     * Gradually moves and scales the map so that {@code bound} fills the viewport,
+     * then snaps exactly into place. If provided, {@code onFinished} runs once the
+     * motion completes.
+     *
+     * @param bound      the geographic box to zoom into
+     * @param duration   length of the animation
+     * @param onFinished optional callback after the animation ends
      */
     public void zoomToBoundAnimated(Bound bound, Duration duration, Runnable onFinished) {
         if (mapCanvas == null || trans == null) return;
@@ -841,6 +871,11 @@ public class MapView {
         tl.play();
     }
 
+    /**
+     * Highlight a single road in red to show its exact path.
+     *
+     * @param road the road segment to draw over the map canvas
+     */
     public void drawRoadDebug(Road road) {
         gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
         gc.setFill(chooseColorEffect(Color.RED));
@@ -848,6 +883,16 @@ public class MapView {
         road.draw(gc, mapBound, ElementTypes.HIGHWAY_MOTORWAY);
     }
 
+    /**
+     * Step through a saved bidirectional search sequence, alternately
+     * drawing forward and backward expansions in red. Runs until all
+     * visited edges have been shown, then returns control to normal rendering.
+     *
+     * @param visited      list of forward-search edge lists, one per phase
+     * @param visitedBack  list of backward-search edge lists, one per phase
+     * @param bound        the region to frame during playback
+     * @param routePinList    pins to overlay while animating
+     */
     public void performDijkstraDebug(List<List<Road>> visited, List<List<Road>> visitedBack, Bound bound, List<Pin> routePinList) {
         zoomToBoundAnimated(bound, new Duration(500), () -> {
 
@@ -924,6 +969,10 @@ public class MapView {
         });
     }
 
+
+    /**
+     * Displays a warning when no route could be found.
+     */
     public void noPathFound() {
         if (view.getUIController().getDirectionsPane().visibleProperty().get()) {
             view.getUIController().getShowDirectionsPane().fire();

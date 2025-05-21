@@ -12,9 +12,10 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Represents an OSM relation composed of inner, outer, and other member ways,
- * supporting spatial queries and rendering. Extends {@link Way} and implements
- * {@link KDItem} for integration with KD-trees.
+ * An OpenStreetMap relation composed of member ways grouped as inner, outer, or other.
+ * <p>
+ * Supports spatial lookup via KD-tree and can render its geometry on a JavaFX canvas.
+ * </p>
  */
 public class Relation extends Way implements KDItem, Serializable {
     @Serial
@@ -25,9 +26,9 @@ public class Relation extends Way implements KDItem, Serializable {
     private List<Way> other;
 
     /**
-     * Constructs a relation with the given unique identifier.
+     * Create a new relation with the specified identifier.
      *
-     * @param id the relation's unique identifier
+     * @param id unique ID for this relation
      */
     public Relation(long id) {
         super(id);
@@ -37,10 +38,15 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Adds a member way or nested relation to this relation under the specified role.
+     * Add a way or nested relation under a named role.
+     * <p>
+     * "outer" members go to the outer list, "inner" to the inner list
+     * (unless they loop back, in which case they're treated as outer).
+     * Other roles land in the "other" list.
+     * </p>
      *
-     * @param way  the way to add
-     * @param role the role of the way in the relation (e.g., "inner", "outer")
+     * @param way  the way (or relation) to add
+     * @param role the role string, e.g. "inner" or "outer"
      */
     public void addMember(Way way, String role) {
 
@@ -63,9 +69,9 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Flattens and adds all members from another relation into this one.
+     * Merge all members from another relation into this one.
      *
-     * @param relation the nested relation whose members to include
+     * @param relation the nested relation whose members to copy
      */
     public void addMember(Relation relation) {
         inner.addAll(relation.getInner());
@@ -73,19 +79,19 @@ public class Relation extends Way implements KDItem, Serializable {
         other.addAll(relation.getOther());
     }
 
+
     /**
-     * Returns the list of member ways with non-standard roles.
-     *
-     * @return list of other member ways
+     * @return member ways that aren't inner or outer
      */
     public List<Way> getOther() {
         return other;
     }
 
+
     /**
-     * Aggregates and returns all nodes from inner and outer member ways.
+     * Collect all nodes from inner and outer ways in sequence.
      *
-     * @return combined list of nodes from this relation
+     * @return list of nodes belonging to this relation
      */
     @Override
     public List<Node> getNodes() {
@@ -105,9 +111,9 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Calculates the total number of nodes across inner and outer members.
+     * Count every node from both inner and outer member ways.
      *
-     * @return total node count
+     * @return total number of nodes
      */
     @Override
     public int numOfNodes() {
@@ -130,10 +136,9 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Retrieves the first node of this relation, preferring Way superclass
-     * then outer, inner, or other members in that order.
+     * Find the first node, checking superclass, then outer, inner, and other.
      *
-     * @return the first node, or null if no nodes exist
+     * @return first Point2D.Float in the geometry, or null if empty
      */
     @Override
     public Point2D.Float getFirstNode() {
@@ -151,10 +156,9 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Retrieves the last node of this relation, preferring Way superclass
-     * then outer, inner, or other members in that order.
+     * Find the last node, checking superclass, then outer, inner, and other.
      *
-     * @return the last node, or null if no nodes exist
+     * @return last Point2D.Float in the geometry, or null if empty
      */
     @Override
     public Point2D.Float getLastNode() {
@@ -171,9 +175,9 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Expands this relation's bounding box to include the bounds of a member way.
+     * Include a way's bounds in this relation's bounding box.
      *
-     * @param way the member way whose bounds to incorporate
+     * @param way way whose bounds should be merged
      */
     public void updateBound(Way way) {
         bound.setLon(way.getBound().getMinLon());
@@ -182,10 +186,9 @@ public class Relation extends Way implements KDItem, Serializable {
         bound.setLat(way.getBound().getMinLat());
     }
 
+
     /**
-     * Returns the type string for KDItem integration.
-     *
-     * @return "RELATION"
+     * @return "RELATION" as the KDItem type label
      */
     @Override
     public String getType() {
@@ -193,22 +196,25 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Renders this relation on a JavaFX canvas, filling with the specified color.
+     * Draws the relation area on JavaFX canvas, filling between boundaries.
      *
-     * @param gc           graphics context to draw on
-     * @param bound        map bounding box for coordinate scaling
-     * @param elementType  element type defining fill color
+     * @param gc          graphics context to draw on
+     * @param bound       map bounds for coordinate conversion
+     * @param elementType element type determining fill color
      */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType){
         draw(gc,bound,elementType,1);
     }
 
     /**
-     * Renders this relation with optional node skipping to improve performance.
+     * Draws the relation, optionally skipping nodes to speed rendering.
+     * <p>
+     * Uses EVEN_ODD fill rule: outer rings cut holes for inner rings.
+     * </p>
      *
-     * @param gc            graphics context to draw on
-     * @param bound         map bounding box for coordinate scaling
-     * @param elementType   element type defining fill color
+     * @param gc            graphics context
+     * @param bound         map bounds for scaling
+     * @param elementType   determines fill color
      * @param skipInterval  draw every nth node (minimum 1)
      */
     public void draw(GraphicsContext gc, Bound bound, ElementTypes elementType, int skipInterval) {
@@ -281,7 +287,7 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Repairs and sorts inner and outer member boundaries into closed loops.
+     * Repair and close inner and outer ways into proper loops.
      */
     public void sort() {
         if (!inner.isEmpty()) {
@@ -293,28 +299,24 @@ public class Relation extends Way implements KDItem, Serializable {
     }
 
     /**
-     * Returns the list of inner boundary ways.
-     *
-     * @return list of inner ways
+     * @return list of inner boundary ways
      */
     public List<Way> getInner() {
         return inner;
     }
 
+
     /**
-     * Returns the list of outer boundary ways.
-     *
-     * @return list of outer ways
+     * @return list of outer boundary ways
      */
     public List<Way> getOuter() {
         return outer;
     }
 
     /**
-     * Converts detailed nodes into a flat coordinate array and
-     * recursively purges highway details in member ways.
+     * Flatten nodes to coords and optionally purge highway details.
      *
-     * @param purgeHighways whether to remove highway detail in sub-ways
+     * @param purgeHighways if true, remove detailed nodes from members
      */
     @Override
     public void purgeToCoords(boolean purgeHighways) {

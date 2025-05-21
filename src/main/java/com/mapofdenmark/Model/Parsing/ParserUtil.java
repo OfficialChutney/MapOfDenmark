@@ -10,18 +10,16 @@ import java.awt.geom.Point2D;
 import java.util.*;
 
 /**
- * Utility class providing methods for repairing and connecting boundary ways
- * (e.g., coastlines, area boundaries) based on their start and end nodes.
+ * Helpers for fixing up boundary ways (like coastlines or area outlines) so they join end-to-end.
  */
 public class ParserUtil {
 
     /**
-     * Separates closed (connected) ways from unconnected ones and attempts
-     * to fix the latter by connecting sequences of boundary segments.
+     * Split closed loops from loose ends, then try to link the loose segments into loops.
      *
-     * @param boundaries list of boundary {@link Way} objects to process
-     * @param relation   the parent {@link Relation} containing these ways
-     * @return a list of fully connected boundary ways
+     * @param boundaries list of boundary ways to process
+     * @param relation   parent relation (used for error context)
+     * @return all boundaries now in proper closed loops
      */
     public static List<Way> fixBoundaries(List<Way> boundaries, Relation relation) {
         ArrayList<Way> connected = new ArrayList<>();
@@ -41,13 +39,12 @@ public class ParserUtil {
     }
 
     /**
-     * Attempts to join sequences of unconnected boundary ways into closed loops
-     * by iteratively finding the next nearest segment that matches the last node.
+     * Build closed loops out of ways that do not yet connect at both ends.
      *
-     * @param ways     list of unconnected boundary {@link Way} objects
-     * @param relation the parent {@link Relation} for logging context
-     * @return list of newly connected boundary ways
-     * @throws RuntimeException if a matching way cannot be found for a segment
+     * @param ways     segments that need joining
+     * @param relation parent relation (for logging failures)
+     * @return         newly formed loops as Way objects
+     * @throws RuntimeException if a segment cannot be linked
      */
     public static List<Way> fixUnconnectedBoundaries(List<Way> ways, Relation relation) {
 
@@ -116,12 +113,11 @@ public class ParserUtil {
     }
 
     /**
-     * Fallback method that linearly scans ways to find a segment matching the
-     * current end node when KD-tree search fails.
+     * Fallback linear search when KD-tree lookup fails.
      *
-     * @param boundaries list of candidate {@link Way} segments
-     * @param nodes      current list of nodes collected so far
-     * @return the matching {@link Way} or null if none found
+     * @param boundaries ways to try
+     * @param nodes      nodes collected so far
+     * @return the matching way or null if none joins correctly
      */
     public static Way manualCoastline(List<Way> boundaries, List<Node> nodes) {
         System.out.println("Manual called");
@@ -135,12 +131,11 @@ public class ParserUtil {
     }
 
     /**
-     * Attempts to append or prepend nodes from a way to the current node list
-     * if its first or last node matches the last collected node.
+     * If a way starts or ends at the chain's last node, append its nodes to extend the chain.
      *
-     * @param way   the candidate {@link Way} segment
-     * @param nodes the current list of {@link Node} objects forming the boundary
-     * @return the way if nodes were appended, otherwise null
+     * @param way   candidate segment
+     * @param nodes current node sequence
+     * @return the way if it was appended, otherwise null
      */
     public static Way addNodesToWay(Way way, List<Node> nodes) {
         if (pointsEqual(way.getFirstNode(), nodes.getLast())) {
@@ -158,11 +153,11 @@ public class ParserUtil {
     }
 
     /**
-     * Determines if two points reference the same object (identity equality).
+     * Check if two node references point to the same object.
      *
      * @param a first point
      * @param b second point
-     * @return true if both references are the same, false otherwise
+     * @return true if they are identical references
      */
     public static boolean pointsEqual(Point2D.Float a, Point2D.Float b) {
         return a == b;

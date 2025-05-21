@@ -11,20 +11,18 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Represents a directed graph of roads between vertices, supporting edge insertion,
- * adjacency queries, reverse adjacency, and nearest-highway lookup via a KD-tree.
+ * A directed road network supporting fast lookups and spatial queries.
  * <p>
- * Vertices are implicitly numbered from 0 upward as edges are added. Each road
- * is a directed edge; a reverse edge is stored internally for reverse traversal.
- * A KD-tree of selected highways may be built for fast nearest-neighbor queries by geographic location.
+ * Manages vertices and directed edges (roads), tracks reverse connections for easy backtracking,
+ * and can build a KD-tree over selected highways for nearest-neighbor searches.
  * </p>
  */
 public class Graph implements Serializable {
     @Serial
     private static final long serialVersionUID = -7619498373245093524L;
 
-    private int V; // Number of vertices
-    private int E; // Number of edges
+    private int V; // count of vertices
+    private int E; // count of directed edges
     private List<Bag<Road>> adj, adjBack;
     private KDTree<Road> highways;
     private TransportComponents bikeComponent;
@@ -38,7 +36,7 @@ public class Graph implements Serializable {
     private int numOfLandmarks;
 
     /**
-     * Initializes an empty graph with no vertices or edges.
+     * Start with an empty graph: no vertices, no roads.
      */
     public Graph() {
         this.V = 0;
@@ -48,10 +46,13 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Ensures that vertex <code>v</code> exists in the adjacency lists, expanding
-     * the internal structures as necessary.
+     * Guarantee that a vertex exists by extending the adjacency lists.
+     * <p>
+     * If the index is beyond the current size, new empty bags are added
+     * until it fits, and the vertex count is updated.
+     * </p>
      *
-     * @param v the vertex index to ensure exists (non-negative)
+     * @param v a non-negative vertex index
      */
     private void ensureVertexExists(int v) {
         while (v >= adj.size()) {
@@ -69,6 +70,12 @@ public class Graph implements Serializable {
         this.numOfLandmarks = numOfLandmarks;
     }
 
+    /**
+     * Provide matrix from landmarks to nodes for the given mode.
+     *
+     * @param tro transport mode
+     * @return 2D cost table [landmark][node]
+     */
     public float[][] getLandmarkToNode(TransportOption tro) {
 
         if(tro == null) {
@@ -83,6 +90,12 @@ public class Graph implements Serializable {
 
     }
 
+    /**
+     * Provide matrix from nodes to landmarks for the given mode.
+     *
+     * @param tro transport mode
+     * @return 2D cost table [node][landmark]
+     */
     public float[][] getNodeToLandmark(TransportOption tro) {
 
         if(tro == null) {
@@ -104,10 +117,9 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Adds a directed edge (road) to the graph, from {@code e.from()} to {@code e.to()}.
-     * Also records the reverse edge for backward adjacency queries.
+     * Add a one-way road to the network, storing a reverse link as well.
      *
-     * @param e the Road object representing a directed edge
+     * @param e directed edge from e.from() to e.to()
      */
     public void addEdge(Road e) {
         int v = e.from();
@@ -122,10 +134,9 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Internally adds the reverse of the given edge to the reverse-adjacency list.
-     * This supports efficient backward graph traversals.
+     * Internally record the reverse of a directed road for backward traversal.
      *
-     * @param e the Road whose reverse edge is to be recorded
+     * @param e the edge whose reverse is to be added
      */
     public void addReverseEdge(Road e) {
         int v = e.to();
@@ -136,11 +147,11 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Returns an iterable of all outgoing roads from vertex {@code v}.
+     * All roads leaving a given intersection.
      *
-     * @param v the vertex whose outgoing edges are requested
-     * @return iterable over Road instances leaving <code>v</code>
-     * @throws IllegalArgumentException if <code>v</code> is out of range
+     * @param v vertex index
+     * @return iterable of outgoing roads
+     * @throws IllegalArgumentException if v is out of range
      */
     public Iterable<Road> adj(int v) {
         if (v < 0 || v >= adj.size()) {
@@ -150,11 +161,11 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Returns an iterable of all incoming roads to vertex {@code v}.
+     * All roads entering a given intersection.
      *
-     * @param v the vertex whose incoming edges are requested
-     * @return iterable over Road instances entering <code>v</code>
-     * @throws IllegalArgumentException if <code>v</code> is out of range
+     * @param v vertex index
+     * @return iterable of incoming roads
+     * @throws IllegalArgumentException if v is out of range
      */
     public Iterable<Road> adjBack(int v) {
         if (v < 0 || v >= adjBack.size()) {
@@ -164,12 +175,9 @@ public class Graph implements Serializable {
     }
 
     /**
-     * Returns an iterable over all directed edges in the graph.
-     * <p>
-     * Note: Each forward edge appears exactly once; reverse edges are not included.
-     * </p>
+     * Every directed road in the network (forward edges only).
      *
-     * @return iterable over all Road edges
+     * @return iterable over all roads
      */
     public Iterable<Road> edges() {
         Bag<Road> list = new Bag<>();
@@ -181,44 +189,53 @@ public class Graph implements Serializable {
         return list;
     }
 
+    /**
+     * @return current vertex count
+     */
     public int V() {
         return V;
     }
 
+    /**
+     * @return current directed edge count
+     */
     public int E() {
         return E;
     }
 
     /**
-     * Sets the collection of roads to be indexed in a KD-tree for nearest-highway queries.
-     * <p>
-     * Builds a KD-tree over the given list of highways with the specified bucket size.
-     * </p>
+     * Build a KD-tree on a list of highways for fast nearest-road queries.
      *
-     * @param highways list of Road objects to index spatially
+     * @param highways list of Road objects considered highways
      */
     public void setTree(List<Road> highways) {
         this.highways = new KDNode<>(highways, 1000);
     }
 
     /**
-     * Finds the nearest highway road segment to the given geographic point.
+     * Find the closest highway segment to a point for a given mode.
      *
-     * @param address the query point (latitude/longitude)
-     * @return the Road instance nearest to <code>address</code>
+     * @param address geographic location
+     * @param option transport mode (influences search cost)
+     * @return nearest Road
      */
     public Road getRoad(Point2D.Float address, TransportOption option) {
         return highways.nearest(address, option);
     }
 
+    /**
+     * Simple nearest-road lookup ignoring transport mode.
+     *
+     * @param queryPoint geographic location
+     * @return nearest Road
+     */
     public Road getNearestRoad(Point2D.Float queryPoint) {
         return highways.nearest(queryPoint, false);
     }
 
     /**
-     * Converts the internal KD-tree nodes to coordinate representations for visualization.
-     *
-     * @implNote Delegates to KDTree.nodesToCoords(true).
+     * Convert KD-tree node structure into flat coordinate lists,
+     * useful for rendering or export.
      */
     public void nodesToCoords() {
         highways.nodesToCoords(true);
@@ -230,6 +247,14 @@ public class Graph implements Serializable {
         walkComponent = new TransportComponents(this, TransportOption.WALK);
     }
 
+    /**
+     * Check if two vertices connect ignoring private roads.
+     *
+     * @param v      start vertex
+     * @param u      end vertex
+     * @param option transport mode
+     * @return true if there is a non-private path
+     */
     public boolean connectedNonPrivate(int v, int u, TransportOption option) {
         switch (option) {
             case WALK -> {
@@ -244,6 +269,14 @@ public class Graph implements Serializable {
         }
     }
 
+    /**
+     * Check connectivity allowing private roads.
+     *
+     * @param v      start vertex
+     * @param u      end vertex
+     * @param option transport mode
+     * @return true if connected including private segments
+     */
     public boolean connectedPrivate(int v, int u, TransportOption option) {
         switch (option) {
             case WALK -> {
@@ -258,10 +291,20 @@ public class Graph implements Serializable {
         }
     }
 
+    /**
+     * Store turn restrictions for intersections.
+     *
+     * @param restrictionMap mapping from vertex to list of restrictions
+     */
     public void setRestrictionMap(Map<Integer, List<Restriction>> restrictionMap) {
         this.restrictionMap = restrictionMap;
     }
 
+    /**
+     * Access the stored turn restrictions.
+     *
+     * @return map of restrictions by intersection
+     */
     public Map<Integer, List<Restriction>> getRestrictionMap() {
         return restrictionMap;
     }

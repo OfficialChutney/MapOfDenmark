@@ -6,26 +6,24 @@ import java.awt.geom.Point2D;
 import java.util.Comparator;
 
 /**
- * Comparator that sorts objects by the coordinates of their "first node" in ascending order.
+ * Orders objects based on the coordinates of their starting point.
  * <p>
- * Supports objects of type {@link Way} (compares the first node of the way) and
- * {@link Point2D.Float} directly. Other types will result in a runtime exception.
+ * Accepts Way (uses its first node) or Point2D.Float directly. Other types
+ * cause a runtime error.
  * </p>
  */
 public class FrontSortComparator implements Comparator<Object> {
 
     /**
-     * Compares two objects by their X and Y coordinates of the first node.
+     * Compare two objects by X then Y of their first point.
      * <p>
-     * If the object is a {@link Way}, the comparator uses its {@code getFirstNode()}.
-     * If the object is a {@link Point2D.Float}, it uses the point itself.
+     * If it's a Way, uses getFirstNode(); if a Point2D.Float, uses the point itself.
      * </p>
      *
-     * @param o1 the first object to compare (must be a Way or Point2D.Float)
-     * @param o2 the second object to compare (must be a Way or Point2D.Float)
-     * @return a negative integer, zero, or a positive integer as the first argument
-     *         is less than, equal to, or greater than the second by X then Y coordinates
-     * @throws RuntimeException if either argument is not a {@code Way} or {@code Point2D.Float}
+     * @param o1 first item (Way or Point2D.Float)
+     * @param o2 second item (Way or Point2D.Float)
+     * @return negative if o1 comes before o2, zero if equal, positive if after
+     * @throws RuntimeException if types are unsupported
      */
     @Override
     public int compare(Object o1, Object o2) {
@@ -38,7 +36,7 @@ public class FrontSortComparator implements Comparator<Object> {
         } else if(o1 instanceof Point2D.Float p1) {
             o1Node = p1;
         } else {
-            throw new RuntimeException("Comparator only allows Point2D.Float objects or Ways!");
+            throw new RuntimeException("Can only compare Way or Point2D.Float");
         }
 
         if(o2 instanceof Way w2) {
@@ -46,7 +44,7 @@ public class FrontSortComparator implements Comparator<Object> {
         } else if(o2 instanceof Point2D.Float p2) {
             o2Node = p2;
         } else {
-            throw new RuntimeException("Comparator only allows Point2D.Float objects or Ways!");
+            throw new RuntimeException("Can only compare Way or Point2D.Float");
         }
 
         int xCompare = Float.compare(o1Node.x, o2Node.x);

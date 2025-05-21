@@ -8,23 +8,26 @@ import javafx.scene.paint.Color;
 import java.awt.geom.Point2D;
 
 /**
- * Represents a pin on the Map of Denmark.
- * Each pin has a geographic location and is drawn with a specific color.
+ * A visual marker placed on the map at a given longitude and latitude.
+ * <p>
+ * The pin adjusts its radius and stroke width dynamically according to the
+ * current zoom level using the scaling law:
+ * <pre>radius = baseRadius / zoomFactor,</pre>
+ * with an upper cap to preserve visibility at low zoom. Similar logic applies
+ * to the flag dimensions, based on <code>stemHeight</code> and <code>flagWidth</code>.
+ * </p>
  */
 public class Pin extends Point2D.Float {
 
-    /** The color used to draw this pin. */
     private Color pinColor;
-
     private byte[] name;
 
 
-    /** Geographic location of the pin (longitude, latitude). */
-
     /**
-     * Constructs a new pin with the given properties.
+     * Create a new pin with a random color.
      *
-     * @param location geographic location of the pin
+     * @param location geographic coordinates (lon, lat)
+     * @param name     text label for this pin
      */
     public Pin(Point2D.Float location, String name) {
         this.pinColor = MapUtil.randomColor();
@@ -34,6 +37,13 @@ public class Pin extends Point2D.Float {
         System.out.println(location);
     }
 
+    /**
+     * Create a new pin with a specified color.
+     *
+     * @param location geographic coordinates (lon, lat)
+     * @param color    fill color for pin and flag
+     * @param name     text label for this pin
+     */
     public Pin(Point2D.Float location, Color color, String name) {
         this.pinColor = color;
         this.x = location.x;
@@ -42,7 +52,18 @@ public class Pin extends Point2D.Float {
     }
 
     /**
-     * Draws the pin on the map, scaling its size based on the current zoom level.
+     * Draws the pin head (circle) and stem on the canvas.
+     * <p>
+     * Uses:
+     * <pre>radius = baseRadius / zoomFactor</pre>
+     * and
+     * <pre>lineWidth = baseLineWidth / zoomFactor</pre>
+     * capped at <code>maxRadius</code> and <code>maxLineWidth</code>.
+     * </p>
+     *
+     * @param gc         the graphics context to draw on
+     * @param base       canvas position corresponding to this pin
+     * @param zoomFactor current zoom multiplier (higher means closer in)
      */
     public void drawPin(GraphicsContext gc, Point2D.Float base, double zoomFactor) {
         float x = base.x;
@@ -77,7 +98,14 @@ public class Pin extends Point2D.Float {
     }
 
     /**
-     * Draws the flag on the map, scaling its size based on the current zoom level.
+     * Draws a flag marker instead of a circle, with dynamic sizing:
+     * <pre>flagWidth = baseFlagW / zoomFactor</pre>
+     * and <pre>stemHeight = baseStemH / zoomFactor</pre>,
+     * each clamped to a maximum.
+     *
+     * @param gc         graphics context for rendering
+     * @param base       canvas position for the flag pole base
+     * @param zoomFactor zoom multiplier defining scale
      */
     public void drawFlag(GraphicsContext gc, Point2D.Float base, double zoomFactor) {
         float x = base.x;
@@ -114,10 +142,18 @@ public class Pin extends Point2D.Float {
         gc.setFill(originalFill);
     }
 
+    /**
+     * @return the pin's label, turned back into a human-readable string
+     */
     public String getName() {
         return StringDictionary.capitalize(StringDictionary.getString(name));
     }
-
+    /**
+     * Provides a small geographic bounding box around this pin:
+     * +-0.01° in both latitude and longitude.
+     *
+     * @return a Bound approximating this pin's location.
+     */
     public Bound getBound() {
         return new Bound(x - 0.01f, y - 0.01f, x + 0.01f, y + 0.01f);
 

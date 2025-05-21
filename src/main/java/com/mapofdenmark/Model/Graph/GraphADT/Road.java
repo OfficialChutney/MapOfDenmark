@@ -13,13 +13,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * A directed road segment connecting two graph vertices, represented as a sequence of geographic nodes.
+ * A directed road segment between two graph vertices, defined by a series of geographic nodes.
  * <p>
- * Each Road has a computed length and traversal weight (based on length and speed limit),
- * along with tagging information describing permitted travel modes and directionality.
- * </p>
- * <p>
- * Road segments are comparable by weight for use in shortest-path algorithms.
+ * Calculates its total length and derives a traversal weight (length divided by speed limit).
+ * Tracks which travel modes (car, bike, walk) and directions (forward/backward) are allowed.
  * </p>
  */
 public class Road extends Way implements Comparable<Road>, Serializable {
@@ -32,17 +29,18 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     private double weight;
 
     /**
-     * Constructs a Road with a unique identifier, tagging info, and a list of geographic nodes.
+     * Construct a new Road with its identifier, tags, geometry, and name.
      * <p>
-     * Computes the segment length via {@link DistanceUtil#distance(List)},
-     * and sets traversal weight = length / maxSpeed.
-     * Also updates the bounding box coordinates from the node sequence.
+     * Computes the length via {@link DistanceUtil#distance(List)}
+     * and sets the weight as length divided by {@link #getMaxSpeed()}.
+     * Also applies the provided bounding box.
      * </p>
      *
-     * @param id the unique OSM-style identifier for this way
-     * @param roadTagInfo metadata including speed limit and allowed travel modes
-     * @param nodes ordered list of geographic nodes defining the road geometry
-     * @param name encoded name byte array (may be null or empty)
+     * @param id          unique OSM-style identifier
+     * @param roadTagInfo metadata including speed and allowed modes
+     * @param nodes       ordered nodes defining the road path
+     * @param name        byte-encoded name (null if unnamed)
+     * @param bound       bounding box for this segment
      */
     public Road(long id, RoadTagInfo roadTagInfo, List<Node> nodes, byte[] name, Bound bound) {
         super(id);
@@ -63,91 +61,91 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     }
 
     /**
-     * Returns the source vertex index of this directed road.
+     * Get the source vertex index for this road.
      *
-     * @return index of the 'from' vertex, or -1 if not set
+     * @return starting vertex (or -1 if not set)
      */
     public int from() {
         return v;
     }
 
     /**
-     * Returns the destination vertex index of this directed road.
+     * Get the destination vertex index for this road.
      *
-     * @return index of the 'to' vertex, or -1 if not set
+     * @return ending vertex (or -1 if not set)
      */
     public int to() {
         return w;
     }
 
     /**
-     * Returns the traversal cost weight for this road segment.
-     * Typically computed as {@code length / maxSpeed}.
+     * The traversal cost weight, used in shortest-path calculations.
+     * <p>Computed as {@code length / maxSpeed}.</p>
      *
-     * @return the weight used in pathfinding comparisons
+     * @return cost weight of this segment
      */
     public double weight() {
         return weight;
     }
 
     /**
-     * Checks if travel is allowed in the forward direction.
+     * Can vehicles travel in the forward direction along this road?
      *
-     * @return true if forward travel permitted
+     * @return true if forward travel is allowed
      */
     public boolean isForward() {
         return roadTagInfo.isForward();
     }
 
     /**
-     * Checks if travel is allowed in the backward direction.
+     * Can vehicles travel in the backward direction along this road?
      *
-     * @return true if backward travel permitted
+     * @return true if backward travel is allowed
      */
     public boolean isBackward() {
         return roadTagInfo.isBackward();
     }
 
     /**
-     * Checks if cars are permitted on this road.
+     * Are cars permitted on this road segment?
      *
-     * @return true if car travel allowed
+     * @return true if car travel is allowed
      */
     public boolean isCar() {
         return roadTagInfo.isCar();
     }
 
     /**
-     * Checks if bicycles are permitted on this road.
+     * Are bicycles permitted on this road segment?
      *
-     * @return true if bike travel allowed
+     * @return true if bike travel is allowed
      */
     public boolean isBike() {
         return roadTagInfo.isBike();
     }
 
     /**
-     * Checks if walking is permitted on this road.
+     * Are pedestrians permitted on this road segment?
      *
-     * @return true if pedestrian travel allowed
+     * @return true if walking is allowed
      */
     public boolean isWalk() {
         return roadTagInfo.isWalk();
     }
 
     /**
-     * Retrieves the geometric length of the road segment in meters.
+     * Get the geometric length of this road in meters.
      *
-     * @return length in meters
+     * @return total length from the node list
      */
     public double getLength() {
         return length;
     }
 
     /**
-     * Retrieves the maximum speed (in the same units as used by weight calculation).
+     * Get the speed limit used to calculate the traversal weight.
      *
-     * @return maximum allowed speed
+     * @return maximum allowed speed on this segment
      */
     public int getMaxSpeed() {
         return roadTagInfo.getMaxSpeed();
@@ -162,16 +160,21 @@ public class Road extends Way implements Comparable<Road>, Serializable {
     }
 
     /**
-     * Compares this road to another by their weight for ordering in priority queues.
+     * Compare roads by their traversal weight for ordering.
      *
-     * @param o the other Road to compare against
-     * @return negative if this.weight < o.weight, zero if equal, positive otherwise
+     * @param o another Road to compare against
+     * @return negative if this road is "lighter", positive if heavier
      */
     @Override
     public int compareTo(Road o) {
         return Double.compare(weight(), o.weight());
     }
 
+    /**
+     * Generate a concise summary of this road for debugging.
+     *
+     * @return text representation of road properties
+     */
     @Override
     public String toString() {
         return "Road{" +
@@ -188,14 +191,6 @@ public class Road extends Way implements Comparable<Road>, Serializable {
                 ", nodes=" + nodes +
                 '}';
     }
-
-    /**
-     * Returns a string representation, delegating to Way's toString.
-     *
-     * @return string form of this road
-     */
-
-
     public boolean isPrivateRoad() {
         return roadTagInfo.isPrivateRoad();
     }

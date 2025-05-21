@@ -8,11 +8,11 @@ import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
 import java.util.*;
 
 /**
- * Utility class for bidirectional mapping between characters and compact byte codes,
- * and for tokenizing and processing textual strings using the mapping.
+ * Provides a simple way to map characters to compact byte codes and back again.
+ * Also offers basic tokenizing and capitalization utilities.
  * <p>
- * Maintains a global alphabet-to-byte and byte-to-alphabet mapping that grows
- * dynamically as new characters are encountered.
+ * Keeps a shared alphabet-to-byte and byte-to-alphabet mapping that grows
+ * automatically when you encounter new characters.
  * </p>
  */
 public class StringDictionary {
@@ -22,11 +22,14 @@ public class StringDictionary {
     private static byte value = 1;
 
     /**
-     * Converts a string into an array of byte codes, adding unseen characters
-     * to the global mapping.
+     * Encodes each character in the input string into a byte code.
+     * <p>
+     * New characters are added to the shared mapping in lowercase form
+     * if they are alphabetic. Returns an array of bytes matching each char.
+     * </p>
      *
-     * @param string the input string to encode
-     * @return array of byte codes corresponding to each character in the string
+     * @param string the text to turn into byte codes
+     * @return a byte array where each element is the code for the corresponding character
      */
     public static byte[] getByteChar(String string) {
         char[] charArray = string.toCharArray();
@@ -51,10 +54,10 @@ public class StringDictionary {
     }
 
     /**
-     * Decodes an array of byte codes back into a string using the global mapping.
+     * Turns an array of byte codes back into a string based on the current mapping.
      *
-     * @param bytes the array of byte codes to decode
-     * @return the decoded string, or {@code null} if input is {@code null}
+     * @param bytes the byte codes to decode
+     * @return the decoded string, or null if the input array is null
      */
     public static String getString(byte[] bytes) {
 
@@ -70,11 +73,10 @@ public class StringDictionary {
     }
 
     /**
-     * Splits a byte-encoded string into words by whitespace, returning each
-     * segment as a byte array of codes.
+     * Splits a byte-encoded message into tokens (words) by whitespace.
      *
-     * @param bytes byte array representing encoded text
-     * @return list of byte-array tokens (words)
+     * @param bytes the encoded text as a byte array
+     * @return a list of byte-array snippets, each representing a word
      */
     public static List<byte[]> split(byte[] bytes) {
         List<byte[]> parts = new ArrayList<>();
@@ -101,66 +103,67 @@ public class StringDictionary {
     }
 
     /**
-     * Splits a string into words by whitespace using the encoded byte form.
+     * Splits the given string into words by whitespace, returning byte codes.
+     * <p>
+     * This is a convenience method that encodes the string first.
+     * </p>
      *
-     * @param query the input string to split
-     * @return list of byte-array tokens representing each word
+     * @param query the text to split
+     * @return a list of byte-array tokens for each word in the text
      */
     public static List<byte[]> split(String query) {
         return split(getByteChar(query));
     }
 
     /**
-     * Returns the current size of the alphabet mapping.
-     *
-     * @return number of unique characters mapped
+     * @return how many unique characters are currently in the alphabet mapping
      */
     public static int alphabetSize() {
         return alphabet.size();
     }
 
     /**
-     * Returns the mapping from characters to byte codes.
+     * Gives direct access to the map from characters to byte codes.
      *
-     * @return the current alphabet-to-byte map
+     * @return the current character-to-byte map
      */
     public static Char2ByteMap getAlphabet() {
         return alphabet;
     }
 
     /**
-     * Returns the mapping from byte codes to characters.
+     * Gives direct access to the map from byte codes to characters.
      *
-     * @return the current byte-to-alphabet map
+     * @return the current byte-to-character map
      */
     public static Byte2CharMap getReverseAlphabet() {
         return reverseAlphabet;
     }
 
     /**
-     * Restores the alphabet-to-byte mapping (e.g., after deserialization).
+     * Replaces the character-to-byte map, for instance after loading state.
      *
-     * @param alphabet the map to set
+     * @param alphabet the map to use from now on
      */
     public static void setAlphabet(Char2ByteMap alphabet) {
         StringDictionary.alphabet = alphabet;
     }
 
     /**
-     * Restores the byte-to-alphabet mapping (e.g., after deserialization).
+     * Replaces the byte-to-character map, for instance after loading state.
      *
-     * @param reverseAlphabet the map to set
+     * @param reverseAlphabet the map to use from now on
      */
     public static void setReverseAlphabet(Byte2CharMap reverseAlphabet) {
         StringDictionary.reverseAlphabet = reverseAlphabet;
     }
 
     /**
-     * Capitalizes the first letter of each word in the string, based on
-     * spaces, commas, or periods. Non-letter characters remain unchanged.
+     * Capitalizes the first letter of each word. Words break on spaces, commas, or periods.
+     * Non-letter characters are left as is.
      *
-     * @param str the input string to capitalize
-     * @return the capitalized string, or a default message if input is {@code null}
+     * @param str the string to transform
+     * @return a new string with each word's first letter in uppercase, or null if input was null
      */
     public static String capitalize(String str) {
         if (str == null) {

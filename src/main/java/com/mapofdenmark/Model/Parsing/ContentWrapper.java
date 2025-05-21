@@ -13,11 +13,10 @@ import java.io.Serializable;
 import java.util.EnumMap;
 
 /**
- * A container for core application content, aggregating spatial, textual,
- * and graph-based data structures used across the Map of Denmark application.
+ * Holds all the main data for the map app in one place.
  * <p>
- * Holds KD-trees categorized by element types, spatial bounds, an inverted index
- * for full-text search, a routing graph, and character-alphabet mappings for efficient lookup.
+ * Keeps spatial trees for roads and places, the overall map bounds,
+ * a text search index, the routing graph, and character lookup tables.
  * </p>
  */
 public class ContentWrapper implements Serializable {
