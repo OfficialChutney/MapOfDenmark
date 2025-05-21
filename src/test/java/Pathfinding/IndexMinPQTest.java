@@ -1,6 +1,6 @@
 package Pathfinding;
 
-import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
+import com.mapofdenmark.Model.Djikstra.GraphADT.IndexMinPQ;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

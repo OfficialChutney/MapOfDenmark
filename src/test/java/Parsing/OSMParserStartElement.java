@@ -5,7 +5,7 @@ import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.Elements.Relation;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Parsing.NodeStorage;
 import com.mapofdenmark.Model.Parsing.OSMParser;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +27,7 @@ class OSMParserStartElement {
         parser = new OSMParser(null, "testfile.osm", null) {
             @Override
             public void makeObjectFile(ContentWrapper cw) {
-                // no-op
+                //Overide makeObjectFile so it doesnt start another thread when testing.
             }
         };
         parser.startDocument();
@@ -43,10 +43,10 @@ class OSMParserStartElement {
         boundsAtts.addAttribute("", "", "maxlat", "CDATA", "5.0");
         parser.startElement("", "", "bounds", boundsAtts);
 
-        // Insert a node into storage
+        // create a node to be inserted into storage
         Node original = new Node(500L, 1.0f, 2.0f);
 
-        // access private nodeStorage and add node
+        // access nodeStorage and add node
         NodeStorage storage = (NodeStorage) getField("nodeStorage");
         storage.addNode(original);
 
@@ -65,7 +65,7 @@ class OSMParserStartElement {
         // Bound updated to include node coords
         Bound b = (Bound) getField("mapBound");
         assertNotNull(b);
-        // original at (1,2) => x=1*lonFactor, y=-2 => lon/lat updates
+        // original at (1,2) => x=1*lonFactor, y=-2 => lon/lat
         float expectedLon = LON_FACTOR;
         float expectedLat = -2.0f;
 
@@ -75,7 +75,7 @@ class OSMParserStartElement {
     void testStartElement_member_node() throws Exception {
         // setup storage and node
         Node original = new Node(600L, 3.0f, 4.0f);
-        var storage = (com.mapofdenmark.Model.Parsing.NodeStorage) getField("nodeStorage");
+        NodeStorage storage = (NodeStorage) getField("nodeStorage");
         storage.addNode(original);
 
         // Simulate <member ref="600" type="node" role=""/>
@@ -86,20 +86,20 @@ class OSMParserStartElement {
 
         parser.startElement("", "", "member", atts);
 
-        // currentNodes contains node
+        // currentNodes shoudl contain a node node
         List<Node> current = (List<Node>) getField("currentNodes");
         assertTrue(current.contains(original));
-        // containsMoreThanRelation flag set
+        // containsMoreThanRelation should be true (Relation does not strictly have a relation as member only).
         assertTrue((Boolean)getField("containsMoreThanRelation"));
     }
 
     @Test
     void testStartElement_member_way() throws Exception {
-        // setup a way in ways map
+        // setup a way in parsers hashmap
         Way way = new Way(700L);
         var ways = (HashMap<Long, Way>) getField("ways");
         ways.put(700L, way);
-        // setup a relation context
+        // setup a relation
         Relation rel = new Relation(10L);
         // inject into parser
         setField("currentRelation", rel);
@@ -126,7 +126,7 @@ class OSMParserStartElement {
         atts.addAttribute("", "", "role", "CDATA", "inner");
 
         parser.startElement("", "", "member", atts);
-        // Since relations.get(800)==null, addRelation set false
+        // Since relations.get(800)==null, addRelation should be false
         assertFalse((Boolean)getField("addRelation"));
     }
 
@@ -138,7 +138,7 @@ class OSMParserStartElement {
         atts.addAttribute("", "", "v", "CDATA", "residential");
 
         parser.startElement("", "", "tag", atts);
-        // elementType and isHighway updated
+        // elementType should be HIGHWAY_RESEDENTIAL
         assertEquals(ElementTypes.HIGHWAY_RESIDENTIAL, getField("elementType"));
 
         assertTrue((Boolean)getField("isHighway"));

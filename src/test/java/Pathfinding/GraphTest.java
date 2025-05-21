@@ -1,11 +1,11 @@
 package Pathfinding;
 
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.TransportOption;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Djikstra.TransportOption;
+import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Parsing.Restriction;
+import com.mapofdenmark.Model.Elements.Restriction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +24,7 @@ class GraphTest {
         private final float lat;
 
         TestRoad(int from, int to, float lon, float lat) {
-            super(1l, new float[0]);
+            super(new float[0]);
             this.from = from;
             this.to = to;
             this.lon = lon;

@@ -4,9 +4,9 @@ import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
@@ -14,12 +14,10 @@ import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 
 import java.awt.geom.Point2D;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Queue;
 
 /**
  * Oversees application-wide display logic: from launcher dialogs to live map rendering.

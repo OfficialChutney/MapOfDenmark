@@ -1,7 +1,7 @@
 package Parsing;
 
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Parsing.OSMParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,11 +16,9 @@ class OSMParserNonParsingMethodsTest {
 
     @BeforeEach
     void setUp() {
-        // We don't need a real LoadingController or OSMReader for these tests
-        parser = new OSMParser(/* reader */ null, "dummy.osm", /* lc */ null) {
+        parser = new OSMParser(null, "dummy.osm", null) {
             @Override
             public void makeObjectFile(ContentWrapper contentWrapper) {
-                // no‐op to avoid disk I/O
             }
         };
         parser.clearValues();
@@ -28,16 +26,16 @@ class OSMParserNonParsingMethodsTest {
 
     @Test
     void testGetMaxSpeed_defaults() {
-        // motorway → 130
+        // 130 km/h max speed
         assertEquals(130, parser.getMaxSpeed(ElementTypes.HIGHWAY_MOTORWAY));
-        // residential/service → 50
+        // 50 km/h max speed
         assertEquals(50,  parser.getMaxSpeed(ElementTypes.HIGHWAY_RESIDENTIAL));
         assertEquals(50,  parser.getMaxSpeed(ElementTypes.HIGHWAY_SERVICE));
-        // pedestrian/cycleway/path → 20
+        // 20 km/h max speed
         assertEquals(20,  parser.getMaxSpeed(ElementTypes.HIGHWAY_PEDESTRIAN));
         assertEquals(20,  parser.getMaxSpeed(ElementTypes.HIGHWAY_CYCLEWAY));
         assertEquals(20,  parser.getMaxSpeed(ElementTypes.HIGHWAY_PATH));
-        // everything else → 80
+        // 80 km/h max speed
         assertEquals(80,  parser.getMaxSpeed(ElementTypes.HIGHWAY_SECONDARY));
     }
 
@@ -52,22 +50,22 @@ class OSMParserNonParsingMethodsTest {
 
         // isHighway should now be true
         assertTrue((Boolean)getField("isHighway"));
-        // elementType → HIGHWAY_MOTORWAY
+        // elementType should be HIGHWAY_MOTORWAY
         assertEquals(ElementTypes.HIGHWAY_MOTORWAY, getField("elementType"));
     }
 
     @Test
     void testSetTagInfo_buildingType() throws Exception {
-        // building=school → BUILDING_SCHOOL
+        // building school should be BUILDING_SCHOOL
         parser.setTagInfo("building", "school");
         assertEquals(ElementTypes.BUILDING_SCHOOL, getField("elementType"));
 
-        // building=train_station → BUILDING_TRAIN_STATION
+        // building train station should be BUILDING_TRAIN_STATION
         parser.clearValues();
         parser.setTagInfo("building", "train_station");
         assertEquals(ElementTypes.BUILDING_TRAIN_STATION, getField("elementType"));
 
-        // any other → BUILDING_BUILDING
+        // any other building should be BUILDING_BUILDING
         parser.clearValues();
         parser.setTagInfo("building", "church");
         assertEquals(ElementTypes.BUILDING_BUILDING, getField("elementType"));
@@ -75,23 +73,23 @@ class OSMParserNonParsingMethodsTest {
 
     @Test
     void testClearValues_resetsState() throws Exception {
-        // set some internal fields first
+        // set some fields for clear value test
         parser.setTagInfo("highway", "motorway");
         assertNotNull(getField("elementType"));
         assertTrue((Boolean)getField("isHighway"));
 
-        // clear them
+        // we clear them
         parser.clearValues();
 
-        // elementType back to null
+        // elementType should be null
         assertNull(getField("elementType"));
-        // highway flag reset to false
+        // highway flag should be false
         assertFalse((Boolean)getField("isHighway"));
-        // bikeable, driveable, walkable reset to true
+        // bikeable, driveable, walkable should be true
         assertTrue((Boolean)getField("isBikeable"));
         assertTrue((Boolean)getField("isDriveable"));
         assertTrue((Boolean)getField("isWalkable"));
-        // name back to null
+        // name should be null
         assertNull(getField("name"));
     }
 

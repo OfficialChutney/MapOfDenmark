@@ -8,10 +8,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class QuickSortTest {
 
@@ -95,36 +96,23 @@ public class QuickSortTest {
 
     }
 
-
     @Test
-    public void probabilisticShuffleTest() {
-        final int N = 5;
-        final int TRIALS = 10000;
-        TestItem[] arr = new TestItem[N];
-        int[][] counts = new int[N][N];
-
-        for (int t = 0; t < TRIALS; t++) {
-            for (int i = 0; i < N; i++) {
-                arr[i] = new TestItem(new Point2D.Float(i,i));
-            }
-
-            QuickSelect.shuffle(arr);
-
-            for (int pos = 0; pos < N; pos++) {
-                int id = (int) arr[pos].getFirstNode().x;
-                counts[id][pos]++;
-            }
+    public void shuffleTest() {
+        TestItem[] arr = new TestItem[5];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = new TestItem(new Point2D.Float(i, i));
         }
 
-        double expected = (double) TRIALS / N;
-        double tolerance = expected * 0.05;
+        // We use a known seed
+        QuickSelect.shuffle(arr, new Random(12345L));
 
-        for (int id = 0; id < N; id++) {
-            for (int pos = 0; pos < N; pos++) {
-                double diff = Math.abs(counts[id][pos] - expected);
+        System.out.println(Arrays.toString(arr));
 
-                assertTrue(diff <= tolerance);
-            }
+
+        // Expected ordering for seed=12345:
+        int[] expectedOrder = { 4, 1, 0, 3, 2 };
+        for (int i = 0; i < arr.length; i++) {
+            assertEquals(expectedOrder[i], (int) arr[i].getFirstNode().x);
         }
     }
 

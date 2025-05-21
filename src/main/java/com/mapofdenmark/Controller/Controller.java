@@ -3,7 +3,7 @@ package com.mapofdenmark.Controller;
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Djikstra.TransportOption;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import com.mapofdenmark.View.Pin;
@@ -13,7 +13,6 @@ import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.Cursor;
-import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
@@ -256,17 +255,14 @@ public class Controller {
     }
 
     private void initializeUIPane() {
-        // Left pane hover to adjust opacity
         mapViewController.getLeftPane().setOnMouseEntered(e -> mapViewController.getLeftPane().setOpacity(0.9));
         mapViewController.getLeftPane().setOnMouseExited(e -> mapViewController.getLeftPane().setOpacity(0.5));
 
-        // Left pane hide button functionality
         mapViewController.getHideLeftPane().selectedProperty().addListener((obs, was, isSelected) -> {
             mapViewController.getLeftPane().setVisible(!isSelected);
             mapViewController.getLeftPane().setManaged(!isSelected);
         });
 
-        // Right pane hide button functionality
         mapViewController.getShowDirectionsPane().setOnAction(e -> {
             boolean nextVisible = !mapViewController.getDirectionsPane().isVisible();
             mapViewController.getDirectionsPane().setVisible(nextVisible);
@@ -274,7 +270,6 @@ public class Controller {
             if (nextVisible) mapViewController.getDirectionsPane().toFront();
         });
 
-        // Skift tekst baseret på om pane’en er synlig
         mapViewController.getShowDirectionsPane().textProperty().bind(
                 javafx.beans.binding.Bindings.when(mapViewController.getDirectionsPane().visibleProperty())
                         .then("Skjul Højre Panel")

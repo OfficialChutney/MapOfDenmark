@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.Graph;
+package com.mapofdenmark.Model.Djikstra;
 
 public enum TransportOption {
     BIKE,

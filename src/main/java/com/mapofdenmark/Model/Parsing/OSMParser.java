@@ -3,9 +3,9 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Model.Elements.*;
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphHandler;
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Djikstra.GraphHandler;
+import com.mapofdenmark.Model.Djikstra.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;

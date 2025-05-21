@@ -1,6 +1,6 @@
-package com.mapofdenmark.Model.Parsing;
+package com.mapofdenmark.Model.Elements;
 
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Djikstra.TransportOption;
 
 import java.io.Serial;
 import java.io.Serializable;

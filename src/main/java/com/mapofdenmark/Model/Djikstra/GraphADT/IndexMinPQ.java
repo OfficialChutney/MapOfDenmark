@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.Graph.GraphADT;
+package com.mapofdenmark.Model.Djikstra.GraphADT;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;

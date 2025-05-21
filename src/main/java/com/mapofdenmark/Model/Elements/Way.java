@@ -1,7 +1,6 @@
 package com.mapofdenmark.Model.Elements;
 
 import com.mapofdenmark.Model.KDTree.KDItem;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
 import com.mapofdenmark.Model.ADT.StringDictionary;
 import javafx.scene.canvas.GraphicsContext;
 
@@ -283,5 +282,9 @@ public class Way implements KDItem, Serializable {
      */
     public List<Node> getNodeListExplicit() {
         return nodes;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 }
