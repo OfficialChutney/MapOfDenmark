@@ -1,8 +1,8 @@
 package Pathfinding;
 
-import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
-import com.mapofdenmark.Model.Djikstra.TransportOption;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.Restriction;

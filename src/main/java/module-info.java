@@ -20,8 +20,8 @@ module com.mapofdenmark {
     opens com.mapofdenmark.View to javafx.fxml;
     exports com.mapofdenmark.Model.Elements;
     opens com.mapofdenmark.Model.Elements to javafx.fxml;
-    exports com.mapofdenmark.Model.Djikstra.GraphADT;
-    opens com.mapofdenmark.Model.Djikstra.GraphADT to javafx.fxml;
+    exports com.mapofdenmark.Model.Dijkstra.GraphADT;
+    opens com.mapofdenmark.Model.Dijkstra.GraphADT to javafx.fxml;
     exports com.mapofdenmark.Model.searchEngine;
     opens com.mapofdenmark.Model.searchEngine to javafx.fxml;
     exports com.mapofdenmark.Controller.UIControllers;

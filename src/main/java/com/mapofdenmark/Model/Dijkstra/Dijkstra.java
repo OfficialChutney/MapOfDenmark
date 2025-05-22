@@ -1,11 +1,11 @@
-package com.mapofdenmark.Model.Djikstra;
+package com.mapofdenmark.Model.Dijkstra;
 
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.*;
 import com.mapofdenmark.Utility.DistanceUtil;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
-import com.mapofdenmark.Model.Djikstra.GraphADT.IndexMinPQ;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.IndexMinPQ;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
 
 import java.awt.geom.Point2D;
 import java.util.*;
@@ -18,7 +18,7 @@ import java.util.List;
  * Source for Bidirectional Search and ALT search is from Mcgeoch, C. (2008). Experimental Algorithms, 7th International Workshop.
  * Aswell as from Delling, D., Sanders, P., Schultes, D., Wagner, D. (2009). Engineering Route Planning Algorithms
  */
-public class Djikstra {
+public class Dijkstra {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
     private volatile Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
     private volatile IndexMinPQ<Double> pq, qp;    // priority queue of vertices
@@ -45,7 +45,7 @@ public class Djikstra {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Djikstra(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
+    public Dijkstra(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
         TRO = transportOption;
         this.G = G;
         roadFrom = G.getRoad(addressFromTo[0], TRO);
@@ -67,7 +67,7 @@ public class Djikstra {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Djikstra(Graph G, int from, int to) {
+    public Dijkstra(Graph G, int from, int to) {
         TRO = TransportOption.CAR;
         this.G = G;
         this.from = from;
@@ -87,7 +87,7 @@ public class Djikstra {
      * @throws IllegalArgumentException if an edge weight is negative
      * @throws IllegalArgumentException unless {@code 0 <= s < V}
      */
-    public Djikstra(Graph G, TransportOption TRO) {
+    public Dijkstra(Graph G, TransportOption TRO) {
         this.TRO = TRO;
         this.G = G;
         maxSpeed = 0;
@@ -135,8 +135,6 @@ public class Djikstra {
             visitedBackQueue = null;
             visitedQueue = null;
         }
-
-
 
 
         if (!G.connected(from, to, TRO, true)) {

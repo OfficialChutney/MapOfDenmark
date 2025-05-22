@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.Djikstra.GraphADT;
+package com.mapofdenmark.Model.Dijkstra.GraphADT;
 
 import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Model.Elements.Bound;

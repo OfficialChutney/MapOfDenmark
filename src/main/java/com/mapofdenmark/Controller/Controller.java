@@ -3,7 +3,7 @@ package com.mapofdenmark.Controller;
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Djikstra.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Controller.UIControllers.MapViewController;
 import com.mapofdenmark.View.Pin;

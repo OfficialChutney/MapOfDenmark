@@ -1,10 +1,10 @@
 package Pathfinding;
 
-import com.mapofdenmark.Model.Djikstra.Djikstra;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
-import com.mapofdenmark.Model.Djikstra.GraphADT.RoadTagInfo;
-import com.mapofdenmark.Model.Djikstra.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.Dijkstra;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.RoadTagInfo;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Place;
@@ -21,12 +21,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
 
-public class DjikstraTest {
+public class DijkstraTest {
 
     int numOfVertices;
     Graph graph;
-    Djikstra pfSimple;
-    Djikstra pfWalk;
+    Dijkstra pfSimple;
+    Dijkstra pfWalk;
 
     @BeforeEach
     public void setup() {
@@ -64,8 +64,8 @@ public class DjikstraTest {
         }
         graph.setTree(roads);
 
-        pfSimple = new Djikstra(graph, TransportOption.CAR);
-        pfWalk   = new Djikstra(graph, TransportOption.WALK);
+        pfSimple = new Dijkstra(graph, TransportOption.CAR);
+        pfWalk   = new Dijkstra(graph, TransportOption.WALK);
     }
 
     @Test
@@ -76,7 +76,7 @@ public class DjikstraTest {
         int[] expectedRoadTo = new int[]{target,14,5,8,source};
         double expectedDistTo = 16.0;
 
-        Djikstra pathfinder = new Djikstra(graph, source, target);
+        Dijkstra pathfinder = new Dijkstra(graph, source, target);
         List<Road> pathTo = pathfinder.pathTo().getRight();
 
         int lastVertex = expectedRoadTo[expectedRoadTo.length-1];
@@ -94,7 +94,7 @@ public class DjikstraTest {
         List<float[]> landMarkToNode = new LinkedList<>();
         List<float[]> nodeToLandark = new LinkedList<>();
         for (int i = 0; i < 10; i++) {
-            Djikstra dj = new Djikstra(graph, TransportOption.CAR);
+            Dijkstra dj = new Dijkstra(graph, TransportOption.CAR);
             int v = (int) (Math.random() * (graph.V() - 1));
             Point2D.Float pointFloat = graph.adj(v).iterator().next().getFirstNode();
             Node node = new Node (pointFloat.x, pointFloat.y);
@@ -113,7 +113,7 @@ public class DjikstraTest {
         int[] expectedRoadTo = new int[]{target,14,5,8,source};
         double expectedDistTo = 16.0;
 
-        Djikstra pathfinder = new Djikstra(graph, source, target);
+        Dijkstra pathfinder = new Dijkstra(graph, source, target);
         List<Road> pathTo = pathfinder.pathTo().getRight();
 
         int lastVertex = expectedRoadTo[expectedRoadTo.length-1];
@@ -166,8 +166,8 @@ public class DjikstraTest {
     @Test
     public void testLandmarkPathing() {
         Place place = new Place(new Node(0, 0), "city", ElementTypes.PLACE_CITY);
-        Djikstra djikstra = new Djikstra(graph, TransportOption.CAR);
-        float[][] dist = djikstra.startLandmarkPathing(place);
+        Dijkstra dijkstra = new Dijkstra(graph, TransportOption.CAR);
+        float[][] dist = dijkstra.startLandmarkPathing(place);
 
         for (float[] array : dist) {
             for (float value : array) {

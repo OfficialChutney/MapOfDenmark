@@ -1,8 +1,8 @@
 package com.mapofdenmark.Model.KDTree;
 
 import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
-import com.mapofdenmark.Model.Djikstra.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Bound;
 

@@ -1,10 +1,10 @@
-package com.mapofdenmark.Model.Djikstra;
+package com.mapofdenmark.Model.Dijkstra;
 
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
-import com.mapofdenmark.Model.Djikstra.GraphADT.RoadTagInfo;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.RoadTagInfo;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
@@ -147,16 +147,16 @@ public class GraphHandler {
         float[][] landmarkToNodeBike = new float[landmarks.size()][];
         float[][] nodeToLandmarkBike = new float[landmarks.size()][];
 
-        Djikstra pathfinder;
+        Dijkstra pathfinder;
         float[][] distMarks;
         for (int i = 0; i < landmarks.size(); i++) {
 
-            pathfinder = new Djikstra(graph, TransportOption.CAR);
+            pathfinder = new Dijkstra(graph, TransportOption.CAR);
             distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
             landmarkToNodeCar[i] = distMarks[0];
             nodeToLandmarkCar[i] = distMarks[1];
 
-            pathfinder = new Djikstra(graph, TransportOption.BIKE);
+            pathfinder = new Dijkstra(graph, TransportOption.BIKE);
             distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
             landmarkToNodeBike[i] = distMarks[0];
             nodeToLandmarkBike[i] = distMarks[1];

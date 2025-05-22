@@ -1,6 +1,6 @@
 package Pathfinding;
 
-import com.mapofdenmark.Model.Djikstra.GraphADT.UnionFind;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.UnionFind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

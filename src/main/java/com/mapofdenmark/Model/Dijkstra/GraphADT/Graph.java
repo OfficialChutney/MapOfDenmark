@@ -1,6 +1,6 @@
-package com.mapofdenmark.Model.Djikstra.GraphADT;
+package com.mapofdenmark.Model.Dijkstra.GraphADT;
 
-import com.mapofdenmark.Model.Djikstra.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Elements.Restriction;

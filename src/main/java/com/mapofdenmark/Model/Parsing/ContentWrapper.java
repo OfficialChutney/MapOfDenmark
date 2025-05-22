@@ -4,7 +4,7 @@ import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Elements.Way;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;

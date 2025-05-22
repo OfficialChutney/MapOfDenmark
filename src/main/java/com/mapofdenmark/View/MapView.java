@@ -5,7 +5,7 @@ import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Djikstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;

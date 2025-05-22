@@ -3,7 +3,7 @@ package com.mapofdenmark.Model.Parsing;
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Djikstra.GraphHandler;
+import com.mapofdenmark.Model.Dijkstra.GraphHandler;
 
 import java.io.*;
 import java.util.ArrayList;
