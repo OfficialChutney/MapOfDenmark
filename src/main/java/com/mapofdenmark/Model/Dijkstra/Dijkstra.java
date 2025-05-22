@@ -430,6 +430,7 @@ public class Dijkstra {
         }
         return euclid;
     }
+    // Worst-case runtime: O(1)
 
     /**
      * Estimates remaining cost using the “ALT” (A*, Landmarks, Triangle‑inequality) heuristic.
@@ -651,7 +652,7 @@ public class Dijkstra {
             }
         }
     }
-
+    // Worst-case runtime: O(1)
 
 
 
@@ -663,6 +664,7 @@ public class Dijkstra {
             throw new IllegalArgumentException("vertex " + v + " is not between 0 and " + (V - 1));
         }
     }
+    // Worst-case runtime: O(1)
 
     /**
      * Return the list of edges visited during forward search (debug only).
@@ -717,6 +719,7 @@ public class Dijkstra {
 
         return true;
     }
+    // Worst-case runtime: O(N)
 
     /**
      * Check if a turn from one road to another is allowed by restrictions.
@@ -758,6 +761,7 @@ public class Dijkstra {
 
         return true;
     }
+    // Worst-case runtime: O(1)
 
     /**
      * Computes the signed turn angle between two road segments.
@@ -794,6 +798,7 @@ public class Dijkstra {
         double angleDeg = Math.toDegrees(angleRad);
         return (angleDeg + 360) % 360;
     }
+    // Worst-case runtime: O(1)
 
     /**
      * Classifies the normalized angle to a turn.
@@ -806,6 +811,7 @@ public class Dijkstra {
         else if (angDeg > 135 && angDeg < 225) return Turn.UTURN;
         else return Turn.STRAIGHT;
     }
+    // Worst-case runtime: O(1)
 
     public double getDistTo() {
         double distance = 0;
@@ -819,5 +825,6 @@ public class Dijkstra {
 
         return distance;
     }
+    // Worst-case runtime: O(1)
 
 }
