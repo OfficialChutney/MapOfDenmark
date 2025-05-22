@@ -59,6 +59,7 @@ public class Dijkstra {
         this.isDebugMode = isDebugMode;
         target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
+        System.out.println("Num of vertices: " + G.V());
         startPathing();
     }
     /**
@@ -204,8 +205,6 @@ public class Dijkstra {
      */
     public float[][] startLandmarkPathing(Place place) {
 
-        long timeStart = System.currentTimeMillis();
-
         float[][] landmark = new float[2][G.V()];
 
         Road nearestRoad = G.getRoad(place, TRO);
@@ -236,7 +235,6 @@ public class Dijkstra {
         }
 
 
-        System.out.println("Time for pathing landmark: " + (System.currentTimeMillis() - timeStart));
 
         return landmark;
 

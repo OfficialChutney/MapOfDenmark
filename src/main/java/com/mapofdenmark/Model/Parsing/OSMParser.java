@@ -57,6 +57,7 @@ public class OSMParser extends OSMContentHandler {
     private boolean multipolygon;
     private boolean addRelation;
     private long timeStart;
+    private long initialTimeStart;
     private final String fileName;
     private LoadingController lc;
     private GraphHandler graphHandler;
@@ -82,13 +83,13 @@ public class OSMParser extends OSMContentHandler {
 
     /**
      * Initialize storage and parsing state at document start.
-     *
      * @throws SAXException if initialization fails
      */
     @Override
     public void startDocument() throws SAXException {
         updateInfoText("Parsing started", true);
         timeStart = System.currentTimeMillis();
+        initialTimeStart = timeStart;
         nodeStorage = new NodeStorage();
         ways = new HashMap<>(6264000, 1);
         relations = new HashMap<>(40800, 1);
@@ -120,7 +121,7 @@ public class OSMParser extends OSMContentHandler {
      */
     @Override
     public void endDocument() throws SAXException {
-        System.out.println("Parsing took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("Parsing took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
         updateInfoText("Parsing ended", true);
 
         clearValues();
@@ -146,7 +147,7 @@ public class OSMParser extends OSMContentHandler {
 
         List<Address> addresses = clean();
 
-        System.out.println("Clean took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("Clean took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
         timeStart = System.currentTimeMillis();
 
@@ -192,7 +193,7 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        System.out.println("KDTree took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("KDTree took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
 
         timeStart = System.currentTimeMillis();
@@ -204,7 +205,7 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        System.out.println("First Purge took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("First Purge took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
         System.gc();
 
@@ -212,7 +213,7 @@ public class OSMParser extends OSMContentHandler {
 
         Graph graph = graphHandler.constructGraph(highways, lc);
 
-        System.out.println("Graph Construction took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("Graph Construction took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
         timeStart = System.currentTimeMillis();
 
         graph.nodesToCoords();
@@ -223,18 +224,19 @@ public class OSMParser extends OSMContentHandler {
             }
         }
 
-        System.out.println("Second purge took: " + (timeStart - System.currentTimeMillis()));
-
+        System.out.println("Second purge took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
         System.gc();
+        timeStart = System.currentTimeMillis();
 
         GraphHandler.processLandmarks(graph, landmarks);
+        System.out.println("Precomputing landmarks took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
         timeStart = System.currentTimeMillis();
 
 
         InvertedIndexWithTST addressMap = new InvertedIndexWithTST(addresses, lc);
-        System.out.println("Creating addresses took: " + (timeStart - System.currentTimeMillis()));
+        System.out.println("Creating addresses took: " + ((System.currentTimeMillis() - timeStart)/1000) + "sec");
 
         enumMap = null;
 
@@ -253,8 +255,8 @@ public class OSMParser extends OSMContentHandler {
             throw new RuntimeException("Unable to make object file", e);
         }
 
-        updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - timeStart) / 1000 + " sec", true);
-
+        updateInfoText("Map Constructed. Time for construction: " + (System.currentTimeMillis() - initialTimeStart) / 1000 + " sec", true);
+        System.out.println("Time for construction: " + (System.currentTimeMillis() - initialTimeStart) / 1000 + " sec");
         Platform.runLater(() -> {
             reader.parsingDone(contentWrapper);
         });
@@ -275,7 +277,7 @@ public class OSMParser extends OSMContentHandler {
         coastlines = null;
         ways.clear();
         ways = null;
-//        System.gc();
+        System.gc();
         return addresses;
     }
 

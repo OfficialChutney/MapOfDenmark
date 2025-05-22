@@ -179,6 +179,7 @@ public class MapView {
 
     /**
      * Normalizes and sets the window title based on the map file name.
+     *
      * @param name raw map name (e.g., 'denmark.osm')
      */
     public void setupName(String name) {
@@ -196,7 +197,6 @@ public class MapView {
         initializeZoomLevel(mapBound);
         setUpApplication(name);
         mapDiagonal = getMapDiagonal();
-        System.out.println("Map Diagonal: " + mapDiagonal);
         stage.show();
         startFpsTimer();
     }
@@ -230,7 +230,6 @@ public class MapView {
         gc.setTransform(trans);
         gc.setLineWidth(1 / Math.sqrt(trans.determinant()));
         int currentZoom = getZoomLevel(getCurrentZoom(totalZoomFactor));
-        System.out.println(currentZoom);
 
         for (ElementTypes elementType : ElementTypes.values()) {
 
@@ -316,7 +315,7 @@ public class MapView {
         ui.drawZoomIndicator(getCurrentZoom(totalZoomFactor));
 
         drawFps();
-        if(debugPadding) drawViewBound();
+        if (debugPadding) drawViewBound();
     }
 
     private Color chooseColorEffect(Color color) {
@@ -335,7 +334,7 @@ public class MapView {
      * @param dy vertical shift in pixels
      */
     public void pan(double dx, double dy) {
-        if(djikstraDrawing) return;
+        if (djikstraDrawing) return;
         trans.prependTranslation(dx, dy);
     }
 
@@ -347,7 +346,7 @@ public class MapView {
      * @param mouseY     pivot y-coordinate on the canvas
      */
     public void zoom(double zoomFactor, double mouseX, double mouseY) {
-        if(djikstraDrawing) return;
+        if (djikstraDrawing) return;
         try {
             double tempTotal = totalZoomFactor * zoomFactor;
             int level = getZoomLevel(getCurrentZoom(tempTotal));
@@ -451,7 +450,7 @@ public class MapView {
         showFPS = value;
     }
 
-    private void drawViewBound(){
+    private void drawViewBound() {
         if (!debugPadding) return;
 
         double screenWidth = mapCanvas.getWidth();
@@ -461,7 +460,7 @@ public class MapView {
 
         gc.save();
         gc.setTransform(new Affine());
-        gc.setStroke(Color.web("#e03641",0.5));
+        gc.setStroke(Color.web("#e03641", 0.5));
         gc.setLineWidth(2.0);
         gc.setLineDashes(5);
         gc.strokeRect(padding, padding, innerWidth, innerHeight);
@@ -618,7 +617,7 @@ public class MapView {
             fpsLabel.setMouseTransparent(true);
             fpsLabel.setTextFill(Color.BLACK);
             fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-            fpsLabel.translateXProperty().set((mapCanvas.getWidth())/2);
+            fpsLabel.translateXProperty().set((mapCanvas.getWidth()) / 2);
             fpsLabel.translateYProperty().set(0);
         }
 
@@ -847,7 +846,7 @@ public class MapView {
         tl.currentTimeProperty().addListener((obs, oldT, nowT) -> {
             double frac = nowT.toMillis() / duration.toMillis();
             totalZoomFactor = (startZoom + frac * (endZoom - startZoom));
-            if(onFinished != null) {
+            if (onFinished != null) {
                 view.requestRedraw(true);
             } else {
                 requestRedraw();
@@ -858,12 +857,12 @@ public class MapView {
         tl.setOnFinished(evt -> {
             trans.setToTransform(endAffine);
             totalZoomFactor = endZoom;
-            if(onFinished != null) {
+            if (onFinished != null) {
                 view.requestRedraw(true);
             } else {
                 requestRedraw();
             }
-            if(onFinished != null) {
+            if (onFinished != null) {
                 onFinished.run();
             }
         });
@@ -891,7 +890,7 @@ public class MapView {
      * @param visited      list of forward-search edge lists, one per phase
      * @param visitedBack  list of backward-search edge lists, one per phase
      * @param bound        the region to frame during playback
-     * @param routePinList    pins to overlay while animating
+     * @param routePinList pins to overlay while animating
      */
     public void performDijkstraDebug(List<List<Road>> visited, List<List<Road>> visitedBack, Bound bound, List<Pin> routePinList) {
         zoomToBoundAnimated(bound, new Duration(500), () -> {
@@ -899,73 +898,66 @@ public class MapView {
             djikstraDrawing = true;
             stage.setResizable(false);
             AtomicInteger frontIdx = new AtomicInteger(0);
-        AtomicInteger backIdx = new AtomicInteger(0);
+            AtomicInteger backIdx = new AtomicInteger(0);
 
-        AtomicInteger listIdx = new AtomicInteger(0);
-
-            System.out.println("Size of first: " + visited.get(0).size());
-            System.out.println("Size of back: " + visitedBack.get(0).size());
-
-
+            AtomicInteger listIdx = new AtomicInteger(0);
 
             gc.setLineWidth(getElementLineWidth(ElementTypes.HIGHWAY_MOTORWAY, getCurrentBound()));
-        gc.setFill(Color.RED);
-        gc.setStroke(Color.RED);
-        final boolean[] drawVisit = {true};
+            gc.setFill(Color.RED);
+            gc.setStroke(Color.RED);
+            final boolean[] drawVisit = {true};
 
-        Timeline timeline = new Timeline();
-        timeline.setCycleCount(Timeline.INDEFINITE);
+            Timeline timeline = new Timeline();
+            timeline.setCycleCount(Timeline.INDEFINITE);
 
-        KeyFrame frame = new KeyFrame(new Duration(1), (ActionEvent evt) -> {
+            KeyFrame frame = new KeyFrame(new Duration(1), (ActionEvent evt) -> {
 
-            int backListSize = visitedBack.get(listIdx.get()).size() - 1;
-            int frontListSize = visited.get(listIdx.get()).size() - 1;
+                int backListSize = visitedBack.get(listIdx.get()).size() - 1;
+                int frontListSize = visited.get(listIdx.get()).size() - 1;
 
-            if (frontIdx.get() != frontListSize || backIdx.get() != backListSize) {
+                if (frontIdx.get() != frontListSize || backIdx.get() != backListSize) {
 
-                if(frontIdx.get() != frontListSize && drawVisit[0]) {
+                    if (frontIdx.get() != frontListSize && drawVisit[0]) {
 
-                    visited.get(listIdx.get()).get(frontIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
-                    frontIdx.getAndIncrement();
+                        visited.get(listIdx.get()).get(frontIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
+                        frontIdx.getAndIncrement();
 
-                    if(backIdx.get() != backListSize) {
-                        drawVisit[0] = false;
+                        if (backIdx.get() != backListSize) {
+                            drawVisit[0] = false;
+                        }
+
+                    } else if (backIdx.get() != backListSize && !drawVisit[0]) {
+
+
+                        visitedBack.get(listIdx.get()).get(backIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
+                        backIdx.getAndIncrement();
+
+                        if (frontIdx.get() != frontListSize) {
+                            drawVisit[0] = true;
+                        }
+
                     }
 
-                } else if(backIdx.get() != backListSize && !drawVisit[0]) {
 
-
-                    visitedBack.get(listIdx.get()).get(backIdx.get()).draw(gc, mapBound, ElementTypes.ROUTE);
-                    backIdx.getAndIncrement();
-
-                    if(frontIdx.get() != frontListSize) {
-                        drawVisit[0] = true;
-                    }
-
-                }
-
-
-
-            } else {
-
-                if(listIdx.get() != visited.size() - 1) {
-                    frontIdx.set(0);
-                    backIdx.set(0);
-                    listIdx.getAndIncrement();
                 } else {
-                    System.out.println("Stopped");
-                    djikstraDrawing = false;
-                    stage.setResizable(true);
-                    requestRedraw();
-                    timeline.stop();
+
+                    if (listIdx.get() != visited.size() - 1) {
+                        frontIdx.set(0);
+                        backIdx.set(0);
+                        listIdx.getAndIncrement();
+                    } else {
+                        djikstraDrawing = false;
+                        stage.setResizable(true);
+                        requestRedraw();
+                        timeline.stop();
+                    }
+
                 }
+            });
 
-            }
-        });
+            timeline.getKeyFrames().add(frame);
 
-        timeline.getKeyFrames().add(frame);
-
-        timeline.play();
+            timeline.play();
         });
     }
 
