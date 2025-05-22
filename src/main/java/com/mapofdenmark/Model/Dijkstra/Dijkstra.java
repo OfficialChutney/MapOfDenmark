@@ -424,7 +424,6 @@ public class Dijkstra {
         return euclid;
     }
 
-
     /**
      * Estimates remaining cost using the “ALT” (A*, Landmarks, Triangle‑inequality) heuristic.
      * <p>

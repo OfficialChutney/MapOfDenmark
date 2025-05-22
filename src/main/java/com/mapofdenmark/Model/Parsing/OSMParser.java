@@ -99,7 +99,7 @@ public class OSMParser extends OSMContentHandler {
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
         landmarks = new ArrayList<>();
-        landmarkIDs = Set.of(13707878L, 2208554046L);
+        landmarkIDs = Set.of(2208554046L, 1688992103L, 26559274L, 26559170L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
         privateRoad = false;
         clearValues();
 
@@ -840,6 +840,7 @@ public class OSMParser extends OSMContentHandler {
                         long via = currentNodes.getFirst().getID();
 
                         if (except != null) {
+
 
                             Set<TransportOption> excemption = new HashSet<>();
                             for (String s : except) {

@@ -164,7 +164,6 @@ public class GraphHandler {
 
         graph.setLandMarks(landmarkToNodeCar, nodeToLandmarkCar, landmarkToNodeBike, nodeToLandmarkBike, landmarks.size());
 
-
     }
 
     /**
