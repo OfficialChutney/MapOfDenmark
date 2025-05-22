@@ -1,6 +1,8 @@
 package com.mapofdenmark.Model.KDTree;
 
 
+import com.mapofdenmark.Model.Elements.Address;
+
 import java.util.Random;
 
 public class QuickSelect {
@@ -80,12 +82,14 @@ public class QuickSelect {
 
         if (a instanceof KDItem aItem && b instanceof KDItem bItem) {
 
-
             if (depth % 2 == 0) {
                 return aItem.getFirstNode().x < bItem.getFirstNode().x;
             } else {
                 return aItem.getFirstNode().y < bItem.getFirstNode().y;
             }
+        } else if(a instanceof Address aAddress && b instanceof Address bAddress) {
+
+            return aAddress.compareTo(bAddress) < 0;
         } else {
             return false;
         }

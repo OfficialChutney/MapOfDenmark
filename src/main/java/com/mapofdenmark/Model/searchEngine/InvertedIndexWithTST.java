@@ -3,6 +3,7 @@ package com.mapofdenmark.Model.searchEngine;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
+import com.mapofdenmark.Model.KDTree.QuickSelect;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import java.io.Serial;
@@ -157,10 +158,19 @@ public class InvertedIndexWithTST implements Serializable {
         }
 
         List<Address> resultList = new ArrayList<>(resultSet != null ? resultSet : Collections.emptySet());
-        resultList.sort(Comparator.naturalOrder());
-        if (maxSuggestions > 0 && resultList.size() > maxSuggestions) {
-            resultList = resultList.subList(0, maxSuggestions);
+        Address[] resultListArray = resultList.toArray(new Address[0]);
+
+        QuickSelect.sort(resultListArray, 4, 0);
+        resultList.clear();
+        if (maxSuggestions > 0 && resultListArray.length > maxSuggestions) {
+            resultList.addAll(Arrays.asList(resultListArray).subList(0, maxSuggestions));
+        } else if(maxSuggestions > 0) {
+            resultList.addAll(Arrays.asList(resultListArray));
         }
+
+        resultList.sort(Comparator.naturalOrder());
+
+
         return resultList;
     }
 
