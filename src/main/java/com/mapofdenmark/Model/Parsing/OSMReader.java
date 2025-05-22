@@ -3,10 +3,13 @@ package com.mapofdenmark.Model.Parsing;
 import com.mapofdenmark.Controller.Controller;
 import com.mapofdenmark.Model.Model;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -53,11 +56,19 @@ public class OSMReader extends Thread {
      */
     private void loadOSM(ProgressInputStream progressStream, String filename) {
         try {
-            XMLReader reader = XMLReaderFactory.createXMLReader();
+            SAXParserFactory readerFactory = SAXParserFactory.newInstance();
+            readerFactory.setNamespaceAware(false);
+            readerFactory.setValidating(false);
+            XMLReader reader = readerFactory.newSAXParser().getXMLReader();
+
+            reader.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+            reader.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+            reader.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            reader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
             reader.setContentHandler(new OSMParser(this, filename, lc));
             reader.parse(progressStream.getSource());
 
-        } catch (FileNotFoundException e) {
+        } catch (FileNotFoundException | ParserConfigurationException e) {
             System.out.println("File not found!");
         } catch (SAXException e) {
             e.printStackTrace();

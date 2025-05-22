@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.Parsing;
+package com.mapofdenmark.Model.Elements;
 
 import javafx.scene.paint.Color;
 
