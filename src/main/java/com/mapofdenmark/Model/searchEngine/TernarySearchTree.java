@@ -27,6 +27,7 @@ public class TernarySearchTree implements Serializable {
         if (word.length == 0) return;
         root = insert(root, word, 0);
     }
+    // Worst-Case Runtime: O(W) Linear
 
     private BaseTSTNode insert(BaseTSTNode node, byte[] word, int index) {
         byte ch = word[index];
@@ -51,6 +52,7 @@ public class TernarySearchTree implements Serializable {
         }
         return node;
     }
+    // Worst-Case Runtime: O(W) Linear
 
     private BaseTSTNode replaceWithTerminal(BaseTSTNode node, byte[] token) {
         TerminalTSTNode terminalNode = new TerminalTSTNode(node.data, token);
@@ -59,6 +61,7 @@ public class TernarySearchTree implements Serializable {
         terminalNode.right = node.right;
         return terminalNode;
     }
+    // Worst-Case Runtime: O(1) Constant
 
     /**
      * Retrieves the exact token matching the given String, or null if not found.
@@ -73,6 +76,7 @@ public class TernarySearchTree implements Serializable {
         }
         return null;
     }
+    // Worst-Case Runtime: O(W) Constant
 
     private BaseTSTNode searchNode(BaseTSTNode node, String word, int index) {
         if (node == null) return null;
@@ -88,6 +92,7 @@ public class TernarySearchTree implements Serializable {
             return searchNode(node.equal, word, index + 1);
         }
     }
+    // Worst-Case Runtime: O(W) Linear
 
     /**
      * Returns up to {@code limit} tokens that start with the given prefix.
@@ -115,6 +120,9 @@ public class TernarySearchTree implements Serializable {
         collect(prefixNode.equal, new ByteArrayList(), suggestions, limit);
         return suggestions;
     }
+    // Worst-Case Runtime: average suffix.L * limit + prefix.L => O(suffix.L * Limit)
+    // both orders of growth are Linear,
+    // limit is always a fixed number in our case so the runtime is Linear.
 
     private BaseTSTNode getPrefixNode(BaseTSTNode node, byte[] prefix, int index) {
         if (node == null) return null;
@@ -130,6 +138,7 @@ public class TernarySearchTree implements Serializable {
             return getPrefixNode(node.equal, prefix, index + 1);
         }
     }
+    // Worst-Case Runtime: O(suffix.L) Linear
 
     private void collect(BaseTSTNode node, ByteList prefix, List<byte[]> suggestions, int limit) {
         if (node == null || suggestions.size() >= limit) return;
@@ -146,4 +155,9 @@ public class TernarySearchTree implements Serializable {
         prefix.removeLast();
         collect(node.right, prefix, suggestions, limit);
     }
+    // Worst-Case Runtime: O(Limit * suffix.L)
+
+    // Worst-Case Memory Complexity: O(U * T)
+    // U = number of unique tokens.
+    // T = average length of a token.
 }
