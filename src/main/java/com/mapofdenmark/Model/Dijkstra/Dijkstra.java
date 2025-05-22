@@ -61,6 +61,8 @@ public class Dijkstra {
         source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
         startPathing();
     }
+    //Worst-Case runtime: O(V + E log V)
+
     /**
      * Computes a shortest-paths tree from the source vertex {@code from} to a target vertex {@code to}.
      * vertex in the edge-weighted digraph {@code G}. This constructor ensures the use of ALT Search and Bidirectional Djikstra.
@@ -190,6 +192,7 @@ public class Dijkstra {
 
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
     }
+    // Worst-case runtime: O(E log V)
 
     /**
      * Compute and return distances from a landmark to all nodes.
@@ -277,6 +280,7 @@ public class Dijkstra {
         }
 
     }
+    // Worst-case runtime: O(E log V)
 
     /**
      * Performs reverse search.
@@ -311,6 +315,7 @@ public class Dijkstra {
 
         }
     }
+    // Worst-case runtime: O(E log V)
 
     /**
      * Relaxes an edge from the forwards adjacency list.
@@ -358,6 +363,7 @@ public class Dijkstra {
 
         }
     }
+    // Worst-case runtime: O(E log V)
 
     /**
      * Relaxes an edge from the backwards adjacency list.
@@ -404,6 +410,7 @@ public class Dijkstra {
             }
         }
     }
+    // Worst-case runtime: O(E log V)
 
     /**
      * Creates a heuristic for the edge. It checks wether the best maximal bound is A* og ALT.
@@ -454,6 +461,8 @@ public class Dijkstra {
         }
         return h;
     }
+    // Worst-case runtime: O(L)
+    // L is the number of landmarks
 
     /**
      * Computes the straight‑line (Euclidean or Haversine) estimate between two points.
@@ -475,6 +484,7 @@ public class Dijkstra {
             return distance;
         }
     }
+    // Worst-case runtime: O(1)
 
     /**
      * Distance of best path from the start to vertex v.
@@ -613,6 +623,9 @@ public class Dijkstra {
 
         return new Pair<>(pathBound, path);
     }
+    // Worst-case runtime: O(P)
+    // P = path length
+
     /**
      * Check if a road can be used under current mode and landmark flag.
      *

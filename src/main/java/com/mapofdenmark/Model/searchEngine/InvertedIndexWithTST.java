@@ -178,7 +178,8 @@ public class InvertedIndexWithTST implements Serializable {
 
         return resultList;
     }
-    /*  Worst-Case Runtime: O(Q * L + Q * A + R) => O(Q * A)
+    /*
+        Worst-Case Runtime: O(Q * L + Q * A + R) => O(Q * A)
 
         Worst-Case Memory Complexity: O(U * (T + A))
 
