@@ -168,9 +168,7 @@ public class InvertedIndexWithTST implements Serializable {
         }
         return resultList;
     }
-    /*  Worst-Case Runtime: O(Q * L + Q * A + R log R)
-            in certain cases R log R is bigger than the other orders,
-            but the bigger Q is the smaller R and A is, therefore we cannot justify eliminating any of the terms.
+    /*  Worst-Case Runtime: O(Q * L + Q * A + R) => O(Q * A)
 
         Worst-Case Memory Complexity: O(U * (T + A))
 
@@ -178,6 +176,5 @@ public class InvertedIndexWithTST implements Serializable {
         Q = Number of tokens in the query.
         L = Average prefix length.
         A = Average size of address sets.
-        R = Size of the result set before sorting.
     */
 }
