@@ -30,6 +30,7 @@ public class InvertedIndexWithTST implements Serializable {
      * Ternary Search Tree storing all tokens for fast prefix-based autocomplete.
      */
     private TernarySearchTree tst;
+
     /**
      * Constructs an inverted index and builds it over the given list of addresses.
      *
@@ -50,6 +51,7 @@ public class InvertedIndexWithTST implements Serializable {
         }
 
     }
+    // Worst-Case Runtime: O(N * T * L) N =number of addresses, T =  average number of tokens per address, L = average length of a token.
 
     /**
      * Adds a single Address into the inverted index and TST by tokenizing its fields.
@@ -63,6 +65,7 @@ public class InvertedIndexWithTST implements Serializable {
             tst.insert(token);
         }
     }
+    // Worst-Case Runtime: O(T * L) T =  average number of tokens per address, L = average length of a token.
 
     /**
      * Splits city, street, house number, and postal code fields of an Address into tokens.
@@ -87,6 +90,7 @@ public class InvertedIndexWithTST implements Serializable {
 
         return tokens;
     }
+    // Worst-Case Runtime: O(T) linear
 
     /**
      * Searches for addresses matching all tokens in the query (intersection semantics).
@@ -116,6 +120,7 @@ public class InvertedIndexWithTST implements Serializable {
         }
         return result != null ? result : Collections.emptySet();
     }
+    // Worst-Case Runtime: O(Q * A) Q = number of tokens in the query, A = average size of the address sets in tokenMap.
 
     /**
      * Performs an autocomplete search: for each token prefix in the query, finds all
@@ -163,5 +168,16 @@ public class InvertedIndexWithTST implements Serializable {
         }
         return resultList;
     }
+    /*  Worst-Case Runtime: O(Q * L + Q * A + R log R)
+            in certain cases R log R is bigger than the other orders,
+            but the bigger Q is the smaller R and A is, therefore we cannot justify eliminating any of the terms.
 
+        Worst-Case Memory Complexity: O(U * (T + A))
+
+        U = Number of unique tokens
+        Q = Number of tokens in the query.
+        L = Average prefix length.
+        A = Average size of address sets.
+        R = Size of the result set before sorting.
+    */
 }
