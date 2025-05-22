@@ -1,11 +1,11 @@
 package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Controller.Controller;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Graph.GraphHandler;
+import com.mapofdenmark.Model.Dijkstra.GraphHandler;
 
 import java.io.*;
-import java.lang.annotation.ElementType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;

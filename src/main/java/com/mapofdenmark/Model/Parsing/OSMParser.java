@@ -3,9 +3,9 @@ package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Model.ADT.StringDictionary;
 import com.mapofdenmark.Model.Elements.*;
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphHandler;
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphHandler;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
@@ -99,7 +99,7 @@ public class OSMParser extends OSMContentHandler {
         graphHandler = new GraphHandler();
         highways = new LinkedList<>();
         landmarks = new ArrayList<>();
-        landmarkIDs = Set.of(2208554046L, 1688992103L, 26559274L, 26559170L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
+        landmarkIDs = Set.of(13707878L, 2208554046L);
         privateRoad = false;
         clearValues();
 

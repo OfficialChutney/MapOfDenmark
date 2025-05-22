@@ -38,7 +38,7 @@ public class LauncherController {
 
     @FXML
     void ExitProgram(ActionEvent event) {
-
+        System.exit(0);
     }
 
     @FXML
@@ -72,6 +72,12 @@ public class LauncherController {
     @FXML
     void initializeList() {
         File dataFolder = new File("./data");
+
+        if(!dataFolder.exists()) {
+            if(!dataFolder.mkdir()) throw new RuntimeException("Data directory unable to be created");
+        }
+
+
         File[] files = dataFolder.listFiles();
 
         for (File file : files) {

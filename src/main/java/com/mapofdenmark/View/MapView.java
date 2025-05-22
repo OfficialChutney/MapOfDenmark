@@ -5,9 +5,9 @@ import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Utility.DistanceUtil;
 import com.mapofdenmark.Model.Elements.Address;
 import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
 import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Place;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.MapViewController;
@@ -618,8 +618,8 @@ public class MapView {
             fpsLabel.setMouseTransparent(true);
             fpsLabel.setTextFill(Color.BLACK);
             fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-            fpsLabel.setLayoutX(10);
-            fpsLabel.setLayoutY(10);
+            fpsLabel.translateXProperty().set((mapCanvas.getWidth())/2);
+            fpsLabel.translateYProperty().set(0);
         }
 
         fpsLabel.setText("FPS: " + realFps);

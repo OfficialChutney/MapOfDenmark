@@ -1,28 +1,24 @@
-package com.mapofdenmark.Model.Graph;
+package com.mapofdenmark.Model.Dijkstra;
 
 import com.mapofdenmark.Model.ADT.Pair;
-import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Parsing.Restriction;
-import com.mapofdenmark.Model.Parsing.Turn;
+import com.mapofdenmark.Model.Elements.*;
 import com.mapofdenmark.Utility.DistanceUtil;
-import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphADT.IndexMinPQ;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.IndexMinPQ;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
 
 import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.List;
 
 /**
- * Finds shortest routes on a road network using A* (and landmarks if available).
- * <p>
- * You can search from one address to another or precompute distances
- * from a landmark to speed up many queries.
- * </p>
+ * This is our pathfinder class, which computes the shortest path from a source to a target address.
+ * It builds on the Djikstra algorithm from Algortihms Fourth Edition by Robert Sedgewick and Kevin Wayne.
+ * It is optimized using Bidirectional Search aswell as A*, Landmarks, Triangle inequality (known as ALT-search).
+ * Source for Bidirectional Search and ALT search is from Mcgeoch, C. (2008). Experimental Algorithms, 7th International Workshop.
+ * Aswell as from Delling, D., Sanders, P., Schultes, D., Wagner, D. (2009). Engineering Route Planning Algorithms
  */
-public class Pathfinder {
+public class Dijkstra {
     private double[] distTo, distFrom;          // distTo[v] = distance  of shortest s->v path
     private volatile Road[] roadsTo, roadsFrom;    // edgeTo[v] = last edge on shortest s->v path
     private volatile IndexMinPQ<Double> pq, qp;    // priority queue of vertices
@@ -53,7 +49,53 @@ public class Pathfinder {
      * @param isDebugMode      if true, record all visited edges
      * @throws IllegalArgumentException if no path exists or weights are invalid
      */
-    public Pathfinder(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
+    public Dijkstra(Graph G, Address[] addressFromTo, TransportOption transportOption, boolean isDebugMode) {
+        TRO = transportOption;
+        this.G = G;
+        roadFrom = G.getRoad(addressFromTo[0], TRO);
+        roadTo = G.getRoad(addressFromTo[1], TRO);
+        from = roadFrom.from();
+        to = roadTo.to();
+        this.isDebugMode = isDebugMode;
+        target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
+        source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
+        startPathing();
+    }
+    /**
+     * Computes a shortest-paths tree from the source vertex {@code from} to a target vertex {@code to}.
+     * vertex in the edge-weighted digraph {@code G}. This constructor ensures the use of ALT Search and Bidirectional Djikstra.
+     * This constructor is only used for UnitTests.
+     * @param G             the edge-weighted digraph
+     * @param from the source vertex.
+     * @param to the target vertex.
+     * @throws IllegalArgumentException if an edge weight is negative
+     * @throws IllegalArgumentException unless {@code 0 <= s < V}
+     */
+    public Dijkstra(Graph G, int from, int to) {
+        TRO = TransportOption.CAR;
+        this.G = G;
+        this.from = from;
+        this.to = to;
+        isDebugMode = false;
+        source = G.adj(from).iterator().next().getFirstNode();
+        target = G.adj(to).iterator().next().getLastNode();
+        startPathing();
+
+    }
+
+    /**
+     * Prepare for landmark-based distance queries.
+     * <p>
+     * Initializes internal tables for later calls to startLandmarkPathing().
+     * Doesn't run any search yet.
+     * </p>
+     *
+     * @param G   the road graph
+     * @param TRO travel mode for landmark routing
+     */
+    public Dijkstra(Graph G, TransportOption TRO) {
+        this.TRO = TRO;
+        this.G = G;
         maxSpeed = 0;
         for (Road r : G.edges()) {
             if (r.weight() < 0) {
@@ -63,19 +105,32 @@ public class Pathfinder {
             maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
         }
 
-        System.out.println("Num of intersections: " + G.V());
 
-        this.G = G;
+        distTo = new double[G.V()];
+        distFrom = new double[G.V()];
+        roadsTo = new Road[G.V()];
+        roadsFrom = new Road[G.V()];
+        pq = new IndexMinPQ<>(G.V());
+        qp = new IndexMinPQ<>(G.V());
+        for (int v = 0; v < G.V(); v++) {
+            distTo[v] = Double.POSITIVE_INFINITY;
+            distFrom[v] = Double.POSITIVE_INFINITY;
+        }
+    }
 
-        TRO = transportOption;
+    /** Starts the Djikstra Algorthm **/
+    private void startPathing() {
+        maxSpeed = 0;
+        for (Road r : G.edges()) {
+            if (r.weight() < 0) {
+                System.out.println("Negative weight");
+                throw new IllegalArgumentException("edge " + r + " has negative weight");
+            }
+            maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
+        }
 
         visited = new boolean[G.V()];
         visitedBack = new boolean[G.V()];
-
-        this.isDebugMode = isDebugMode;
-
-        roadFrom = G.getRoad(addressFromTo[0], TRO);
-        roadTo = G.getRoad(addressFromTo[1], TRO);
 
         if (isDebugMode) {
             visitedBackQueue = new LinkedList<>();
@@ -87,13 +142,8 @@ public class Pathfinder {
             visitedQueue = null;
         }
 
-        target = new Point2D.Float(roadTo.coords()[roadTo.coords().length - 2], roadTo.coords()[roadTo.coords().length - 1]);
-        source = new Point2D.Float(roadFrom.coords()[0], roadFrom.coords()[1]);
 
-        from = roadFrom.from();
-        to = roadTo.to();
-
-        if (!G.connectedNonPrivate(from, to, transportOption)) {
+        if (!G.connected(from, to, TRO, true)) {
             System.out.println("Not connected in UF");
             throw new IllegalArgumentException("No path found");
         }
@@ -115,7 +165,6 @@ public class Pathfinder {
 
         long time1 = System.currentTimeMillis();
 
-        // relax vertices in order of distance from from
         pq = new IndexMinPQ<>(G.V());
         qp = new IndexMinPQ<>(G.V());
 
@@ -140,43 +189,6 @@ public class Pathfinder {
         }
 
         System.out.println("Pathfinder time: " + (System.currentTimeMillis() - time1) + " ms");
-
-        assert check(G, from);
-    }
-
-    /**
-     * Prepare for landmark-based distance queries.
-     * <p>
-     * Initializes internal tables for later calls to startLandmarkPathing().
-     * Doesn't run any search yet.
-     * </p>
-     *
-     * @param G   the road graph
-     * @param TRO travel mode for landmark routing
-     */
-    public Pathfinder(Graph G, TransportOption TRO) {
-        this.TRO = TRO;
-        this.G = G;
-        maxSpeed = 0;
-        for (Road r : G.edges()) {
-            if (r.weight() < 0) {
-                System.out.println("Negative weight");
-                throw new IllegalArgumentException("edge " + r + " has negative weight");
-            }
-            maxSpeed = Math.max(maxSpeed, r.getMaxSpeed());
-        }
-
-        distTo = new double[G.V()];
-        distFrom = new double[G.V()];
-        roadsTo = new Road[G.V()];
-        roadsFrom = new Road[G.V()];
-        pq = new IndexMinPQ<>(G.V());
-        qp = new IndexMinPQ<>(G.V());
-        for (int v = 0; v < G.V(); v++) {
-            distTo[v] = Double.POSITIVE_INFINITY;
-            distFrom[v] = Double.POSITIVE_INFINITY;
-        }
-
     }
 
     /**
@@ -229,7 +241,12 @@ public class Pathfinder {
         return landmark;
 
     }
-
+    /**
+     * Performs forward search.
+     * @param G the graph.
+     * @param pq the indexMinPQ
+     * @param pathLandmark if we are pathing for landmarks.
+     */
     private void performForwardSearch(Graph G, IndexMinPQ<Double> pq, boolean pathLandmark) {
 
         int v = pq.delMin();
@@ -261,7 +278,12 @@ public class Pathfinder {
 
     }
 
-
+    /**
+     * Performs reverse search.
+     * @param G the graph.
+     * @param qp the indexMinPQ
+     * @param pathLandmark if we are pathing for landmarks.
+     */
     private void performReverseSearch(Graph G, IndexMinPQ<Double> qp, boolean pathLandmark) {
         int u = qp.delMin();
 
@@ -290,7 +312,11 @@ public class Pathfinder {
         }
     }
 
-    // relax edge e and update pq if changed
+    /**
+     * Relaxes an edge from the forwards adjacency list.
+     * @param r edge
+     * @param pathLandmark if we are pathing to landmark. If we are, edge weights should not use A* or ALT.
+     */
     private void relax(Road r, boolean pathLandmark) {
         int v = r.from(), w = r.to();
         Road prev = roadsTo[v];
@@ -333,6 +359,11 @@ public class Pathfinder {
         }
     }
 
+    /**
+     * Relaxes an edge from the backwards adjacency list.
+     * @param r edge
+     * @param pathLandmark if we are pathing to landmark. If we are, edge weights should not use A* or ALT.
+     */
     private void relaxBack(Road r, boolean pathLandmark) {
         int v = r.to(), w = r.from();
         Road prev = roadsFrom[v];
@@ -374,6 +405,16 @@ public class Pathfinder {
         }
     }
 
+    /**
+     * Creates a heuristic for the edge. It checks wether the best maximal bound is A* og ALT.
+     * Is necessary to check for both, especially if OSM files loaded are so small no landmarks are available (Bornholm).
+     * @param t target
+     * @param v vertex
+     * @param x x coordinate
+     * @param y y coordinate
+     * @param target target as Point2D.Float point
+     * @return the heuristic distance.
+     */
     private double heuristics(int t, int v, float x, float y, Point2D.Float target) {
         double euclid = AStarheuristics(new Point2D.Float(x,y), target);
         if (G.isAnyLandmarks()) {
@@ -448,11 +489,12 @@ public class Pathfinder {
     }
 
     /**
-     * Check if there is a forward path from the source to v.
+     * Returns true if there is a path from the source vertex {@code s} to vertex {@code v}.
      *
-     * @param v target vertex index
-     * @return true if reachable in forward search
-     * @throws IllegalArgumentException unless 0 ≤ v < number of vertices
+     * @param v the destination vertex
+     * @return {@code true} if there is a path from the source vertex
+     * {@code s} to vertex {@code v}; {@code false} otherwise
+     * @throws IllegalArgumentException unless {@code 0 <= v < V}
      */
     public boolean hasPathToForward(int v) {
         validateVertex(v);
@@ -471,7 +513,6 @@ public class Pathfinder {
         return distFrom[u] < Double.POSITIVE_INFINITY || roadsFrom[u] != null;
     }
 
-
     /**
      * Reconstruct the best path found by the bidirectional search.
      * <p>
@@ -487,6 +528,7 @@ public class Pathfinder {
             System.out.println("No path in pathTo");
             throw new IllegalArgumentException("No path found");
         }
+
         Bound pathBound = new Bound();
         List<Road> path = new LinkedList<>();
         Stack<Road> reversePath = new Stack<>();
@@ -571,7 +613,6 @@ public class Pathfinder {
 
         return new Pair<>(pathBound, path);
     }
-
     /**
      * Check if a road can be used under current mode and landmark flag.
      *
@@ -582,9 +623,8 @@ public class Pathfinder {
     public boolean isLegalRoad(Road r, boolean isLandmark) {
 
         if (!isLandmark) {
-            if (G.connectedPrivate(roadFrom.from(), roadTo.to(), TRO) && r.isPrivateRoad()) return false;
+            if (G.connected(from, to, TRO, false) && r.isPrivateRoad()) return false;
         }
-
 
         switch (TRO) {
             case BIKE -> {
@@ -599,56 +639,8 @@ public class Pathfinder {
         }
     }
 
-    // check optimality conditions:
-    // (i) for all edges e:            distTo[e.to()] <= distTo[e.from()] + e.weight()
-    // (ii) for all edge e on the SPT: distTo[e.to()] == distTo[e.from()] + e.weight()
-    private boolean check(Graph G, int s) {
 
-        // check that edge weights are non-negative
-        for (Road r : G.edges()) {
 
-            if (r.weight() < 0) {
-                return false;
-            }
-        }
-
-        // check that distTo[v] and edgeTo[v] are consistent
-        if (distTo[s] != 0.0 || roadsTo[s] != null) {
-            System.err.println("distTo[s] and edgeTo[s] inconsistent");
-            return false;
-        }
-        for (int v = 0; v < G.V(); v++) {
-            if (v == s) continue;
-            if (roadsTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {
-                System.err.println("distTo[] and edgeTo[] inconsistent");
-                return false;
-            }
-        }
-
-        // check that all edges e = v->w satisfy distTo[w] <= distTo[v] + e.weight()
-        for (int v = 0; v < G.V(); v++) {
-            for (Road r : G.adj(v)) {
-                int w = r.to();
-                if (distTo[v] + r.weight() < distTo[w]) {
-                    System.err.println("edge " + r + " not relaxed");
-                    return false;
-                }
-            }
-        }
-
-        // check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()
-        for (int w = 0; w < G.V(); w++) {
-            if (roadsTo[w] == null) continue;
-            Road r = roadsTo[w];
-            int v = r.from();
-            if (w != r.to()) return false;
-            if (distTo[v] + r.weight() != distTo[w]) {
-                System.err.println("edge " + r + " on shortest path not tight");
-                return false;
-            }
-        }
-        return true;
-    }
 
     // throw an IllegalArgumentException unless {@code 0 <= v < V}
     private void validateVertex(int v) {
@@ -679,22 +671,27 @@ public class Pathfinder {
         return visitedBackQueue;
     }
 
-    private boolean turnAllowed(Road prev, Road next, boolean isReverse) {
+    public boolean turnAllowed(Road prev, Road next, boolean isReverse) {
 
-        if (prev == null || TRO == TransportOption.WALK) return true;
+        if (prev == null || TRO == TransportOption.WALK || G.getRestrictionMap() == null) return true;
+
+        int viaNode = isReverse ? prev.from() : prev.to();
+
+        List<Restriction> restrictions = G.getRestrictionMap().getOrDefault(viaNode, Collections.emptyList());
+
+        if(restrictions.isEmpty()) return true;
+
 
         double ang = isReverse
                 ? computeAngle(next, prev)
                 : computeAngle(prev, next);
         Turn t = classifyTurn(ang);
 
-        int viaNode = isReverse ? prev.from() : prev.to();
 
         long arrivingWayID = isReverse ? next.getID() : prev.getID();
 
         long leavingWayID = isReverse ? prev.getID() : next.getID();
 
-        List<Restriction> restrictions = G.getRestrictionMap().getOrDefault(viaNode, Collections.emptyList());
 
         for (Restriction res : restrictions) {
             if (res.getExcepted() != null && res.getExcepted().contains(TRO)) continue;
@@ -755,28 +752,24 @@ public class Pathfinder {
      * Angle is measured at the shared endpoint B between segment A→B and B→C:
      * θ = atan2( (A→B)×(B→C), (A→B)·(B→C) ), then normalized to [0,360).
      * </p>
-     *
      * @param prev the incoming segment
      * @param next the outgoing segment
      * @return turn angle in degrees, clockwise from “straight ahead”
      * @see <a href="https://en.wikipedia.org/wiki/Dot_product#Angle_between_two_vectors">Dot‑product angle</a>
      * @see <a href="https://en.wikipedia.org/wiki/Cross_product#2D_cross_product">2D cross‑product</a>
      */
-    private double computeAngle(Road prev, Road next) {
+    public double computeAngle(Road prev, Road next) {
         float[] p = prev.coords();
-        // A = second‐to‐last point of prev
+
         double ax = p[p.length - 4], ay = p[p.length - 3];
-        // B = last point of prev
         double bx = p[p.length - 2], by = p[p.length - 1];
 
         float[] n = next.coords();
-        // C = second point of next (first node *after* B)
         double cx, cy;
         if (n.length >= 4) {
             cx = n[2];
             cy = n[3];
         } else {
-            // fallback to the only point we have
             cx = n[0];
             cy = n[1];
         }
@@ -789,12 +782,29 @@ public class Pathfinder {
         return (angleDeg + 360) % 360;
     }
 
-    private Turn classifyTurn(double angDeg) {
+    /**
+     * Classifies the normalized angle to a turn.
+     * @param angDeg
+     * @return
+     */
+    public Turn classifyTurn(double angDeg) {
         if (angDeg >= 45 && angDeg <= 135) return Turn.LEFT;
         else if (angDeg >= 225 && angDeg <= 315) return Turn.RIGHT;
         else if (angDeg > 135 && angDeg < 225) return Turn.UTURN;
         else return Turn.STRAIGHT;
     }
 
-}
+    public double getDistTo() {
+        double distance = 0;
+        if(distTo[meetingPoint] != Double.POSITIVE_INFINITY) {
+            distance = distTo[meetingPoint];
+        }
 
+        if(distFrom[meetingPoint] != Double.POSITIVE_INFINITY) {
+            distance += distFrom[meetingPoint];
+        }
+
+        return distance;
+    }
+
+}

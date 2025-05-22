@@ -1,25 +1,14 @@
 package com.mapofdenmark.Model.KDTree;
 
 
-/**
- * Utility for picking the k-th smallest element by partially sorting an array.
- * <p>
- * It uses a randomized partitioning approach so you don't have to sort the whole array.
- * </p>
- */
+import java.util.Random;
+
 public class QuickSelect {
 
     /**
-     * Rearranges the array so that the element at index k is the one you'd see
-     * if the array were fully sorted, and all smaller elements come before it.
-     * <p>
-     * Does nothing else once position k is fixed.
-     * </p>
+     * Rearranges the array in ascending order, using the natural order.
      *
-     * @param a     the array to partially sort
-     * @param k     the index to place correctly (0-based)
-     * @param depth current tree depth for comparing on x or y (used in KD-tree)
-     * @throws IllegalArgumentException if k is out of bounds
+     * @param a the array to be sorted
      */
     public static void sort(Object[] a, int k, int depth) {
         if (k < 0 || k >= a.length) {
@@ -35,7 +24,7 @@ public class QuickSelect {
         }
     }
 
-    // Partition the array around a random pivot so smaller items go left
+
     private static int partition(Object[] a, int lo, int hi, int depth) {
         int i = lo;
         int j = hi + 1;
@@ -72,31 +61,21 @@ public class QuickSelect {
     }
 
 
-    /**
-     * Randomly shuffle the array to avoid worst-case performance. Using Knuth Shuffle
-     *
-     * @param a the array to shuffle
-     */    public static void shuffle(Object[] a) {
+    //Knuth shuffle
+    public static void shuffle(Object[] a, Random rnd) {
         for (int i = 0; i < a.length; i++) {
             // choose index uniformly in [0, i]
-            int r = (int) (Math.random() * (i + 1));
+            int r = rnd.nextInt(i + 1);
             Object swap = a[r];
             a[r] = a[i];
             a[i] = swap;
         }
     }
 
-    /**
-     * Compare two items based on their KD-tree splitting axis.
-     * <p>
-     * On even depths, compares x-coordinates; on odd, y-coordinates.
-     * </p>
-     *
-     * @param a    first item (must be KDItem)
-     * @param b    second item
-     * @param depth tree depth to pick axis
-     * @return true if o1 is "less" than o2 on the chosen axis
-     */
+    public static void shuffle(Object[] a) {
+        shuffle(a, new Random());
+    }
+
     public static boolean less(Object a, Object b, int depth) {
 
         if (a instanceof KDItem aItem && b instanceof KDItem bItem) {

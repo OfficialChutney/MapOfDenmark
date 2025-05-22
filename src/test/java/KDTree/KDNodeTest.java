@@ -3,7 +3,7 @@ package KDTree;
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Place;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KDNodeTest {
-    private KDNode<Place> node;
+    private KDNode<Place> kdNode;
     private Place place1;
     private Place place2;
 
@@ -89,34 +89,47 @@ class KDNodeTest {
 
     @BeforeEach
     void setUp() {
+        List<Place> nodes = new ArrayList<>();
         Node node1 = new Node(1L, 10.0f, 20.0f);
         Node node2 = new Node(2L, 30.0f, 40.0f);
         place1 = new Place(node1, "CityA", ElementTypes.PLACE_CITY);
         place2 = new Place(node2, "TownB", ElementTypes.PLACE_TOWN);
-        node = new KDNode<>(List.of(place1, place2), 25);
+        nodes.add(place1);
+        nodes.add(place2);
+
+        float lonMin = 30f;
+        float latMin = 40f;
+        long idMin = 2L;
+        int N = 100;
+
+        for (int i = 1; i < N; i++) {
+            Node node = new Node(idMin+i, lonMin + (i*2), latMin + (i*2));
+            nodes.add(new Place(node, "Not important", ElementTypes.PLACE_SUBURB));
+        }
+
+        kdNode = new KDNode<>(nodes, 1);
     }
 
     @Test
     void nearest_ReturnsClosestPlaceInTree() {
-        Point2D.Float searchPoint = new Point2D.Float(15.0f, 25.0f);
-        Place result = node.nearest(searchPoint);
+        Point2D.Float searchPoint = new Point2D.Float(5.0f, 15.0f);
+        Place result = kdNode.nearest(searchPoint);
         assertEquals(place1, result);
     }
 
     @Test
-    void rangeSearch_ReturnsOverlappingPlaces() {
-        // Use the Bound constructor: (minLon, minLat, maxLon, maxLat)
+    void rangeSearch_EvenDepth_IncludesLeftBranch() {
         Bound searchBound = new Bound(5.0f, 15.0f, 20.0f, 30.0f);
-        List<Place> results = node.rangeSearch(searchBound);
+        List<Place> results = kdNode.rangeSearch(searchBound);
         assertTrue(results.contains(place1));
         assertFalse(results.contains(place2));
     }
 
     @Test
     void purge_ClearsChildReferences() {
-        node.purge();
-        assertNull(node.getLeftRef());
-        assertNull(node.getRightRef());
+        kdNode.purge();
+        assertNull(kdNode.getLeftRef());
+        assertNull(kdNode.getRightRef());
     }
 
     @Test
@@ -140,12 +153,10 @@ class KDNodeTest {
         TestItem[] array = new TestItem[]{ left, right };
         KDNode<TestItem> kd = new KDNode<>(array, 0, 2);
 
-        // Even depth, isLeft=true: max x among all nodes = max(1,3,-1) = 3
         float repLeft = kd.findRep(array, true);
 
         assertEquals(3f, repLeft, 1e-6f, "Representative left should be max x");
 
-        // Even depth, isLeft=false: min x among all nodes = -1
         float repRight = kd.findRep(array, false);
         assertEquals(-1f, repRight, 1e-6f, "Representative right should be min x");
     }
@@ -159,11 +170,9 @@ class KDNodeTest {
         TestItem[] array = new TestItem[]{ a, b };
         KDNode<TestItem> kd = new KDNode<>(array, 1, 2);
 
-        // Odd depth, isLeft=true: max y = max(-2,4,1) = 4
         float repLeft = kd.findRep(array, true);
         assertEquals(4f, repLeft, 1e-6f, "Representative left should be max y");
 
-        // Odd depth, isLeft=false: min y = min(-2,4,1) = -2
         float repRight = kd.findRep(array, false);
         assertEquals(-2f, repRight, 1e-6f, "Representative right should be min y");
     }
@@ -172,10 +181,40 @@ class KDNodeTest {
     void testLeafCreationWhenSizeBelowLeafSize() {
         TestItem item = new TestItem(List.of(new Node(0, 0)), 1L);
         List<TestItem> list = List.of(item);
-        // leafSize=2, list size=1 => should create a leaf
         KDNode<TestItem> kd = new KDNode<>(list, 2);
         assertNotNull(kd.getLeftRef(), "Left reference should not be null for leaf");
         assertNull(kd.getRightRef(), "Right reference should be null for leaf");
+    }
+
+    @Test
+    void rangeSearch_EvenDepth_IncludesRightBranch() {
+        Place left  = new Place(new Node(1L, 10f, 0f), "Left",  ElementTypes.PLACE_TOWN);
+        Place right = new Place(new Node(2L, 30f, 0f), "Right", ElementTypes.PLACE_CITY);
+
+        Place[] arr = new Place[]{ left, right };
+        KDNode<Place> node = new KDNode<>(arr, 0, 1);
+
+        Bound bound = new Bound(25f, Float.NEGATIVE_INFINITY, 35f, Float.POSITIVE_INFINITY);
+
+        List<Place> results = node.rangeSearch(bound);
+        assertTrue (results.contains(right), "Should find the RIGHT (x=30)");
+        assertFalse(results.contains(left),  "Should NOT find the LEFT (x=10)");
+    }
+
+
+    @Test
+    void rangeSearch_OddDepth_UsesLatitudeBranch() {
+        Place low  = new Place(new Node(3L, 0f, 10f), "Low",  ElementTypes.PLACE_CITY);
+        Place high = new Place(new Node(4L, 0f, 20f), "High", ElementTypes.PLACE_TOWN);
+
+        Place[] arr = new Place[]{ low, high };
+        KDNode<Place> node = new KDNode<>(arr,1,2);
+
+        Bound bound = new Bound(0f, 15f, 5f, 25f);
+
+        List<Place> results = node.rangeSearch(bound);
+        assertTrue (results.contains(high), "Should find the HIGH (y=20)");
+        assertFalse(results.contains(low),  "Should NOT find the LOW  (y=10)");
     }
 
 

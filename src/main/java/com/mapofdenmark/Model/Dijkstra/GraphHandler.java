@@ -1,17 +1,16 @@
-package com.mapofdenmark.Model.Graph;
+package com.mapofdenmark.Model.Dijkstra;
 
 import com.mapofdenmark.Model.Elements.Bound;
 import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.Graph.GraphADT.RoadTagInfo;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.RoadTagInfo;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Controller.UIControllers.LoadingController;
-import com.mapofdenmark.Model.Parsing.Restriction;
-import com.mapofdenmark.Model.Parsing.RestrictionType;
+import com.mapofdenmark.Model.Elements.Restriction;
+import com.mapofdenmark.Model.Elements.RestrictionType;
 
-import javax.imageio.metadata.IIOMetadataFormatImpl;
 import java.util.*;
 
 /**
@@ -52,7 +51,12 @@ public class GraphHandler {
         Graph graph = new Graph();
         intersections = new HashMap<>();
         List<Road> roads = new ArrayList<>();
-        lc.updateInfoText("Creating Pathfinding graph...", true);
+
+        if (lc != null) {
+
+            lc.updateInfoText("Creating Pathfinding graph...", true);
+
+        }
 
         for (Way way : highways) {
             RoadTagInfo rti = roadInfo.get(way.getID());
@@ -91,12 +95,12 @@ public class GraphHandler {
                 intersections.putIfAbsent(firstNode.getID(), intersections.size());
                 intersections.putIfAbsent(lastNode.getID(), intersections.size());
 
-                if(restrictionMap.containsKey(firstNode.getID()) && intersections.containsKey(firstNode.getID())) {
+                if (restrictionMap.containsKey(firstNode.getID()) && intersections.containsKey(firstNode.getID())) {
                     int vertex = intersections.get(firstNode.getID());
                     vertexRestrictionMap.put(vertex, restrictionMap.get(firstNode.getID()));
                 }
 
-                if(restrictionMap.containsKey(lastNode.getID()) && intersections.containsKey(lastNode.getID())) {
+                if (restrictionMap.containsKey(lastNode.getID()) && intersections.containsKey(lastNode.getID())) {
                     int vertex = intersections.get(lastNode.getID());
                     vertexRestrictionMap.put(vertex, restrictionMap.get(lastNode.getID()));
                 }
@@ -136,23 +140,23 @@ public class GraphHandler {
 
     public static void processLandmarks(Graph graph, List<Place> landmarks) {
 
-        if(landmarks.isEmpty()) return;
+        if (landmarks.isEmpty()) return;
 
         float[][] landmarkToNodeCar = new float[landmarks.size()][];
         float[][] nodeToLandmarkCar = new float[landmarks.size()][];
         float[][] landmarkToNodeBike = new float[landmarks.size()][];
         float[][] nodeToLandmarkBike = new float[landmarks.size()][];
 
-        Pathfinder pathfinder;
+        Dijkstra pathfinder;
         float[][] distMarks;
         for (int i = 0; i < landmarks.size(); i++) {
 
-            pathfinder = new Pathfinder(graph, TransportOption.CAR);
+            pathfinder = new Dijkstra(graph, TransportOption.CAR);
             distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
             landmarkToNodeCar[i] = distMarks[0];
             nodeToLandmarkCar[i] = distMarks[1];
 
-            pathfinder = new Pathfinder(graph, TransportOption.BIKE);
+            pathfinder = new Dijkstra(graph, TransportOption.BIKE);
             distMarks = pathfinder.startLandmarkPathing(landmarks.get(i));
             landmarkToNodeBike[i] = distMarks[0];
             nodeToLandmarkBike[i] = distMarks[1];
@@ -162,6 +166,7 @@ public class GraphHandler {
 
 
     }
+
     /**
      * Save the rules for a way before building the graph.
      * <p>

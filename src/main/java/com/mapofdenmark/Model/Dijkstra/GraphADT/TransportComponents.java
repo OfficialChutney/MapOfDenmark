@@ -1,6 +1,6 @@
-package com.mapofdenmark.Model.Graph.GraphADT;
+package com.mapofdenmark.Model.Dijkstra.GraphADT;
 
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,8 +14,8 @@ public class TransportComponents implements Serializable {
     @Serial
     private static final long serialVersionUID = 3289472893742938743L;
 
-    private final int[] compIdNonPrivate;
-    private final int[] compIdPrivate;
+    private final int[] compId;
+    private final int[] compIdNoPrivateRoads;
 
     /**
      * Work out which spots connect for a mode of travel.
@@ -34,9 +34,9 @@ public class TransportComponents implements Serializable {
                 uf.union(r.from(), r.to());
             }
         }
-        compIdNonPrivate = new int[G.V()];
+        compId = new int[G.V()];
         for (int v = 0; v < G.V(); v++) {
-            compIdNonPrivate[v] = uf.find(v);
+            compId[v] = uf.find(v);
         }
 
         uf = new UnionFind(G.V());
@@ -47,23 +47,11 @@ public class TransportComponents implements Serializable {
                 }
             }
         }
-        compIdPrivate = new int[G.V()];
+        compIdNoPrivateRoads = new int[G.V()];
         for (int v = 0; v < G.V(); v++) {
-            compIdPrivate[v] = uf.find(v);
+            compIdNoPrivateRoads[v] = uf.find(v);
         }
     }
-
-    /**
-     * See if two intersections connect without using private roads.
-     *
-     * @param u first intersection index
-     * @param v second intersection index
-     * @return true if you can travel from u to v on public roads
-     */
-    public boolean connectedNonPrivate(int u, int v) {
-        return compIdNonPrivate[u] == compIdNonPrivate[v];
-    }
-
     /**
      * See if two intersections connect when private roads are allowed.
      *
@@ -71,7 +59,8 @@ public class TransportComponents implements Serializable {
      * @param v second intersection index
      * @return true if you can travel from u to v even using private roads
      */
-    public boolean connectedWithPrivate(int u, int v) {
-        return compIdPrivate[u] == compIdPrivate[v];
+    public boolean connected(int u, int v, boolean includePrivateRoads) {
+        return includePrivateRoads ? compId[u] == compId[v] : compIdNoPrivateRoads[u] == compIdNoPrivateRoads[v];
     }
+
 }

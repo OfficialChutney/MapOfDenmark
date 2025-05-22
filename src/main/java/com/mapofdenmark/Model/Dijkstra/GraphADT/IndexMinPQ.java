@@ -1,4 +1,4 @@
-package com.mapofdenmark.Model.Graph.GraphADT;
+package com.mapofdenmark.Model.Dijkstra.GraphADT;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
@@ -152,18 +152,6 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
         keys[i] = key;
         swim(qp[i]);
         sink(qp[i]);
-    }
-
-    /**
-     * Change the key at index i (deprecated).
-     *
-     * @param i   the index to update
-     * @param key new priority value
-     * @deprecated use {@link #changeKey(int, Comparable)} instead
-     */
-    @Deprecated
-    public void change(int i, Key key) {
-        changeKey(i, key);
     }
 
     /**

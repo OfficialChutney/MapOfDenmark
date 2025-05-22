@@ -5,7 +5,7 @@ import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.KDTree.KDItem;
 import com.mapofdenmark.Model.KDTree.KDNode;
 import com.mapofdenmark.Model.KDTree.KDTree;
-import com.mapofdenmark.Model.Parsing.ElementTypes;
+import com.mapofdenmark.Model.Elements.ElementTypes;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Place;
 import org.junit.jupiter.api.BeforeAll;
@@ -148,4 +148,6 @@ class KDTreeTest {
         assertNotNull(nearest, "Nearest should not be null");
         assertEquals(item22, nearest, "Should find the item at (2,2). (1,1) is closer, but the name is null");
     }
+
+
 }

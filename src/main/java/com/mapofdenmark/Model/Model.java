@@ -2,14 +2,11 @@ package com.mapofdenmark.Model;
 
 import com.mapofdenmark.Model.ADT.Pair;
 import com.mapofdenmark.Model.ADT.StringDictionary;
-import com.mapofdenmark.Model.Elements.Address;
-import com.mapofdenmark.Model.Elements.Bound;
-import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Elements.Way;
-import com.mapofdenmark.Model.Graph.GraphADT.Graph;
-import com.mapofdenmark.Model.Graph.GraphADT.Road;
-import com.mapofdenmark.Model.Graph.Pathfinder;
-import com.mapofdenmark.Model.Graph.TransportOption;
+import com.mapofdenmark.Model.Elements.*;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Graph;
+import com.mapofdenmark.Model.Dijkstra.GraphADT.Road;
+import com.mapofdenmark.Model.Dijkstra.Dijkstra;
+import com.mapofdenmark.Model.Dijkstra.TransportOption;
 import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.Parsing.*;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
@@ -119,9 +116,9 @@ public class Model {
      * @param transportOption travel mode (CAR, BIKE, or WALK)
      * @return new Pathfinder instance ready to compute routes
      */
-    public Pathfinder pathfind(Address[] addressFromTo, TransportOption transportOption) {
-        Pathfinder pathfinder = new Pathfinder(graph, addressFromTo, transportOption, visualizeDjikstra);
-        return pathfinder;
+    public Dijkstra pathfind(Address[] addressFromTo, TransportOption transportOption) {
+        Dijkstra dijkstra = new Dijkstra(graph, addressFromTo, transportOption, visualizeDjikstra);
+        return dijkstra;
     }
 
     /**
@@ -211,6 +208,7 @@ public class Model {
     }
 
 
+
     /**
      * Asynchronously fetch autocomplete results for an address query.
      * Uses runLater to update the UI on JavaFX thread.
@@ -219,21 +217,19 @@ public class Model {
      * @param input raw query input from user
      */
     public void updateSearchResults(SearchBar bar, String input) {
-        if (input.length() < 3 && !bar.isSearching()) {
+        if (input.length() < 3 || bar.isSearching()) {
             return;
         }
 
         bar.setSearching(true);
-
         final String query = input;
-
-
         Executor fxExecutor = Platform::runLater;
 
         CompletableFuture
                 .supplyAsync(() -> addressMap.autoCompleteSearch(removeCommas(query), 5))
                 .thenAcceptAsync(results -> {
                     bar.updateSearchResults(results);
+                    bar.setSearching(false);
                 }, fxExecutor)
                 .exceptionally(ex -> {
                     fxExecutor.execute(() -> bar.setSearching(false));
@@ -312,7 +308,7 @@ public class Model {
                 placeRoutePins(addressFromTo);
 
 
-                Pathfinder pathfinder;
+                Dijkstra dijkstra;
 
                 if (addressFromTo.length > 2) {
                     Bound newPathBound = new Bound();
@@ -323,13 +319,13 @@ public class Model {
                     List<List<Road>> visitedBack = new LinkedList<>();
 
                     for (int i = 0; i < newAdd.length; i++) {
-                        pathfinder = pathfind(newAdd[i], finalTransport);
-                        Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
+                        dijkstra = pathfind(newAdd[i], finalTransport);
+                        Pair<Bound, List<Road>> pathTo = dijkstra.pathTo();
                         newPathBound.updateBound(pathTo.getLeft());
 
                         if (visualizeDjikstra) {
-                            visited.add(pathfinder.getVisitedList());
-                            visitedBack.add(pathfinder.getVisitedBackList());
+                            visited.add(dijkstra.getVisitedList());
+                            visitedBack.add(dijkstra.getVisitedBackList());
                         }
 
 
@@ -353,14 +349,14 @@ public class Model {
 
                 } else {
 
-                    pathfinder = pathfind(addressFromTo, finalTransport);
-                    Pair<Bound, List<Road>> pathTo = pathfinder.pathTo();
+                    dijkstra = pathfind(addressFromTo, finalTransport);
+                    Pair<Bound, List<Road>> pathTo = dijkstra.pathTo();
                     route = pathTo.getRight();
 
                     if (visualizeDjikstra) {
                         System.out.println("Called in model");
                         view.redraw(wayMap, placeMap, pinList, routePinList, null, pathTo.getLeft());
-                        view.performDijkstraDebug(new LinkedList<>(List.of(pathfinder.getVisitedList())), new LinkedList<>(List.of(pathfinder.getVisitedBackList())), pathTo.getLeft(), routePinList);
+                        view.performDijkstraDebug(new LinkedList<>(List.of(dijkstra.getVisitedList())), new LinkedList<>(List.of(dijkstra.getVisitedBackList())), pathTo.getLeft(), routePinList);
                         requestRedraw(pathTo.getLeft(), true);
                     } else {
                         requestRedraw(pathTo.getLeft());

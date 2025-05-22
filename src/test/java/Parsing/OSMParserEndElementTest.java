@@ -3,6 +3,7 @@ package Parsing;
 import com.mapofdenmark.Model.Elements.Node;
 import com.mapofdenmark.Model.Elements.Way;
 import com.mapofdenmark.Model.Parsing.ContentWrapper;
+import com.mapofdenmark.Model.Parsing.NodeStorage;
 import com.mapofdenmark.Model.Parsing.OSMParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,7 @@ class OSMParserEndElementTest {
         parser = new OSMParser(null, "test.osm", null) {
             @Override
             public void makeObjectFile(ContentWrapper cw) {
-                // no-op
+                //Override makeObjectFile so it doesnt start another thread when testing.
             }
         };
         parser.startDocument();
@@ -41,19 +42,19 @@ class OSMParserEndElementTest {
         parser.startElement("", "", "node", atts);
 
         // Before endElement, nodeStorage should not have the node yet
-        var storage = (com.mapofdenmark.Model.Parsing.NodeStorage) getField("nodeStorage");
+        NodeStorage storage = (NodeStorage) getField("nodeStorage");
         assertNull(storage.get(42L), "Storage empty before endElement");
 
-        // Invoke endElement("node")
         parser.endElement("", "", "node");
 
+        float delta = 1e-6F;
         // Now the node should be in storage
         Node stored = storage.get(42L);
         assertNotNull(stored, "Node should be added to nodeStorage after endElement");
         assertEquals(42L, stored.getID());
-        // Coordinates transformed
-        assertEquals(5.0F * LON_FACTOR, stored.x, 1e-6F);
-        assertEquals(-6.0F, stored.y, 1e-6F);
+        // assert the coordinates are equal with delta
+        assertEquals(5.0F * LON_FACTOR, stored.x, delta);
+        assertEquals(-6.0F, stored.y, delta);
     }
 
     @Test
@@ -63,11 +64,13 @@ class OSMParserEndElementTest {
         atts.addAttribute("", "", "id", "CDATA", "100");
         parser.startElement("", "", "way", atts);
 
-        // Add one <nd> so currentWay has nodes
         // Need to insert node into storage
         Node n = new Node(200L, 1.0F, 2.0F);
-        var storage = (com.mapofdenmark.Model.Parsing.NodeStorage) getField("nodeStorage");
+        NodeStorage storage = (NodeStorage) getField("nodeStorage");
         storage.addNode(n);
+
+        // Add one <nd> so currentWay has nodes
+
         AttributesImpl ndAtts = new AttributesImpl();
         ndAtts.addAttribute("", "", "ref", "CDATA", "200");
         parser.startElement("", "", "nd", ndAtts);
