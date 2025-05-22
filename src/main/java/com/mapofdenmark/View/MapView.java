@@ -618,8 +618,8 @@ public class MapView {
             fpsLabel.setMouseTransparent(true);
             fpsLabel.setTextFill(Color.BLACK);
             fpsLabel.setStyle("-fx-font-size: 14px; -fx-background-color: rgba(255,255,255,0.7);");
-            fpsLabel.setLayoutX(10);
-            fpsLabel.setLayoutY(10);
+            fpsLabel.translateXProperty().set((mapCanvas.getWidth())/2);
+            fpsLabel.translateYProperty().set(0);
         }
 
         fpsLabel.setText("FPS: " + realFps);

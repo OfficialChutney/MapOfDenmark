@@ -38,7 +38,7 @@ public class LauncherController {
 
     @FXML
     void ExitProgram(ActionEvent event) {
-
+        System.exit(0);
     }
 
     @FXML
