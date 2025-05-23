@@ -36,6 +36,8 @@ public class InvertedIndexWithTST implements Serializable {
      * Constructs an inverted index and builds it over the given list of addresses.
      *
      * @param addresses initial list of addresses to index
+     *
+     * Worst-Case Runtime: O(N * T * L) N =number of addresses, T =  average number of tokens per address, L = average length of a token.
      */
     public InvertedIndexWithTST(List<Address> addresses, LoadingController lc) {
 
@@ -52,12 +54,13 @@ public class InvertedIndexWithTST implements Serializable {
         }
 
     }
-    // Worst-Case Runtime: O(N * T * L) N =number of addresses, T =  average number of tokens per address, L = average length of a token.
 
     /**
      * Adds a single Address into the inverted index and TST by tokenizing its fields.
      *
      * @param address the Address to index
+     *
+     * Worst-Case Runtime: O(T * L) T =  average number of tokens per address, L = average length of a token.
      */
     public void addAddress(Address address) {
         Set<byte[]> tokens = tokenize(address);
@@ -66,13 +69,13 @@ public class InvertedIndexWithTST implements Serializable {
             tst.insert(token);
         }
     }
-    // Worst-Case Runtime: O(T * L) T =  average number of tokens per address, L = average length of a token.
 
     /**
      * Splits city, street, house number, and postal code fields of an Address into tokens.
      *
      * @param address the Address to tokenize
      * @return set of byte[] tokens extracted from the address
+     * Worst-Case Runtime: O(T)
      */
     private Set<byte[]> tokenize(Address address) {
            Set<byte[]> tokens = new HashSet<>();
@@ -91,7 +94,6 @@ public class InvertedIndexWithTST implements Serializable {
 
         return tokens;
     }
-    // Worst-Case Runtime: O(T) linear
 
     /**
      * Searches for addresses matching all tokens in the query (intersection semantics).
@@ -100,6 +102,8 @@ public class InvertedIndexWithTST implements Serializable {
      *
      * @param query space-delimited text query
      * @return set of Addresses containing all query tokens, or empty set if none match
+     *
+     * Worst-Case Runtime: O(Q * A) Q = number of tokens in the query, A = average size of the address sets in tokenMap.
      */
     public Set<Address> get(String query) {
         List<byte[]> queryTokens = StringDictionary.split(query);
@@ -121,7 +125,6 @@ public class InvertedIndexWithTST implements Serializable {
         }
         return result != null ? result : Collections.emptySet();
     }
-    // Worst-Case Runtime: O(Q * A) Q = number of tokens in the query, A = average size of the address sets in tokenMap.
 
     /**
      * Performs an autocomplete search: for each token prefix in the query, finds all
@@ -131,6 +134,15 @@ public class InvertedIndexWithTST implements Serializable {
      * @param query          space-delimited prefix query
      * @param maxSuggestions maximum number of suggestions to return (<=0 means unlimited)
      * @return list of matching Addresses, sorted naturally, limited to maxSuggestions
+     *
+     * Worst-Case Runtime: O(Q * L + Q * A + R) => O(Q * A)
+     *
+     *         Worst-Case Memory Complexity: O(U * (T + A))
+     *
+     *         U = Number of unique tokens
+     *         Q = Number of tokens in the query.
+     *         L = Average prefix length.
+     *         A = Average size of address sets.
      */
     public List<Address> autoCompleteSearch(String query, int maxSuggestions) {
         List<byte[]> queryTokens = StringDictionary.split(query);
@@ -178,14 +190,4 @@ public class InvertedIndexWithTST implements Serializable {
 
         return resultList;
     }
-    /*
-        Worst-Case Runtime: O(Q * L + Q * A + R) => O(Q * A)
-
-        Worst-Case Memory Complexity: O(U * (T + A))
-
-        U = Number of unique tokens
-        Q = Number of tokens in the query.
-        L = Average prefix length.
-        A = Average size of address sets.
-    */
 }

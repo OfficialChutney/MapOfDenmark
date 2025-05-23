@@ -11,6 +11,9 @@ public class QuickSelect {
      * Rearranges the array in ascending order, using the natural order.
      *
      * @param a the array to be sorted
+     *
+     * Worst-case runtime: O(N^2) this only occurs if the shuffle produces a nearly sorted array.
+     * Average runtime: O(N) / ~2N
      */
     public static void select(Object[] a, int k, int depth) {
         if (k < 0 || k >= a.length) {
@@ -25,8 +28,7 @@ public class QuickSelect {
             else return;
         }
     }
-    // Worst-case runtime: O(N^2) this only occurs if the shuffle produces a nearly sorted array.
-    // Average runtime: O(N) / ~2N
+
 
     private static int partition(Object[] a, int lo, int hi, int depth) {
         int i = lo;
