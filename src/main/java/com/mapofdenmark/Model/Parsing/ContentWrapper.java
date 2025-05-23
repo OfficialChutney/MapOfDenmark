@@ -9,6 +9,7 @@ import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
+import org.openjdk.jol.info.GraphLayout;
 
 import java.io.Serializable;
 import java.util.EnumMap;
@@ -63,6 +64,7 @@ public class ContentWrapper implements Serializable {
     }
 
     public void setReverseAlphabet(Object reverseAlphabet) {
+
         this.reverseAlphabet = (Byte2CharMap) reverseAlphabet;
     }
 
@@ -84,5 +86,31 @@ public class ContentWrapper implements Serializable {
 
     public void setPlaceMap(Object placeMap) {
         this.placeMap = (EnumMap<ElementTypes, KDTree<Place>>) placeMap;
+    }
+
+    public void printMemoryFootprint() {
+        GraphLayout layout = GraphLayout.parseInstance(placeMap);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
+
+        layout = GraphLayout.parseInstance(alphabet);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
+
+        layout = GraphLayout.parseInstance(reverseAlphabet);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
+
+        layout = GraphLayout.parseInstance(graph);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
+
+        layout = GraphLayout.parseInstance(invertedIndexWithTST);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
+
+        layout = GraphLayout.parseInstance(enumMap);
+        System.out.println(layout.toFootprint());
+        System.out.println("Total bytes: " + layout.totalSize());
     }
 }

@@ -249,7 +249,6 @@ public class Dijkstra {
 
         int v = pq.delMin();
 
-
         if (pathLandmark || (visited != null && !visited[v])) {
 
             if (!pathLandmark) {

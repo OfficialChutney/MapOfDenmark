@@ -148,15 +148,4 @@ public class QuickSortTest {
             }
         }
     }
-
-    @Test
-    public void exceptionThrownPivotOutOfBounds() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.sort(list, list.length, 0);
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.sort(list, -1, 0);
-        });
-    }
 }

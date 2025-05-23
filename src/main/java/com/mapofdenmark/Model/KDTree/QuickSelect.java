@@ -14,7 +14,7 @@ public class QuickSelect {
      */
     public static void sort(Object[] a, int k, int depth) {
         if (k < 0 || k >= a.length) {
-            throw new IllegalArgumentException("index is not between 0 and " + a.length + ": " + k);
+            return;
         }
         shuffle(a);
         int lo = 0, hi = a.length - 1;

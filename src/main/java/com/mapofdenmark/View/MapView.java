@@ -73,7 +73,6 @@ public class MapView {
     // Hover information transitions
     private PauseTransition hoverTimer;
     private FadeTransition fadeIn;
-    private double mapDiagonal;
 
     // debugging
     public boolean debugDecimation = false;
@@ -97,18 +96,6 @@ public class MapView {
         this.view = view;
         this.mapBound = mapBound;
         this.stage = new Stage();
-    }
-
-    /**
-     * Calculates the map's diagonal distance in kilometers.
-     * <p>
-     * Used to adjust label scaling based on the map extent.
-     * </p>
-     */
-    public double getMapDiagonal() {
-        Point2D.Float leftTop = new Point2D.Float(mapBound.getMinLon(), mapBound.getMaxLat());
-        Point2D.Float rightBottom = new Point2D.Float(mapBound.getMaxLon(), mapBound.getMinLat());
-        return DistanceUtil.distance(leftTop, rightBottom);
     }
 
     /**
@@ -196,7 +183,6 @@ public class MapView {
     public void start(String name) {
         initializeZoomLevel(mapBound);
         setUpApplication(name);
-        mapDiagonal = getMapDiagonal();
         stage.show();
         startFpsTimer();
     }
