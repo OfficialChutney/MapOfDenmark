@@ -52,6 +52,7 @@ public class Graph implements Serializable {
      * the internal structures as necessary.
      *
      * @param v the vertex index to ensure exists (non-negative)
+     * Worst-case runtime: O(V)
      */
     private void ensureVertexExists(int v) {
         while (v >= adj.size()) {
@@ -108,6 +109,7 @@ public class Graph implements Serializable {
      * Also records the reverse edge for backward adjacency queries.
      *
      * @param e the Road object representing a directed edge
+     * Worst-case runtime: O(V)
      */
     public void addEdge(Road e) {
         int v = e.from();
@@ -141,6 +143,7 @@ public class Graph implements Serializable {
      * @param v the vertex whose outgoing edges are requested
      * @return iterable over Road instances leaving <code>v</code>
      * @throws IllegalArgumentException if <code>v</code> is out of range
+     * Worst-case runtime: O(1)
      */
     public Iterable<Road> adj(int v) {
         if (v < 0 || v >= adj.size()) {
@@ -155,6 +158,7 @@ public class Graph implements Serializable {
      * @param v the vertex whose incoming edges are requested
      * @return iterable over Road instances entering <code>v</code>
      * @throws IllegalArgumentException if <code>v</code> is out of range
+     * Worst-case runtime: O(1)
      */
     public Iterable<Road> adjBack(int v) {
         if (v < 0 || v >= adjBack.size()) {
@@ -170,6 +174,8 @@ public class Graph implements Serializable {
      * </p>
      *
      * @return iterable over all Road edges
+     *
+     * Worst-case runtime: O(E)
      */
     public Iterable<Road> edges() {
         Bag<Road> list = new Bag<>();
@@ -206,6 +212,7 @@ public class Graph implements Serializable {
      *
      * @param address the query point (latitude/longitude)
      * @return the Road instance nearest to <code>address</code>
+     * Worst-case runtime: O(N)
      */
     public Road getRoad(Point2D.Float address, TransportOption option) {
         return highways.nearest(address, option);
@@ -214,11 +221,13 @@ public class Graph implements Serializable {
     public Road getNearestRoad(Point2D.Float queryPoint) {
         return highways.nearest(queryPoint, false);
     }
+    // Worst-case runtime: O(N)
 
     /**
      * Converts the internal KD-tree nodes to coordinate representations for visualization.
      *
      * @implNote Delegates to KDTree.nodesToCoords(true).
+     * Worst-case runtime: O(N)
      */
     public void nodesToCoords() {
         highways.nodesToCoords(true);
@@ -229,6 +238,7 @@ public class Graph implements Serializable {
         carComponent = new TransportComponents(this, TransportOption.CAR);
         walkComponent = new TransportComponents(this, TransportOption.WALK);
     }
+    // Worst-case runtime: O(V + E)
 
     public boolean connected(int v, int u, TransportOption option, boolean includePrivate) {
         switch (option) {
@@ -255,6 +265,7 @@ public class Graph implements Serializable {
             }
         }
     }
+    // Worst-case runtime: O(1)
 
     public void setRestrictionMap(Map<Integer, List<Restriction>> restrictionMap) {
         this.restrictionMap = restrictionMap;
