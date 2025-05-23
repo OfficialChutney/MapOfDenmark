@@ -165,7 +165,7 @@ public class InvertedIndexWithTST implements Serializable {
         List<Address> resultList = new ArrayList<>(resultSet != null ? resultSet : Collections.emptySet());
         Address[] resultListArray = resultList.toArray(new Address[0]);
 
-        QuickSelect.sort(resultListArray, 4, 0);
+        QuickSelect.select(resultListArray, 4, 0);
         resultList.clear();
         if (maxSuggestions > 0 && resultListArray.length > maxSuggestions) {
             resultList.addAll(Arrays.asList(resultListArray).subList(0, maxSuggestions));

@@ -34,6 +34,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         super(0);
         treeDepth = makeTree(convertToArray(items), 25);
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Build a KD-tree from a list, stopping splits when a leaf has <= leafSize items.
@@ -45,6 +46,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         super(0);
         treeDepth = makeTree(convertToArray(items), leafSize);
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Internal constructor used during recursion.
@@ -57,6 +59,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         super(depth);
         treeDepth = makeTree(array, leafSize);
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Recursively split the array around median until leaf size reached.
@@ -76,7 +79,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             return leftRef.getCurrentDepth();
         }
 
-        QuickSelect.sort(array,(array.length + 1) / 2 ,currentDepth);
+        QuickSelect.select(array,(array.length + 1) / 2 ,currentDepth);
         @SuppressWarnings("unchecked")
         T[] left = (T[]) new KDItem[(array.length + 1) / 2];
         @SuppressWarnings("unchecked")
@@ -112,6 +115,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         }
 
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Finds the representative coordinate value to use for node splitting.
@@ -167,6 +171,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         return value;
 
     }
+    //Worst-case runtime: O(K * M) | K = items in array, M = nodes per item
 
     /**
      * Turn a list into a raw array for internal processing.
@@ -183,6 +188,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
         return array;
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Gather all items from both subtrees.
@@ -205,6 +211,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         }
         return items;
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Walk branches to find the nearest item to the point.
@@ -280,6 +287,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
         return candidateFound; //If it reaches here, then it returns the candidate that was passed in as an argument.
 
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Collect items whose bounds overlap the query box.
@@ -330,6 +338,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
 
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Free memory by purging child subtrees.
@@ -346,6 +355,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             rightRef = null;
         }
     }
+    //Worst-case runtime: O(N)
 
     /**
      * Push down coordinate conversion to children.
@@ -361,6 +371,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             rightRef.nodesToCoords(purgeHighways);
         }
     }
+    //Worst-case runtime: O(N)
 
     public KDTree<T> getLeftRef() {
         return leftRef;

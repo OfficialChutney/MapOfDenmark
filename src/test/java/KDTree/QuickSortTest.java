@@ -121,7 +121,7 @@ public class QuickSortTest {
 
         int pivotIndex = (list.length / 2) + 1;
 
-        QuickSelect.sort(list, pivotIndex, 0);
+        QuickSelect.select(list, pivotIndex, 0);
 
         for (int i = 0; i < list.length; i++) {
             if(i < pivotIndex) {
@@ -138,7 +138,7 @@ public class QuickSortTest {
 
         int pivotIndex = (list.length / 2) + 1;
 
-        QuickSelect.sort(list, pivotIndex, 1);
+        QuickSelect.select(list, pivotIndex, 1);
 
         for (int i = 0; i < list.length; i++) {
             if(i < pivotIndex) {
@@ -152,11 +152,11 @@ public class QuickSortTest {
     @Test
     public void exceptionThrownPivotOutOfBounds() {
         assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.sort(list, list.length, 0);
+            QuickSelect.select(list, list.length, 0);
         });
 
         assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.sort(list, -1, 0);
+            QuickSelect.select(list, -1, 0);
         });
     }
 }
