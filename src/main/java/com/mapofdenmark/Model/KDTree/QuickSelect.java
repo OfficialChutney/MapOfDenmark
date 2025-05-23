@@ -25,7 +25,8 @@ public class QuickSelect {
             else return;
         }
     }
-    //Worst-case runtime: O(N^2) average runtime: O(N) / 2N
+    // Worst-case runtime: O(N^2) this only occurs if the shuffle produces a nearly sorted array.
+    // Average runtime: O(N) / ~2N
 
     private static int partition(Object[] a, int lo, int hi, int depth) {
         int i = lo;

@@ -52,6 +52,8 @@ public class StringDictionary {
         }
         return byteArray;
     }
+    // Worst-case runtime: O(N^2), this runtime only occurs if javas build in Hash function collides on every element.
+    // Average runtime: O(N)
 
     /**
      * Turns an array of byte codes back into a string based on the current mapping.
@@ -71,6 +73,7 @@ public class StringDictionary {
 
         return new String(charArray);
     }
+    // Worst-case runtime: O(N)
 
     /**
      * Splits a byte-encoded message into tokens (words) by whitespace.
@@ -101,6 +104,7 @@ public class StringDictionary {
 
         return parts;
     }
+    // Worst-case runtime: O(N)
 
     /**
      * Splits the given string into words by whitespace, returning byte codes.
@@ -114,7 +118,7 @@ public class StringDictionary {
     public static List<byte[]> split(String query) {
         return split(getByteChar(query));
     }
-
+    // Worst-case runtime: O(N)
     /**
      * @return how many unique characters are currently in the alphabet mapping
      */
@@ -187,6 +191,7 @@ public class StringDictionary {
 
         return sb.toString();
     }
+    // Worst-case runtime: O(N)
 
 
 
