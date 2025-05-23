@@ -217,9 +217,9 @@ public class Model {
      * @param input raw query input from user
      */
     public void updateSearchResults(SearchBar bar, String input) {
-        if (input.length() < 3 || bar.isSearching()) {
+        /*if (input.length() < 3 || bar.isSearching()) {
             return;
-        }
+        }*/
 
         bar.setSearching(true);
         final String query = input;
