@@ -22,12 +22,13 @@ public class TernarySearchTree implements Serializable {
      * Inserts a token (byte array) into the TST. Empty arrays are ignored.
      *
      * @param word the byte[] token to insert
+     *
+     * Worst-Case Runtime: O(W) Linear
      */
     public void insert(byte[] word) {
         if (word.length == 0) return;
         root = insert(root, word, 0);
     }
-    // Worst-Case Runtime: O(W) Linear
 
     private BaseTSTNode insert(BaseTSTNode node, byte[] word, int index) {
         byte ch = word[index];
@@ -68,6 +69,8 @@ public class TernarySearchTree implements Serializable {
      *
      * @param word the String form of the token to search
      * @return the original byte[] token if present, otherwise null
+     *
+     * Worst-Case Runtime: O(W) Constant
      */
     public byte[] get(String word) {
         BaseTSTNode node = searchNode(root, word, 0);
@@ -76,7 +79,6 @@ public class TernarySearchTree implements Serializable {
         }
         return null;
     }
-    // Worst-Case Runtime: O(W) Constant
 
     private BaseTSTNode searchNode(BaseTSTNode node, String word, int index) {
         if (node == null) return null;
@@ -92,7 +94,7 @@ public class TernarySearchTree implements Serializable {
             return searchNode(node.equal, word, index + 1);
         }
     }
-    // Worst-Case Runtime: O(W) Linear
+    // Worst-Case Runtime: O(W)
 
     /**
      * Returns up to {@code limit} tokens that start with the given prefix.
@@ -100,6 +102,10 @@ public class TernarySearchTree implements Serializable {
      * @param prefix byte[] prefix to autocomplete
      * @param limit  maximum number of completions to collect
      * @return list of matching byte[] tokens
+     *
+     * Worst-Case Runtime: average suffix.L * limit + prefix.L => O(suffix.L * Limit)
+     * both orders of growth are Linear,
+     * limit is always a fixed number in our case so the runtime is Linear.
      */
     public List<byte[]> autocomplete(byte[] prefix, int limit) {
 
@@ -120,9 +126,7 @@ public class TernarySearchTree implements Serializable {
         collect(prefixNode.equal, new ByteArrayList(), suggestions, limit);
         return suggestions;
     }
-    // Worst-Case Runtime: average suffix.L * limit + prefix.L => O(suffix.L * Limit)
-    // both orders of growth are Linear,
-    // limit is always a fixed number in our case so the runtime is Linear.
+
 
     private BaseTSTNode getPrefixNode(BaseTSTNode node, byte[] prefix, int index) {
         if (node == null) return null;
