@@ -84,8 +84,8 @@ public class Model {
             placeMap = contentWrapper.getPlaceMap();
             StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
             StringDictionary.setAlphabet(contentWrapper.getAlphabet());
+            StringDictionary.setPool(contentWrapper.getStringPool());
             view.parsingDone(getFilename());
-//            contentWrapper.printMemoryFootprint();
         });
     }
 

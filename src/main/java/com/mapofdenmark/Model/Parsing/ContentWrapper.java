@@ -10,7 +10,6 @@ import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
-import org.openjdk.jol.info.GraphLayout;
 
 import java.io.Serializable;
 import java.util.EnumMap;
@@ -97,31 +96,5 @@ public class ContentWrapper implements Serializable {
 
     public void setStringPool(Object stringPool) {
         this.stringPool = (Object2ObjectOpenCustomHashMap<byte[], byte[]>) stringPool;
-    }
-
-    public void printMemoryFootprint() {
-        GraphLayout layout = GraphLayout.parseInstance(placeMap);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
-
-        layout = GraphLayout.parseInstance(alphabet);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
-
-        layout = GraphLayout.parseInstance(reverseAlphabet);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
-
-        layout = GraphLayout.parseInstance(graph);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
-
-        layout = GraphLayout.parseInstance(invertedIndexWithTST);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
-
-        layout = GraphLayout.parseInstance(enumMap);
-        System.out.println(layout.toFootprint());
-        System.out.println("Total bytes: " + layout.totalSize());
     }
 }

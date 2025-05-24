@@ -180,6 +180,10 @@ public class StringDictionary {
         return pool;
     }
 
+    public static void setPool(Object2ObjectOpenCustomHashMap<byte[], byte[]> pool) {
+        StringDictionary.pool = pool;
+    }
+
     /**
      * Capitalizes the first letter of each word. Words break on spaces, commas, or periods.
      * Non-letter characters are left as is.
@@ -211,6 +215,8 @@ public class StringDictionary {
 
         return sb.toString();
     }
+
+
 
 
 
