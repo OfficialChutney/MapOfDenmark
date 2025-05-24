@@ -52,6 +52,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * @param i an index to check
      * @return true if i has an associated key
      * @throws IllegalArgumentException if i is out of range
+     *
+     * Worst-case runtime: O(1)
      */
     public boolean contains(int i) {
         validateIndex(i);
@@ -62,6 +64,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * Get the number of keys in the queue.
      *
      * @return current size
+     *
+     * Worst-case runtime: O(1)
      */
     public int size() {
         return n;
@@ -73,6 +77,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * @param i   index to insert
      * @param key priority to assign
      * @throws IllegalArgumentException if i is out of range or already present
+     *
+     * Worst-case runtime: O(Log N)
      */
     public void insert(int i, Key key) {
         validateIndex(i);
@@ -89,6 +95,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      *
      * @return index of smallest key
      * @throws NoSuchElementException if empty
+     *
+     * Worst-case runtime: O(1)
      */
     public int minIndex() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -100,6 +108,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      *
      * @return minimum key
      * @throws NoSuchElementException if empty
+     *
+     * Worst-case runtime: O(1)
      */
     public Key minKey() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -111,6 +121,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      *
      * @return index of the removed key
      * @throws NoSuchElementException if empty
+     *
+     * Worst-case runtime: O(Log N)
      */
     public int delMin() {
         if (n == 0) throw new NoSuchElementException("Priority queue underflow");
@@ -131,6 +143,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * @return the key at i
      * @throws IllegalArgumentException if i is out of range
      * @throws NoSuchElementException   if i is not in the queue
+     *
+     * Worst-case runtime: O(1)
      */
     public Key keyOf(int i) {
         validateIndex(i);
@@ -145,6 +159,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * @param key new priority value
      * @throws IllegalArgumentException if i is out of range
      * @throws NoSuchElementException   if i is not in the queue
+     *
+     * Worst-case runtime: O(Log N)
      */
     public void changeKey(int i, Key key) {
         validateIndex(i);
@@ -198,6 +214,8 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
      * @param i the index to delete
      * @throws IllegalArgumentException if i is out of range
      * @throws NoSuchElementException   if i is not in the queue
+     *
+     * Worst-case runtime: O(Log N)
      */
     public void delete(int i) {
         validateIndex(i);
@@ -237,6 +255,7 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
             k = k/2;
         }
     }
+    // Worst-case runtime: O(Log N)
 
     private void sink(int k) {
         while (2*k <= n) {
@@ -247,6 +266,7 @@ public class IndexMinPQ<Key extends Comparable<Key>> implements Iterable<Integer
             k = j;
         }
     }
+    // Worst-case runtime: O(Log N)
 
 
     /***************************************************************************

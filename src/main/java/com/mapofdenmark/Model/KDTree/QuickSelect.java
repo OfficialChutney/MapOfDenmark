@@ -11,8 +11,11 @@ public class QuickSelect {
      * Rearranges the array in ascending order, using the natural order.
      *
      * @param a the array to be sorted
+     *
+     * Worst-case runtime: O(N^2) this only occurs if the shuffle produces a nearly sorted array.
+     * Average runtime: O(N) / ~2N
      */
-    public static void sort(Object[] a, int k, int depth) {
+    public static void select(Object[] a, int k, int depth) {
         if (k < 0 || k >= a.length) {
             return;
         }
@@ -55,12 +58,14 @@ public class QuickSelect {
         // now, a[lo .. j-1] <= a[j] <= a[j+1 .. hi]
         return j;
     }
+    //Worst-case runtime: O(N)
 
     private static void exch(Object[] array, int a, int b) {
         Object temp = array[a];
         array[a] = array[b];
         array[b] = temp;
     }
+    //Worst-case runtime: O(1)
 
 
     //Knuth shuffle
@@ -73,6 +78,7 @@ public class QuickSelect {
             a[i] = swap;
         }
     }
+    //Worst-case runtime: O(N)
 
     public static void shuffle(Object[] a) {
         shuffle(a, new Random());
@@ -96,5 +102,6 @@ public class QuickSelect {
 
 
     }
+    //Worst-case runtime: O(1)
 
 }

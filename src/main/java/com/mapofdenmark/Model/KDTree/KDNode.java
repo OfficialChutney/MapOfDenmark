@@ -29,6 +29,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * Build a KD-tree from a list of items, using default leaf size of 25.
      *
      * @param items the points to index
+     *
+     * Worst-case runtime: O(N)
      */
     public KDNode(List<T> items) {
         super(0);
@@ -40,6 +42,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      *
      * @param items    items to index
      * @param leafSize max items per leaf before stopping
+     *
+     * Worst-case runtime: O(N)
      */
     public KDNode(List<T> items, int leafSize) {
         super(0);
@@ -52,6 +56,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * @param array    items at this node
      * @param depth    current tree depth
      * @param leafSize leaf cutoff size
+     *
+     * Worst-case runtime: O(N)
      */
     public KDNode(T[] array, int depth, int leafSize){
         super(depth);
@@ -64,6 +70,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * @param array    items to partition
      * @param leafSize threshold for creating a leaf node
      * @return max depth of the subtree
+     *
+     * Worst-case runtime: O(N)
      */
     private int makeTree(T[] array, int leafSize){
         int treeDepth = 0;
@@ -76,7 +84,7 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
             return leftRef.getCurrentDepth();
         }
 
-        QuickSelect.sort(array,(array.length + 1) / 2 ,currentDepth);
+        QuickSelect.select(array,(array.length + 1) / 2 ,currentDepth);
         @SuppressWarnings("unchecked")
         T[] left = (T[]) new KDItem[(array.length + 1) / 2];
         @SuppressWarnings("unchecked")
@@ -119,6 +127,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * @param array the array of items to evaluate
      * @param isLeft indicates whether this is the left or right child node
      * @return the max or min coordinate based on dimension and direction
+     *
+     * Worst-case runtime: O(K * M) | K = items in array, M = nodes per item
      */
     public float findRep(KDItem[] array, boolean isLeft) {
         float value = (isLeft) ? Float.NEGATIVE_INFINITY : Float.POSITIVE_INFINITY;
@@ -173,6 +183,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      *
      * @param items to convert
      * @return array of the same items
+     *
+     * Worst-case runtime: O(N)
      */
     public T[] convertToArray(List<T> items) {
         T[] array = (T[]) new KDItem[items.size()];
@@ -188,6 +200,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * Gather all items from both subtrees.
      *
      * @return combined list or null if no branches
+     *
+     * Worst-case runtime: O(N)
      */
     @Override
     public List<T> getItems() {
@@ -216,6 +230,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * @param nameCanNull    allow unnamed items?
      * @param option         transport filter
      * @return new best item or previous candidate
+     *
+     * Worst-case runtime: O(N)
      */
     @Override
     public T nearest(Point2D.Float searchPoint, float shortestFound, T candidateFound, Set<T> ignoreDuplicate, boolean nameCanNull, TransportOption option) {
@@ -286,6 +302,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      *
      * @param bound query rectangle
      * @return items overlapping the box
+     *
+     * Worst-case runtime: O(N)
      */
     @Override
     public List<T> rangeSearch(Bound bound) {
@@ -333,6 +351,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
 
     /**
      * Free memory by purging child subtrees.
+     *
+     * Worst-case runtime: O(N)
      */
     @Override
     public void purge() {
@@ -351,6 +371,8 @@ public class KDNode<T extends KDItem> extends KDTree<T> implements Serializable 
      * Push down coordinate conversion to children.
      *
      * @param purgeHighways whether to clear highway data
+     *
+     * Worst-case runtime: O(N)
      */
     @Override
     public void nodesToCoords(boolean purgeHighways) {

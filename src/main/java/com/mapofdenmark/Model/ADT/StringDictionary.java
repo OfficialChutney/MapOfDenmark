@@ -34,6 +34,9 @@ public class StringDictionary {
      *
      * @param string the text to turn into byte codes
      * @return a byte array where each element is the code for the corresponding character
+     *
+     * Worst-case runtime: O(N^2), this runtime only occurs if javas build in Hash function collides on every element.
+     * Average runtime: O(N)
      */
     public static byte[] getByteChar(String string) {
         char[] charArray = string.toCharArray();
@@ -66,6 +69,8 @@ public class StringDictionary {
      *
      * @param bytes the byte codes to decode
      * @return the decoded string, or null if the input array is null
+     *
+     * Worst-case runtime: O(N)
      */
     public static String getString(byte[] bytes) {
 
@@ -85,6 +90,8 @@ public class StringDictionary {
      *
      * @param bytes the encoded text as a byte array
      * @return a list of byte-array snippets, each representing a word
+     *
+     * // Worst-case runtime: O(N)
      */
     public static List<byte[]> split(byte[] bytes) {
         List<byte[]> parts = new ArrayList<>();
@@ -110,6 +117,7 @@ public class StringDictionary {
         return parts;
     }
 
+
     /**
      * Splits the given string into words by whitespace, returning byte codes.
      * <p>
@@ -118,6 +126,8 @@ public class StringDictionary {
      *
      * @param query the text to split
      * @return a list of byte-array tokens for each word in the text
+     *
+     * // Worst-case runtime: O(N)
      */
     public static List<byte[]> split(String query) {
         return split(getByteChar(query));
@@ -176,6 +186,8 @@ public class StringDictionary {
      *
      * @param str the string to transform
      * @return a new string with each word's first letter in uppercase, or null if input was null
+     *
+     * Worst-case runtime: O(N)
      */
     public static String capitalize(String str) {
         if (str == null) {
