@@ -27,7 +27,7 @@
                <children>
                   <ImageView fx:id="denmarkImage" fitHeight="398.0" fitWidth="342.0" preserveRatio="true" smooth="true">
                      <image>
-                        <Image url="@../img/Denmark_Image_Loading.png" />
+                        <Image url="@../img/Denmark_Image_Loading.gif" />
                      </image>
                   </ImageView>
                </children>
