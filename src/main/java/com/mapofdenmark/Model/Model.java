@@ -85,7 +85,7 @@ public class Model {
             StringDictionary.setReverseAlphabet(contentWrapper.getReverseAlphabet());
             StringDictionary.setAlphabet(contentWrapper.getAlphabet());
             view.parsingDone(getFilename());
-            contentWrapper.printMemoryFootprint();
+//            contentWrapper.printMemoryFootprint();
         });
     }
 

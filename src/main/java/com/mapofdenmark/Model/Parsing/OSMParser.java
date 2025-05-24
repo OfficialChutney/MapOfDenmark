@@ -245,6 +245,7 @@ public class OSMParser extends OSMContentHandler {
         contentWrapper.setEnumMap(KDtreemap);
         contentWrapper.setInvertedIndexMap(addressMap);
         contentWrapper.setGraph(graph);
+        contentWrapper.setStringPool(StringDictionary.getPool());
         contentWrapper.setAlphabet(StringDictionary.getAlphabet());
         contentWrapper.setReverseAlphabet(StringDictionary.getReverseAlphabet());
         contentWrapper.setPlaceMap(placeTreeMap);

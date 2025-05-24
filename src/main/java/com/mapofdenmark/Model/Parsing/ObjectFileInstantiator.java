@@ -27,7 +27,8 @@ public class ObjectFileInstantiator extends Thread {
         ADDRESS_MAP,
         GRAPH,
         ALPHABET,
-        REVERSE_ALPHABET
+        REVERSE_ALPHABET,
+        STRING_POOL
     }
     private static final Set<Long> landmarkIds = Set.of(2208554046L, 1688992103L, 26559274L, 26559170L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
 
@@ -65,6 +66,7 @@ public class ObjectFileInstantiator extends Thread {
                     case GRAPH -> oos.writeObject(contentWrapper.getGraph());
                     case REVERSE_ALPHABET -> oos.writeObject(contentWrapper.getReverseAlphabet());
                     case ALPHABET -> oos.writeObject(contentWrapper.getAlphabet());
+                    case STRING_POOL -> oos.writeObject(contentWrapper.getStringPool());
                 }
                 oos.reset();
             }
@@ -104,32 +106,10 @@ public class ObjectFileInstantiator extends Thread {
                 case GRAPH -> contentWrapper.setGraph(object);
                 case REVERSE_ALPHABET -> contentWrapper.setReverseAlphabet(object);
                 case ALPHABET -> contentWrapper.setAlphabet(object);
+                case STRING_POOL -> contentWrapper.setStringPool(object);
             }
         }
         oos.close();
-
-
-        if(!contentWrapper.getGraph().isAnyLandmarks()) {
-
-            List<Place> landmarks = new ArrayList<>();
-
-            for (ElementTypes type : ElementTypes.values()) {
-                if(type.name().startsWith("PLACE_")) {
-
-                    for (Place place : contentWrapper.getPlaceMap().get(type).getItems()) {
-                        if(landmarkIds.contains(place.getID())) {
-                            landmarks.add(place);
-                        }
-                    }
-
-                }
-            }
-
-            GraphHandler.processLandmarks(contentWrapper.getGraph(), landmarks);
-
-        }
-
-
         Controller.setObjectFileDone(true);
 
         return contentWrapper;

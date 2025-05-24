@@ -1,9 +1,12 @@
 package com.mapofdenmark.Model.ADT;
 
+import com.mapofdenmark.Model.Elements.Address;
+import com.mapofdenmark.Model.searchEngine.ByteArrayStrategy;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.bytes.Byte2CharOpenHashMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import java.util.*;
 
@@ -18,6 +21,7 @@ import java.util.*;
 public class StringDictionary {
     private static Char2ByteMap alphabet = new Char2ByteOpenHashMap();
     private static Byte2CharMap reverseAlphabet = new Byte2CharOpenHashMap();
+    private static Object2ObjectOpenCustomHashMap<byte[], byte[]> pool = new Object2ObjectOpenCustomHashMap<>(new ByteArrayStrategy());
 
     private static byte value = 1;
 
@@ -50,6 +54,10 @@ public class StringDictionary {
             }
             byteArray[i] = alphabet.get(ch);
         }
+
+        byte[] finalByteArray = byteArray;
+        byteArray = pool.computeIfAbsent(byteArray, key -> finalByteArray);
+
         return byteArray;
     }
 
@@ -156,6 +164,10 @@ public class StringDictionary {
      */
     public static void setReverseAlphabet(Byte2CharMap reverseAlphabet) {
         StringDictionary.reverseAlphabet = reverseAlphabet;
+    }
+
+    public static Object2ObjectOpenCustomHashMap<byte[], byte[]> getPool() {
+        return pool;
     }
 
     /**

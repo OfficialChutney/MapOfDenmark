@@ -9,6 +9,7 @@ import com.mapofdenmark.Model.KDTree.KDTree;
 import com.mapofdenmark.Model.searchEngine.InvertedIndexWithTST;
 import it.unimi.dsi.fastutil.bytes.Byte2CharMap;
 import it.unimi.dsi.fastutil.chars.Char2ByteMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import org.openjdk.jol.info.GraphLayout;
 
 import java.io.Serializable;
@@ -30,6 +31,8 @@ public class ContentWrapper implements Serializable {
     private volatile Graph graph;
     private volatile Byte2CharMap reverseAlphabet;
     private volatile Char2ByteMap alphabet;
+    private volatile Object2ObjectOpenCustomHashMap<byte[], byte[]> stringPool;
+
 
     public EnumMap<ElementTypes, KDTree<Way>> getEnumMap() {
         return enumMap;
@@ -86,6 +89,14 @@ public class ContentWrapper implements Serializable {
 
     public void setPlaceMap(Object placeMap) {
         this.placeMap = (EnumMap<ElementTypes, KDTree<Place>>) placeMap;
+    }
+
+    public Object2ObjectOpenCustomHashMap<byte[], byte[]> getStringPool() {
+        return stringPool;
+    }
+
+    public void setStringPool(Object stringPool) {
+        this.stringPool = (Object2ObjectOpenCustomHashMap<byte[], byte[]>) stringPool;
     }
 
     public void printMemoryFootprint() {
