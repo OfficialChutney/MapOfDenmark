@@ -19,27 +19,38 @@ import java.util.Map;
 public class ScreenShot {
     public static void screenShot(MapView mapView, Stage stage, String fileName) {
         stage.setOnShown(evt -> {
-            mapView.setWaterColor(Color.TRANSPARENT);
-            mapView.requestRedraw();
-            Canvas c = mapView.getMapCanvas();
-            double size = Math.min(c.getWidth(), c.getHeight());
-            double x = (c.getWidth() - size) / 2;
-            double y = (c.getHeight() - size) / 2;
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT); // Makes the background transparent
-            params.setViewport(new Rectangle2D(x, y, size, size));
-            WritableImage img = new WritableImage((int) size, (int) size);
-            c.snapshot(params, img);
-            File dir = new File("./mapIcons");
-            dir.mkdirs();
-            try {
-                ImageIO.write(SwingFXUtils.fromFXImage(img, null), "png",
-                        new File(dir, fileName + ".png"));
-            } catch (IOException e) {
-                e.printStackTrace();
+            File fileExists = new File("." + File.separator + "data" + File.separator + fileName + ".osm");
+            if(!fileExists.exists()) {
+                fileExists = new File("." + File.separator + "data" + File.separator + fileName + ".obj");
             }
-            mapView.setWaterColor(Color.web("#aad3df", 1));
-            mapView.requestRedraw();
+
+            if(!fileExists.exists()) {
+                fileExists = new File("." + File.separator + "data" + File.separator + fileName + ".zip");
+            }
+
+            if(fileExists.exists()) {
+                mapView.setWaterColor(Color.TRANSPARENT);
+                mapView.requestRedraw();
+                Canvas c = mapView.getMapCanvas();
+                double size = Math.min(c.getWidth(), c.getHeight());
+                double x = (c.getWidth() - size) / 2;
+                double y = (c.getHeight() - size) / 2;
+                SnapshotParameters params = new SnapshotParameters();
+                params.setFill(Color.TRANSPARENT); // Makes the background transparent
+                params.setViewport(new Rectangle2D(x, y, size, size));
+                WritableImage img = new WritableImage((int) size, (int) size);
+                c.snapshot(params, img);
+                File dir = new File("./mapIcons");
+                dir.mkdirs();
+                try {
+                    ImageIO.write(SwingFXUtils.fromFXImage(img, null), "png",
+                            new File(dir, fileName + ".png"));
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                mapView.setWaterColor(Color.web("#aad3df", 1));
+                mapView.requestRedraw();
+            }
         });
     }
 }

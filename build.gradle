@@ -4,11 +4,11 @@ plugins {
     id 'jacoco'
     id 'org.javamodularity.moduleplugin' version '1.8.12'
     id 'org.openjfx.javafxplugin' version '0.1.0'
-    id 'org.beryx.jlink' version '2.25.0'
+    id 'org.beryx.jlink' version '3.1.1'
 }
 
 group 'com.mapofdenmark'
-version '1.0-SNAPSHOT'
+version = '1.0.0'
 
 repositories {
     mavenCentral()
@@ -24,6 +24,10 @@ targetCompatibility = '21'
 
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
 }
 
 application {
@@ -45,10 +49,6 @@ dependencies {
     testImplementation 'org.objenesis:objenesis:3.3'
     testRuntimeOnly   "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
 
-    // Mockito
-    testImplementation "org.mockito:mockito-core:${mockitoVersion}"
-    testImplementation "org.mockito:mockito-junit-jupiter:${mockitoVersion}"
-
 }
 
 test {
@@ -64,6 +64,19 @@ jlink {
     launcher {
         name = 'app'
     }
+
+    jpackage {
+        imageName = 'MapOfDenmark'
+        installerType = 'msi'
+        installerOptions = [
+                '--win-menu',
+                '--win-shortcut',
+                '--win-dir-chooser',
+                '--win-menu-group', 'Map Tools',
+                '--win-per-user-install'
+        ]
+        icon = 'src/main/resources/glorp_app_icon.ico'
+    }
 }
 
 jlinkZip {
@@ -73,6 +86,15 @@ jlinkZip {
 jar {
     zip64 = true
 }
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+
+
 
 
 processResources {

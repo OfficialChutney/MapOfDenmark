@@ -1,13 +1,8 @@
 package com.mapofdenmark.Model.Parsing;
 
 import com.mapofdenmark.Controller.Controller;
-import com.mapofdenmark.Model.Elements.ElementTypes;
-import com.mapofdenmark.Model.Elements.Place;
-import com.mapofdenmark.Model.Dijkstra.GraphHandler;
 
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -30,7 +25,6 @@ public class ObjectFileInstantiator extends Thread {
         REVERSE_ALPHABET,
         STRING_POOL
     }
-    private static final Set<Long> landmarkIds = Set.of(2208554046L, 1688992103L, 26559274L, 26559170L, 13707878L, 10729666901L, 26559213L, 2247730880L, 21040360L);
 
     private final String fileName;
     private final ContentWrapper contentWrapper;
@@ -53,7 +47,7 @@ public class ObjectFileInstantiator extends Thread {
     @Override
     public void run() {
         try {
-            FileOutputStream fis = new FileOutputStream("./data/" + fileName + ".obj");
+            FileOutputStream fis = new FileOutputStream("data/" + fileName + ".obj");
             BufferedOutputStream bos = new BufferedOutputStream(fis, 64 * 1024);
             ObjectOutputStream oos = new ObjectOutputStream(bos);
 

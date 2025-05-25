@@ -2,7 +2,6 @@ module com.mapofdenmark {
     requires javafx.fxml;
     requires org.controlsfx.controls;
     requires jdk.compiler;
-    requires jdk.unsupported.desktop;
     requires javafx.web;
     requires javafx.graphics;
     requires javafx.swing;
