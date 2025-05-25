@@ -109,8 +109,6 @@ public class MapView {
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/UIv2.fxml"));
             Parent root = fxmlLoader.load();
             stage.setScene(new Scene(root));
-
-
             stage.setOnCloseRequest((WindowEvent event) -> {
 
                 if (!Controller.isObjectFileDone()) {
@@ -172,6 +170,7 @@ public class MapView {
     public void setupName(String name) {
         name = name.split(" ")[0];
         name = name.split("-")[0];
+        name = name.split("\\.")[0];
         name = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
         stage.setTitle("Map of " + name);
         view.getUIController().getUITitleScreen().setText("Map of " + name);
