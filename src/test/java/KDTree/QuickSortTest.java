@@ -86,8 +86,8 @@ public class QuickSortTest {
         list = new TestItem[N];
 
         for (int i = 0; i < N; i++) {
-            list[i] = new TestItem(new Point2D.Float(i+2,i+1));
-            if(i == ((N / 2) + 1)) {
+            list[i] = new TestItem(new Point2D.Float(i + 2, i + 1));
+            if (i == ((N / 2) + 1)) {
                 pivot = list[i].getFirstNode();
             }
         }
@@ -110,7 +110,7 @@ public class QuickSortTest {
 
 
         // Expected ordering for seed=12345:
-        int[] expectedOrder = { 4, 1, 0, 3, 2 };
+        int[] expectedOrder = {4, 1, 0, 3, 2};
         for (int i = 0; i < arr.length; i++) {
             assertEquals(expectedOrder[i], (int) arr[i].getFirstNode().x);
         }
@@ -121,12 +121,12 @@ public class QuickSortTest {
 
         int pivotIndex = (list.length / 2) + 1;
 
-        QuickSelect.sort(list, pivotIndex, 0);
+        QuickSelect.select(list, pivotIndex, 0);
 
         for (int i = 0; i < list.length; i++) {
-            if(i < pivotIndex) {
+            if (i < pivotIndex) {
                 assertTrue(list[i].getFirstNode().x < pivot.x);
-            } else if(i > pivotIndex) {
+            } else if (i > pivotIndex) {
                 assertTrue(list[i].getFirstNode().x > pivot.x);
             }
         }
@@ -138,25 +138,28 @@ public class QuickSortTest {
 
         int pivotIndex = (list.length / 2) + 1;
 
-        QuickSelect.sort(list, pivotIndex, 1);
+        QuickSelect.select(list, pivotIndex, 1);
 
         for (int i = 0; i < list.length; i++) {
-            if(i < pivotIndex) {
+            if (i < pivotIndex) {
                 assertTrue(list[i].getFirstNode().y < pivot.y);
-            } else if(i > pivotIndex) {
+            } else if (i > pivotIndex) {
                 assertTrue(list[i].getFirstNode().y > pivot.y);
             }
         }
     }
 
     @Test
-    public void exceptionThrownPivotOutOfBounds() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.select(list, list.length, 0);
-        });
+    public void sameArrayReturnedOutOfBounds() {
+        TestItem[] listCopy = Arrays.copyOf(list, list.length);
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            QuickSelect.select(list, -1, 0);
-        });
+        QuickSelect.select(list, list.length, 0);
+
+        assertArrayEquals(listCopy, list);
+
+        QuickSelect.select(list, -1, 0);
+
+        assertArrayEquals(listCopy, list);
+
     }
 }
